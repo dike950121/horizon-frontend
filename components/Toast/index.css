@@ -1,0 +1,27 @@
+.toast-container {
+  width: 449px !important;
+  height: 114px;
+}
+
+.toast-text::first-letter {
+  text-transform: uppercase;
+}
+
+.progress-bar {
+  height: 4px;
+  background-color: green;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  animation: shrink 8s linear forwards;
+}
+
+@keyframes shrink {
+  0% {
+    width: 100%; /* Start at 100% */
+  }
+  100% {
+    width: 0%; /* End at 0% */
+  }
+}

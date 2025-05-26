@@ -1,0 +1,20 @@
+
+
+import { IconProps } from "@/utils/props"
+
+const FileUploadTimeIcon = (props: IconProps) => {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}
+    >
+      <path d="M10.0003 18.3334C5.39783 18.3334 1.66699 14.6026 1.66699 10.0001C1.66699 5.39758 5.39783 1.66675 10.0003 1.66675C14.6028 1.66675 18.3337 5.39758 18.3337 10.0001C18.3337 14.6026 14.6028 18.3334 10.0003 18.3334ZM10.8337 10.0001V5.83341H9.16699V11.6667H14.167V10.0001H10.8337Z" fill="#CEFFF0" fillOpacity="0.5" />
+    </svg>
+  )
+}
+
+export default FileUploadTimeIcon

@@ -1,0 +1,19 @@
+import { IconProps } from "@/utils/props";
+
+const StateIcon = (props: IconProps) => {
+  return (
+    <svg
+      width="10"
+      height="10"
+      viewBox="0 0 10 10"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}
+    >
+      <circle opacity="0.3" cx="5" cy="5" r="5" fill="#3EDEAB" />
+      <circle cx="5" cy="5" r="3" fill="#3EDEAB" />
+    </svg>
+  );
+};
+
+export default StateIcon;
