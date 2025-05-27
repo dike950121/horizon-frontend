@@ -14,6 +14,7 @@ import {
   SelectTrigger,
 } from "@/components/ui/select";
 import { Tag } from "lucide-react";
+import Image from "next/image";
 
 // Mock exchange rates with promotional rates
 const exchangeRates = {
@@ -21,54 +22,54 @@ const exchangeRates = {
     rate: 19.27031,
     promoRate: 19.27031,
     name: "Mexican Peso",
-    flag: "🇲🇽",
+    flag: "MX",
   },
   AFN: {
     rate: 67.28285,
     promoRate: 67.28285,
     name: "Afghan Afghani",
-    flag: "🇦🇫",
+    flag: "AF",
   },
   COP: {
     rate: 4250.5,
     promoRate: 4250.5,
     name: "Colombian Peso",
-    flag: "🇨🇴",
+    flag: "CO",
   },
   DOP: {
     rate: 58.75,
     promoRate: 58.75,
     name: "Dominican Peso",
-    flag: "🇩🇴",
+    flag: "DO",
   },
   INR: {
     rate: 83.25,
     promoRate: 83.25,
     name: "Indian Rupee",
-    flag: "🇮🇳",
+    flag: "IN",
   },
   PHP: {
     rate: 56.8,
     promoRate: 56.8,
     name: "Philippine Peso",
-    flag: "🇵🇭",
+    flag: "PH",
   },
   ALL: {
     rate: 92.15,
     promoRate: 92.15,
     name: "Albanian Lek",
-    flag: "🇦🇱",
+    flag: "AL",
   },
 };
 
 const countries = [
-  { code: "MXN", name: "Mexico", flag: "🇲🇽" },
-  { code: "AFN", name: "Afghanistan", flag: "🇦🇫" },
-  { code: "COP", name: "Colombia", flag: "🇨🇴" },
-  { code: "DOP", name: "Dominican Republic", flag: "🇩🇴" },
-  { code: "INR", name: "India", flag: "🇮🇳" },
-  { code: "PHP", name: "Philippines", flag: "🇵🇭" },
-  { code: "ALL", name: "Albania", flag: "🇦🇱" },
+  { code: "MXN", name: "Mexico", flag: "MX" },
+  { code: "AFN", name: "Afghanistan", flag: "AF" },
+  { code: "COP", name: "Colombia", flag: "CO" },
+  { code: "DOP", name: "Dominican Republic", flag: "DO" },
+  { code: "INR", name: "India", flag: "IN" },
+  { code: "PHP", name: "Philippines", flag: "PH" },
+  { code: "ALL", name: "Albania", flag: "AL" },
 ];
 
 export default function Component() {
@@ -115,7 +116,12 @@ export default function Component() {
               >
                 <div className="flex items-center gap-3">
                   <div className="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-sm overflow-hidden ">
-                    {selectedCountryData?.flag}
+                    <Image
+                      src={`/images/country-flags/${selectedCountryData?.flag}.svg`}
+                      alt={selectedCountryData?.name}
+                      width={24}
+                      height={24}
+                    />
                   </div>
                   <span className="font-medium">
                     Send to {selectedCountryData?.name}
@@ -127,7 +133,12 @@ export default function Component() {
                   <SelectItem key={country.code} value={country.code}>
                     <div className="flex items-center gap-3 text-black">
                       <div className="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-sm overflow-hidden ">
-                        {country.flag}
+                        <Image
+                          src={`/images/country-flags/${country.flag}.svg`}
+                          alt={country.name}
+                          width={24}
+                          height={24}
+                        />
                       </div>
                       <span>{country.name}</span>
                     </div>
@@ -161,7 +172,12 @@ export default function Component() {
                   </div>
                   <div className="flex items-center gap-2 ml-4">
                     <div className="w-5 h-5 rounded-full bg-gray-200 flex items-center justify-center text-xs overflow-hidden">
-                      🇺🇸
+                      <Image
+                        src="/images/country-flags/US.svg"
+                        alt="USD"
+                        width={24}
+                        height={24}
+                      />
                     </div>
                     <span className="font-medium">USD</span>
                   </div>
@@ -205,7 +221,12 @@ export default function Component() {
                   </div>
                   <div className="flex items-center gap-2 ml-4 text-gray-900">
                     <div className="w-5 h-5 rounded-full bg-gray-200 flex items-center justify-center text-xs overflow-hidden">
-                      {selectedCountryData?.flag}
+                      <Image
+                        src={`/images/country-flags/${selectedCountryData?.flag}.svg`}
+                        alt={selectedCountryData?.name}
+                        width={24}
+                        height={24}
+                      />
                     </div>
                     <p className="font-medium">{selectedCountry}</p>
                   </div>
@@ -215,7 +236,7 @@ export default function Component() {
           </div>
 
           {/* Action Button */}
-          <Button className="w-full h-12 bg-orange-500 hover:bg-orange-600 text-white font-medium rounded-lg">
+          <Button className="w-full h-12 bg-[#ff6e14] hover:bg-orange-600 text-dark text-base font-bold rounded-lg">
             Get started
           </Button>
         </CardContent>
