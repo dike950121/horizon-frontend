@@ -19,7 +19,8 @@ export default function RootLayout({
       */}
       <head />
 
-      <body className="dark:bg-black">
+      {/* <body className="dark:bg-gradient-to-br dark:from-fromGreen dark:via-viaGreen dark:to-toGreen"> */}
+      <body className="dark:bg-green-blue-gradient">
         <Providers>
           <Header />
           {children}

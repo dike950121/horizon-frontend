@@ -1,4 +1,5 @@
 import Link from "next/link";
+import CurrencyCard from "./CurrencyCard";
 
 const Hero = () => {
   return (
@@ -8,10 +9,10 @@ const Hero = () => {
         className="relative z-10 overflow-hidden pt-[120px] pb-16 md:pt-[150px] md:pb-[120px] xl:pt-[180px] xl:pb-[160px] 2xl:pt-[210px] 2xl:pb-[200px]"
       >
         <div className="container">
-          <div className="-mx-4 flex flex-wrap">
-            <div className="w-full px-4">
+          <div className="-mx-4 flex flex-wrap lg:flex-nowrap lg:items-center lg:justify-between">
+            <div className="w-full lg:w-2/3 px-4">
               <div
-                className="wow fadeInUp mx-auto max-w-[1000px] text-center"
+                className="wow fadeInUp mx-auto max-w-[1000px] text-center lg:text-left"
                 data-wow-delay=".2s"
               >
                 <h1 className="mb-5 text-4xl font-extrabold leading-tight text-black dark:text-white md:text-5xl sm:leading-tight lg:text-6xl lg:leading-tight">
@@ -22,21 +23,10 @@ const Hero = () => {
                   identity, send and receive money, and manage their transaction
                   history.
                 </p>
-                {/* <div className="flex flex-col items-center justify-center space-y-4 sm:flex-row sm:space-x-4 sm:space-y-0">
-                  <Link
-                    href="https://nextjstemplates.com/templates/startup"
-                    className="rounded-md bg-primary py-4 px-8 text-base font-semibold text-white duration-300 ease-in-out hover:bg-primary/80"
-                  >
-                    Download Now
-                  </Link>
-                  <Link
-                    href="https://github.com/NextJSTemplates/startup-nextjs"
-                    className="rounded-md bg-black/20 py-4 px-8 text-base font-semibold text-black duration-300 ease-in-out hover:bg-black/30 dark:bg-white/20 dark:text-white dark:hover:bg-white/30"
-                  >
-                    Star on GitHub
-                  </Link>
-                </div> */}
               </div>
+            </div>
+            <div className="w-full lg:w-1/3 px-4 mt-8 lg:mt-0 flex justify-center lg:justify-end">
+              <CurrencyCard />
             </div>
           </div>
         </div>

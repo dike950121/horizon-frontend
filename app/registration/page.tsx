@@ -9,29 +9,10 @@ const SignupPage = () => {
         <div className="container">
           <div className="-mx-4 flex flex-wrap">
             <div className="w-full px-4">
-              <div className="mx-auto max-w-[500px] rounded-md bg-primary bg-opacity-5 py-10 px-6 dark:bg-dark sm:p-[60px]">
-                <h3 className="mb-3 text-center text-2xl font-bold text-black dark:text-white sm:text-3xl">
+              <div className="mx-auto max-w-[500px] rounded-md bg-dark bg-opacity-5 py-10 px-6 dark:bg-dark sm:p-[60px]">
+                <p className="mb-3 text-center text-xl font-normal text-black dark:text-white lg:text-2xl">
                   Create your account
-                </h3>
-                <p className="mb-11 text-center text-base font-medium text-body-color">
-                  It&apos;s totally free and super easy
                 </p>
-                <button
-                  disabled
-                  className="mb-6 flex w-full items-center justify-center rounded-md bg-white p-3 text-base font-medium text-body-color shadow-one hover:text-primary dark:bg-[#242B51] dark:text-body-color dark:shadow-signUp dark:hover:text-white"
-                >
-                  <span className="mr-3">
-                    <GoogleIcon />
-                  </span>
-                  Sign up with Google
-                </button>
-                <div className="mb-8 flex items-center justify-center">
-                  <span className="hidden h-[1px] w-full max-w-[60px] bg-body-color sm:block"></span>
-                  <p className="w-full px-5 text-center text-base font-medium text-body-color">
-                    Or, register with your email
-                  </p>
-                  <span className="hidden h-[1px] w-full max-w-[60px] bg-body-color sm:block"></span>
-                </div>
                 <form>
                   <div className="mb-8">
                     <label
@@ -110,7 +91,7 @@ const SignupPage = () => {
                     </label>
                   </div>
                   <div className="mb-6">
-                    <button className="flex w-full items-center justify-center rounded-md bg-primary py-4 px-9 text-base font-medium text-white transition duration-300 ease-in-out hover:bg-opacity-80 hover:shadow-signUp">
+                    <button className="flex w-full items-center justify-center rounded-md bg-dark py-4 px-9 text-base font-medium text-white transition duration-300 ease-in-out hover:bg-opacity-80 hover:shadow-signUp">
                       Sign up
                     </button>
                   </div>
