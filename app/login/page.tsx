@@ -10,25 +10,9 @@ const SigninPage = () => {
           <div className="-mx-4 flex flex-wrap">
             <div className="w-full px-4">
               <div className="mx-auto max-w-[500px] rounded-md bg-primary bg-opacity-5 py-10 px-6 dark:bg-dark sm:p-[60px]">
-                <h3 className="mb-3 text-center text-2xl font-semibold font-[arial] text-black dark:text-white">
+                <p className="mb-3 text-center text-2xl font-normal text-black dark:text-white">
                   Welcome
-                </h3>
-                {/* <button
-                  disabled
-                  className="mb-6 flex w-full items-center justify-center rounded-md bg-white p-3 text-base font-medium text-body-color shadow-one hover:text-primary dark:bg-[#242B51] dark:text-body-color dark:shadow-signUp dark:hover:text-white"
-                >
-                  <span className="mr-3">
-                    <GoogleIcon />
-                  </span>
-                  Sign in with Google
-                </button> */}
-                {/* <div className="mb-8 flex items-center justify-center">
-                  <span className="hidden h-[1px] w-full max-w-[70px] bg-body-color sm:block"></span>
-                  <p className="w-full px-5 text-center text-base font-medium text-body-color">
-                    Or, sign in with your email
-                  </p>
-                  <span className="hidden h-[1px] w-full max-w-[70px] bg-body-color sm:block"></span>
-                </div> */}
+                </p>
                 <form>
                   <div className="mb-8">
                     <label
