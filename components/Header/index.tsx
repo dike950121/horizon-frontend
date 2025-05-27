@@ -46,14 +46,16 @@ const Header = () => {
       >
         <div className="container">
           <div className="relative -mx-4 flex items-center justify-between">
-            <div className="w-60 max-w-full px-4 xl:mr-12">
+            <div className="max-w-full px-4 xl:mr-6">
               <Link
                 href="/"
                 className={`header-logo block w-full ${
-                  sticky ? "py-5 lg:py-2" : "py-8"
+                  sticky ? "py-4 lg:py-3" : "py-3"
                 } `}
               >
-                <h1 className="text-4xl font-bold">Horizon</h1>
+                <h1 className="text-4xl font-extrabold font-[arial] text-[#ff6e14]">
+                  HZ
+                </h1>
               </Link>
             </div>
             <div className="flex w-full items-center justify-between px-4">
@@ -88,13 +90,13 @@ const Header = () => {
                       : "invisible top-[120%] opacity-0"
                   }`}
                 >
-                  <ul className="block lg:flex lg:space-x-12">
+                  <ul className="lg:flex lg:space-x-4">
                     {menuData.map((menuItem, index) => (
                       <li key={menuItem.id} className="group relative">
                         {menuItem.path ? (
                           <Link
                             href={menuItem.path}
-                            className={`flex py-2 text-base text-dark group-hover:opacity-70 dark:text-white lg:mr-0 lg:inline-flex lg:py-6 lg:px-0`}
+                            className={`flex h-[0px] !rounded-full items-center hover:bg-[#eeeeee] transition-colors duration-300 hover:text-dark !px-5 !py-5 text-sm font-semibold text-dark/60 dark:text-white hover:dark:text-black lg:mr-0 lg:inline-flex lg:py-6 lg:px-0`}
                           >
                             {menuItem.title}
                           </Link>
@@ -138,16 +140,16 @@ const Header = () => {
               </div>
               <div className="flex items-center justify-end pr-16 lg:pr-0">
                 <Link
-                  href="/signin"
-                  className="hidden py-3 px-7 text-base font-bold text-dark hover:opacity-70 dark:text-white md:block"
+                  href="/login"
+                  className="hidden py-3 px-7 text-base font-bold text-dark/60 dark:text-white md:block"
                 >
-                  Sign In
+                  Login
                 </Link>
                 <Link
-                  href="/signup"
-                  className="ease-in-up hidden rounded-md bg-primary py-3 px-8 text-base font-bold text-white transition duration-300 hover:bg-opacity-90 hover:shadow-signUp md:block md:px-9 lg:px-6 xl:px-9"
+                  href="/registration"
+                  className="ease-in-up hidden rounded-full bg-[#ff6e14] py-3 px-8 text-base font-bold text-dark transition duration-300 hover:bg-orange-600 hover:shadow-signUp md:block md:px-9 lg:px-6 xl:px-9"
                 >
-                  Sign Up
+                  Register
                 </Link>
                 <div>
                   <ThemeToggler />
