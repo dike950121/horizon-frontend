@@ -648,7 +648,7 @@ export default function LoginForm({
                   : "opacity-0 translate-y-4"
               }`}
             >
-              New to Ria?{" "}
+              New to Horizon?{" "}
               <Link
                 href="/register"
                 className="font-medium text-orange-600 dark:text-orange-400 hover:text-orange-500 dark:hover:text-orange-300 link-hover"

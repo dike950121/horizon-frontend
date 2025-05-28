@@ -74,7 +74,7 @@ export default function CurrencyCard() {
 
   return (
     <div className="w-full">
-      <Card className="border-border bg-card bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 shadow-xl dark:shadow-2xl transition-all duration-300 hover:shadow-xl">
+      <Card className="border-border rounded-2xl bg-card bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 shadow-xl dark:shadow-2xl transition-all duration-300 hover:shadow-xl">
         <CardContent className="p-6 space-y-6">
           {/* Country Selection */}
           <div className="space-y-3">
