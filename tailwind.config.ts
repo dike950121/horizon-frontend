@@ -1,11 +1,13 @@
-/** @type {import('tailwindcss').Config} */
-module.exports = {
+import type { Config } from "tailwindcss";
+
+const config: Config = {
+  darkMode: ["class"],
   content: [
-    "./app/**/*.{js,ts,jsx,tsx}",
-    "./pages/**/*.{js,ts,jsx,tsx}",
-    "./components/**/*.{js,ts,jsx,tsx}",
+    "./pages/**/*.{js,ts,jsx,tsx,mdx}",
+    "./components/**/*.{js,ts,jsx,tsx,mdx}",
+    "./app/**/*.{js,ts,jsx,tsx,mdx}",
+    "*.{js,ts,jsx,tsx,mdx}",
   ],
-  darkMode: "class",
   theme: {
     container: {
       center: true,
@@ -20,9 +22,6 @@ module.exports = {
       "2xl": "1400px",
     },
     extend: {
-      fontFamily: {
-        times: ["Times New Roman", "serif"],
-      },
       backgroundImage: {
         "green-blue-gradient":
           "linear-gradient(135deg, #064e3b 0%, #047857 50%, #1e3a8a 100%)",
@@ -43,10 +42,10 @@ module.exports = {
         white: "#FFFFFF",
         black: "#090E34",
         dark: "#1D2144",
-        green: "#06402B",
-        fromGreen: "#14532d",
-        viaGreen: "#065f46",
-        toGreen: "#15803d",
+        // green: "#06402B",
+        // fromGreen: "#14532d",
+        // viaGreen: "#065f46",
+        // toGreen: "#15803d",
         customPrimary: "#4A6CF7",
         yellow: "#FBB040",
         "body-color": "#959CB1",
@@ -95,3 +94,4 @@ module.exports = {
   },
   plugins: [require("tailwindcss-animate")],
 };
+export default config;

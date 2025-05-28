@@ -8,14 +8,14 @@ const Hero = () => {
         id="home"
         className="relative z-10 overflow-hidden pt-[120px] pb-16 md:pt-[150px] md:pb-[120px] xl:pt-[180px] xl:pb-[160px] 2xl:pt-[210px] 2xl:pb-[200px]"
       >
-        <div className="container flex flex-col items-center justify-center">
-          <div className="max-w-6xl flex flex-wrap lg:flex-nowrap lg:items-center lg:justify-between">
-            <div className="w-full max-w-2xl lg:w-2/3 px-4">
+        <div className="flex flex-col items-center justify-center">
+          <div className="flex flex-wrap lg:flex-nowrap lg:items-center lg:justify-between">
+            <div className="w-full mx-12 lg:w-2/3">
               <div
-                className="wow fadeInUp mx-auto text-center lg:text-left"
+                className="max-w-2xl fadeInUp mx-auto text-center lg:text-left"
                 data-wow-delay=".2s"
               >
-                <h1 className="mb-5 text-3xl font-extrabold leading-tight text-black dark:text-white md:text-5xl sm:leading-tight lg:text-7xl lg:leading-tight">
+                <h1 className="mb-5 text-2xl font-extrabold leading-tight text-black dark:text-white md:text-5xl sm:leading-tight lg:text-7xl lg:leading-tight">
                   Horizon Money Transfer Platform
                 </h1>
                 <p className="mb-12 text-base font-medium !leading-relaxed text-body-color dark:text-white dark:opacity-90 sm:text-lg md:text-xl">
@@ -25,7 +25,7 @@ const Hero = () => {
                 </p>
               </div>
             </div>
-            <div className="w-3xl mx-auto px-4 mt-8 lg:mt-0 flex justify-center lg:justify-end">
+            <div className="max-w-md mx-auto px-4 mt-8 lg:mt-0 flex justify-center lg:justify-start">
               <CurrencyCard />
             </div>
           </div>
