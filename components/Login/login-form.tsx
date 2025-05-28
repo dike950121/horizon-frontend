@@ -639,7 +639,7 @@ export default function LoginForm({
                   : "opacity-0 translate-y-4"
               }`}
             >
-              Welcome
+              Welcome to Ria 👋
             </CardTitle>
             <p
               className={`mt-2 text-sm text-gray-600 dark:text-gray-400 transition-all duration-500 delay-100 ${
@@ -800,7 +800,7 @@ export default function LoginForm({
                         ? "border-red-500 focus:border-red-500 focus:ring-red-500 dark:border-red-400 dark:focus:border-red-400"
                         : "focus:border-orange-500 focus:ring-orange-500 dark:focus:border-orange-400 dark:focus:ring-orange-400"
                     }`}
-                    placeholder="Enter your phone or email"
+                    placeholder="Enter your email or phone number"
                     aria-describedby={
                       errors.username ? "username-error" : undefined
                     }

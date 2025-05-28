@@ -1,3 +1,4 @@
+import RegistrationForm from "@/components/Registration/registration-form";
 import GoogleIcon from "@/icons/google-icon";
 import { Check } from "lucide-react";
 import Link from "next/link";
@@ -7,8 +8,8 @@ const SignupPage = () => {
     <>
       <section className="relative z-10 overflow-hidden pt-36 pb-16 md:pb-20 lg:pt-[180px] lg:pb-28">
         <div className="container">
-          <div className="-mx-4 flex flex-wrap">
-            <div className="w-full px-4">
+          <div className="-mx-4 flex flex-wrap justify-center">
+            {/* <div className="w-full px-4">
               <div className="mx-auto max-w-[500px] rounded-md bg-dark bg-opacity-5 py-10 px-6 dark:bg-dark sm:p-[60px]">
                 <p className="mb-3 text-center text-xl font-normal text-black dark:text-white lg:text-2xl">
                   Create your account
@@ -103,7 +104,8 @@ const SignupPage = () => {
                   </Link>
                 </p>
               </div>
-            </div>
+            </div> */}
+            <RegistrationForm />
           </div>
         </div>
         <div className="absolute left-0 top-0 z-[-1]">
