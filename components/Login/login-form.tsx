@@ -12,6 +12,10 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
 import { Progress } from "@/components/ui/progress";
+import { supabase } from "@/lib/supabase/supabaseClient";
+import { setStorage } from "@/utils/storage";
+import { useAtom } from "jotai";
+import { atomToken } from "@/utils/atom";
 // import { Header } from "./header";
 
 interface LoginFormProps {
@@ -32,8 +36,10 @@ interface FormErrors {
 
 export default function LoginForm({
   onLoginSuccess,
-  redirectPath = "/home",
+  redirectPath = "/",
 }: LoginFormProps) {
+  const [token, setToken] = useAtom(atomToken);
+
   const router = useRouter();
   const [formData, setFormData] = useState<FormData>({
     username: "",
@@ -165,22 +171,6 @@ export default function LoginForm({
     }
   };
 
-  const simulateLogin = async (
-    username: string,
-    password: string,
-  ): Promise<boolean> => {
-    // Simulate API call delay
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-
-    // Simulate login logic - replace with actual authentication
-    if (username === "demo@example.com" && password === "password123") {
-      return true;
-    } else if (username === "1234567890" && password === "password123") {
-      return true;
-    }
-    return false;
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -192,9 +182,17 @@ export default function LoginForm({
     setErrors({});
 
     try {
-      const success = await simulateLogin(formData.username, formData.password);
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: formData.username,
+        password: formData.password,
+      });
 
-      if (success) {
+      if (!error) {
+        setStorage("access_token", data?.session?.access_token || "");
+        setStorage("refresh_token", data?.session?.refresh_token || "");
+        setStorage("user", data?.user?.email || "");
+        setToken(data?.session?.access_token || "");
+
         setLoginSuccess(true);
 
         // Show success animation before redirect
@@ -204,8 +202,7 @@ export default function LoginForm({
         }, 1500);
       } else {
         setErrors({
-          general:
-            "Invalid credentials. Please check your phone/email and password.",
+          general: error.message,
         });
       }
     } catch (error) {
@@ -616,13 +613,13 @@ export default function LoginForm({
         <Card
           className={`w-full max-w-md card-entrance bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 shadow-xl dark:shadow-2xl rounded-3xl py-6 px-2 sm:px-1 lg:px-4 ${
             isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
-          } ${loginSuccess ? "scale-105 shadow-2xl dark:shadow-3xl" : "scale-100"}`}
+          } ${loginSuccess ? "scale-105 shadow-2xl dark:shadow-3xl border-none" : "scale-100"}`}
           style={{
             transition: "all 0.6s cubic-bezier(0.4, 0, 0.2, 1)",
           }}
         >
           {loginSuccess && (
-            <div className="absolute inset-0 success-overlay rounded-lg flex items-center justify-center z-10 animate-fade-in">
+            <div className="absolute inset-0 success-overlay rounded-3xl flex items-center justify-center z-10 animate-fade-in">
               <div className="text-center text-white">
                 <CheckCircle className="w-16 h-16 mx-auto mb-4 animate-success-pulse" />
                 <h3 className="text-xl font-semibold">Login Successful!</h3>
@@ -650,7 +647,7 @@ export default function LoginForm({
             >
               New to Horizon?{" "}
               <Link
-                href="/register"
+                href="/registration"
                 className="font-medium text-orange-600 dark:text-orange-400 hover:text-orange-500 dark:hover:text-orange-300 link-hover"
               >
                 Register
@@ -687,7 +684,7 @@ export default function LoginForm({
               <div className="relative">
                 <Progress
                   value={formProgress}
-                  className="h-2 transition-all duration-500"
+                  className="h-1 transition-all duration-500"
                 />
                 {formProgress === 100 && (
                   <div className="absolute inset-0 bg-gradient-to-r from-green-400 to-green-500 dark:from-green-500 dark:to-green-400 rounded-full animate-pulse opacity-75"></div>

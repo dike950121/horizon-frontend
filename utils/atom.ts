@@ -1,0 +1,25 @@
+import { atom } from "jotai";
+import { ChatDataType } from "./datatypes";
+import { CustomFileProps, FileStateItemProps } from "./props";
+
+export const pathAtom = atom<string>("");
+export const chatOpenAtom = atom<boolean>(false);
+export const chatHistoryAtom = atom<any[]>([]);
+export const chatLoadingAtom = atom<boolean>(false);
+export const todayInsightAtom = atom<string>("");
+export const atomToken = atom<string>("");
+export const promptIdAtom = atom<string>("");
+export const promptModeAtom = atom<string>("");
+export const contentAtom = atom<any>("");
+export const userDataAtom = atom<number>();
+export const userInfoAtom = atom<any>(null);
+export const usersDataAtom = atom<any[]>([]);
+export const chatDataAtom = atom<ChatDataType | null>(null);
+export const checkedFilesAtom = atom<CustomFileProps[]>([]);
+export const uploadFileListAtom = atom<File[]>([]);
+export const previousLengthAtom = atom<number>(0);
+export const uploadTotalProgressAtom = atom<number>(0);
+export const documentPreviewAtom = atom<string>("");
+export const fileStateItemsAtom = atom<FileStateItemProps[]>([]);
+export const uploadSpeedAtom = atom<number>(0);
+export const fileListAtom = atom<CustomFileProps[]>([]);

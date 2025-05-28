@@ -4,8 +4,22 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import ThemeToggler from "./ThemeToggler";
 import menuData from "./menuData";
-
+import { useAtom } from "jotai";
+import { atomToken } from "@/utils/atom";
+import { Button } from "../ui/button";
+import {
+  clearStorage,
+  getStorage,
+  removeStorage,
+  setStorage,
+} from "@/utils/storage";
+import { useRouter } from "next/navigation";
+import { LogOut, Moon, Sun, UserCheck2 } from "lucide-react";
 const Header = () => {
+  const [token, setToken] = useAtom(atomToken);
+
+  const router = useRouter();
+
   // Navbar toggle
   const [navbarOpen, setNavbarOpen] = useState(false);
   const navbarToggleHandler = () => {
@@ -138,19 +152,42 @@ const Header = () => {
                   </ul>
                 </nav>
               </div>
+
               <div className="flex items-center justify-end pr-16 lg:pr-0">
-                <Link
-                  href="/login"
-                  className="hidden py-3 px-7 text-base font-bold text-dark/60 dark:text-white md:block"
-                >
-                  Login
-                </Link>
-                <Link
-                  href="/registration"
-                  className="ease-in-up hidden rounded-full bg-[#ff6e14] py-3 px-8 text-base font-bold text-dark transition duration-300 hover:bg-orange-600 hover:shadow-signUp md:block md:px-9 lg:px-6 xl:px-9"
-                >
-                  Register
-                </Link>
+                {!token ? (
+                  <>
+                    <Link
+                      href="/login"
+                      className="hidden py-3 px-7 text-base font-bold text-dark/60 dark:text-white md:block"
+                    >
+                      Login
+                    </Link>
+                    <Link
+                      href="/registration"
+                      className="ease-in-up hidden rounded-full bg-[#ff6e14] py-3 px-8 text-base font-bold text-dark transition duration-300 hover:bg-orange-600 hover:shadow-signUp md:block md:px-9 lg:px-6 xl:px-9"
+                    >
+                      Register
+                    </Link>
+                  </>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <UserCheck2 className="w-6 h-6 text-dark/60 dark:text-white" />
+                    <p className="text-base font-semibold hidden sm:block text-dark/60 dark:text-white">
+                      {getStorage("user")}
+                    </p>
+                    <button
+                      onClick={() => {
+                        clearStorage();
+                        setToken("");
+                        window.location.href = "/login";
+                      }}
+                      className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full md:h-14 md:w-14"
+                    >
+                      <LogOut />
+                    </button>
+                  </div>
+                )}
+
                 <div>
                   <ThemeToggler />
                 </div>
