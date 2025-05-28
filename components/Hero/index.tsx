@@ -1,7 +1,17 @@
+"use client";
+
 import Link from "next/link";
 import CurrencyCard from "./CurrencyCard";
+import { useEffect, useState } from "react";
 
 const Hero = () => {
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setIsVisible(true), 100);
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <>
       <section
@@ -9,7 +19,16 @@ const Hero = () => {
         className="relative z-10 overflow-hidden pt-[120px] pb-16 md:pt-[150px] md:pb-[120px] xl:pt-[180px] xl:pb-[160px] 2xl:pt-[210px] 2xl:pb-[200px]"
       >
         <div className="flex flex-col items-center justify-center">
-          <div className="flex flex-wrap lg:flex-nowrap lg:items-center">
+          <div
+            className={`flex flex-wrap lg:flex-nowrap lg:items-center ${
+              isVisible
+                ? "opacity-100 translate-y-0"
+                : "opacity-0 translate-y-8"
+            }`}
+            style={{
+              transition: "all 0.6s cubic-bezier(0.4, 0, 0.2, 1)",
+            }}
+          >
             <div className="w-full mx-12 lg:w-2/3">
               <div
                 className="max-w-2xl fadeInUp mx-auto text-center lg:text-left"
