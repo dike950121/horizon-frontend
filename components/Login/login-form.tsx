@@ -639,7 +639,7 @@ export default function LoginForm({
                   : "opacity-0 translate-y-4"
               }`}
             >
-              Welcome to Ria 👋
+              Welcome to Horizon 👋
             </CardTitle>
             <p
               className={`mt-2 text-sm text-gray-600 dark:text-gray-400 transition-all duration-500 delay-100 ${
