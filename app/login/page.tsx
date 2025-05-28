@@ -1,14 +1,14 @@
-import GoogleIcon from "@/icons/google-icon";
 import { Check } from "lucide-react";
 import Link from "next/link";
+import LoginForm from "@/components/Login/login-form";
 
-const SigninPage = () => {
+const LoginPage = () => {
   return (
     <>
       <section className="relative z-10 overflow-hidden pt-36 pb-16 md:pb-20 lg:pt-[180px] lg:pb-28">
         <div className="container">
-          <div className="-mx-4 flex flex-wrap">
-            <div className="w-full px-4">
+          <div className="-mx-4 flex flex-wrap justify-center">
+            {/* <div className="w-full px-4">
               <div className="mx-auto max-w-[500px] rounded-md bg-dark bg-opacity-5 py-10 px-6 dark:bg-dark sm:p-[60px]">
                 <p className="mb-3 text-center text-2xl font-normal text-black dark:text-white">
                   Welcome
@@ -85,7 +85,8 @@ const SigninPage = () => {
                   </Link>
                 </p>
               </div>
-            </div>
+            </div> */}
+            <LoginForm />
           </div>
         </div>
         <div className="absolute top-0 left-0 z-[-1]">
@@ -150,4 +151,4 @@ const SigninPage = () => {
   );
 };
 
-export default SigninPage;
+export default LoginPage;

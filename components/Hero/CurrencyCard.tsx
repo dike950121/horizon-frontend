@@ -74,7 +74,7 @@ export default function CurrencyCard() {
 
   return (
     <div className="w-full">
-      <Card className="border-border bg-card shadow-lg transition-all duration-300 hover:shadow-xl">
+      <Card className="border-border bg-card bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 shadow-xl dark:shadow-2xl transition-all duration-300 hover:shadow-xl">
         <CardContent className="p-6 space-y-6">
           {/* Country Selection */}
           <div className="space-y-3">
@@ -87,10 +87,10 @@ export default function CurrencyCard() {
             <Select value={selectedCountry} onValueChange={setSelectedCountry}>
               <SelectTrigger
                 id="country-select"
-                className="w-full h-14 bg-muted/50 border-border transition-all duration-200 hover:bg-muted focus:ring-2 focus:ring-orange-500/20"
+                className="w-full h-14 bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 dark:shadow-2xl transition-all duration-300 hover:shadow-md bg-muted/50 border-border hover:bg-muted focus:ring-2 focus:ring-orange-500/20"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-7 h-7 rounded-full bg-background border border-border flex items-center justify-center text-sm overflow-hidden shadow-sm">
+                  <div className="w-7 h-7 rounded-full bg-background bg-white dark:bg-gray-800 dark:shadow-2xl transition-all duration-300 hover:shadow-xl border border-gray-200 dark:border-gray-700 flex items-center justify-center text-sm overflow-hidden shadow-sm">
                     <Image
                       src={`/images/country-flags/${selectedCountryData?.flag}.svg`}
                       alt={selectedCountryData?.name}
@@ -103,15 +103,15 @@ export default function CurrencyCard() {
                   </span>
                 </div>
               </SelectTrigger>
-              <SelectContent className="transition-all duration-200">
+              <SelectContent className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 shadow-xl dark:shadow-2xl transition-all duration-300 hover:shadow-xl">
                 {countries.map((country) => (
                   <SelectItem
                     key={country.code}
                     value={country.code}
-                    className="transition-colors duration-150 hover:bg-accent"
+                    className="transition-colors duration-300 hover:bg-accent"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-6 h-6 rounded-full bg-background border border-border flex items-center justify-center text-sm overflow-hidden">
+                      <div className="w-6 h-6 rounded-full bg-background bg-white dark:bg-gray-800 dark:shadow-2xl transition-all duration-300 hover:shadow-xl border border-gray-200 dark:border-gray-700 flex items-center justify-center text-sm overflow-hidden shadow-sm">
                         <Image
                           src={`/images/country-flags/${country.flag}.svg`}
                           alt={country.name}
@@ -135,7 +135,7 @@ export default function CurrencyCard() {
             >
               You send
             </Label>
-            <Card className="bg-muted/50 border-border transition-all duration-200 hover:bg-muted">
+            <Card className="bg-muted/50 border-border hover:bg-muted bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 transition-all duration-300 hover:shadow-md">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
@@ -150,7 +150,7 @@ export default function CurrencyCard() {
                     />
                   </div>
                   <div className="flex items-center gap-3 ml-4">
-                    <div className="w-6 h-6 rounded-full bg-background border border-border flex items-center justify-center text-xs overflow-hidden shadow-sm">
+                    <div className="w-7 h-7 rounded-full bg-background bg-white dark:bg-gray-800 dark:shadow-2xl transition-all duration-300 hover:shadow-xl border border-gray-200 dark:border-gray-700 flex items-center justify-center text-sm overflow-hidden shadow-sm">
                       <Image
                         src={`/images/country-flags/US.svg`}
                         alt="US"
@@ -191,7 +191,7 @@ export default function CurrencyCard() {
             <Label className="text-sm font-medium text-muted-foreground">
               Recipient receives
             </Label>
-            <Card className="bg-muted/50 border-border transition-all duration-200 hover:bg-muted">
+            <Card className="bg-muted/50 border-border bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 dark:shadow-2xl transition-all duration-300 hover:shadow-md hover:bg-muted">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
@@ -200,7 +200,7 @@ export default function CurrencyCard() {
                     </div>
                   </div>
                   <div className="flex items-center gap-3 ml-4">
-                    <div className="w-6 h-6 rounded-full bg-background border border-border flex items-center justify-center text-xs overflow-hidden shadow-sm">
+                    <div className="w-7 h-7 rounded-full bg-background bg-white dark:bg-gray-800 dark:shadow-2xl transition-all duration-300 hover:shadow-xl border border-gray-200 dark:border-gray-700 flex items-center justify-center text-sm overflow-hidden shadow-sm">
                       <Image
                         src={`/images/country-flags/${selectedCountryData?.flag}.svg`}
                         alt={selectedCountryData?.name}

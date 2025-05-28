@@ -9,7 +9,7 @@ const Hero = () => {
         className="relative z-10 overflow-hidden pt-[120px] pb-16 md:pt-[150px] md:pb-[120px] xl:pt-[180px] xl:pb-[160px] 2xl:pt-[210px] 2xl:pb-[200px]"
       >
         <div className="flex flex-col items-center justify-center">
-          <div className="flex flex-wrap lg:flex-nowrap lg:items-center lg:justify-between">
+          <div className="flex flex-wrap lg:flex-nowrap lg:items-center">
             <div className="w-full mx-12 lg:w-2/3">
               <div
                 className="max-w-2xl fadeInUp mx-auto text-center lg:text-left"
