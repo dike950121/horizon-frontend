@@ -3,8 +3,12 @@
 import Link from "next/link";
 import CurrencyCard from "./CurrencyCard";
 import { useEffect, useState } from "react";
+import { useAtom } from "jotai";
+import { atomToken } from "@/utils/atom";
 
 const Hero = () => {
+  const [token, setToken] = useAtom(atomToken);
+
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -35,7 +39,9 @@ const Hero = () => {
                 data-wow-delay=".2s"
               >
                 <h1 className="mb-5 text-2xl font-extrabold leading-tight text-black dark:text-white md:text-5xl sm:leading-tight lg:text-7xl lg:leading-tight">
-                  Horizon Money Transfer Platform
+                  {token
+                    ? "Welcome To Horizon"
+                    : "Horizon Money Transfer Platform"}
                 </h1>
                 <p className="mb-12 text-base font-medium !leading-relaxed text-body-color dark:text-white dark:opacity-90 sm:text-lg md:text-xl">
                   The platform will allow users to register, verify their
