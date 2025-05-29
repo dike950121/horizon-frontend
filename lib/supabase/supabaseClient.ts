@@ -10,13 +10,7 @@ const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   ? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   : "";
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-  auth: {
-    autoRefreshToken: false,
-    persistSession: false,
-    detectSessionInUrl: false,
-  },
-});
+export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 /**
  * Refreshes the access token using the refresh token stored in local storage.

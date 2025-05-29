@@ -16,6 +16,7 @@ import { atomToken } from "@/utils/atom";
 import { Inter } from "next/font/google";
 import { useEffect } from "react";
 import { getStorage } from "@/utils/storage";
+import { supabase } from "@/lib/supabase/supabaseClient";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -27,7 +28,16 @@ export default function Home() {
     if (accessToken) {
       setToken(accessToken);
     }
+    getSession();
   }, []);
+
+  const getSession = async () => {
+    const { data, error } = await supabase.auth.getSession();
+    if (error) {
+      console.error(error);
+    }
+    console.log(data);
+  };
 
   return (
     <>

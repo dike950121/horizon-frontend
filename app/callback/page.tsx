@@ -10,23 +10,25 @@ const AuthCallbackPage = () => {
   const [message, setMessage] = useState("Verifying...");
 
   useEffect(() => {
-    const hash = window.location.hash.substring(1);
-    const params = new URLSearchParams(hash);
-    const access_token = params.get("access_token");
-    const refresh_token = params.get("refresh_token");
+    const verifyUser = async () => {
+      const {
+        data: { session },
+        error,
+      } = await supabase.auth.getSession();
 
-    console.log(access_token, refresh_token);
+      setStorage("access_token", session?.access_token);
+      setStorage("refresh_token", session?.refresh_token);
+      setStorage("user", session?.user?.email);
 
-    if (!access_token || !refresh_token) {
-      setMessage("Missing tokens in URL. Please try logging in again.");
-      return;
-    }
+      if (error || !session) {
+        setMessage("Email not confirmed or session invalid.");
+      } else {
+        setMessage("Email confirmed! Redirecting...");
+        setTimeout(() => router.push("/"), 2000);
+      }
+    };
 
-    setStorage("access_token", access_token);
-    setStorage("refresh_token", refresh_token);
-
-    setMessage("Email confirmed! Redirecting...");
-    setTimeout(() => router.push("/"), 2000);
+    verifyUser();
   }, [router]);
 
   return (
