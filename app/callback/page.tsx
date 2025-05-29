@@ -5,8 +5,12 @@ import { supabase } from "@/lib/supabase/supabaseClient";
 import { useRouter } from "next/navigation";
 import { setStorage } from "@/utils/storage";
 import EmailConfirmationDemo from "@/components/Callback/emailConfirmation";
+import { atom, useAtom } from "jotai";
+import { atomToken } from "@/utils/atom";
 
 const AuthCallbackPage = () => {
+  const [token, setToken] = useAtom(atomToken);
+
   const router = useRouter();
   const [status, setStatus] = useState<
     "success" | "error" | "expired" | "invalid" | "verifying"
@@ -28,6 +32,8 @@ const AuthCallbackPage = () => {
         setStorage("access_token", session?.access_token);
         setStorage("refresh_token", session?.refresh_token);
         setStorage("user", session?.user?.email);
+        setToken(session?.access_token);
+
         setMessage("Email confirmed! Redirecting...");
 
         setTimeout(() => router.push("/"), 2000);
