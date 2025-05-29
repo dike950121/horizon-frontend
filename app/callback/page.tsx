@@ -1,4 +1,5 @@
 "use client";
+
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase/supabaseClient";
 import { useRouter } from "next/navigation";
@@ -8,21 +9,33 @@ const AuthCallbackPage = () => {
   const [message, setMessage] = useState("Verifying...");
 
   useEffect(() => {
-    const verifyUser = async () => {
-      const {
-        data: { session },
-        error,
-      } = await supabase.auth.getSession();
-      console.log(session);
-      if (error || !session) {
-        setMessage("Email not confirmed or session invalid.");
+    const hash = window.location.hash.substring(1);
+    const params = new URLSearchParams(hash);
+    const access_token = params.get("access_token");
+    const refresh_token = params.get("refresh_token");
+
+    console.log(access_token, refresh_token);
+
+    if (!access_token || !refresh_token) {
+      setMessage("Missing tokens in URL. Please try logging in again.");
+      return;
+    }
+
+    const setSession = async () => {
+      const { error } = await supabase.auth.setSession({
+        access_token,
+        refresh_token,
+      });
+
+      if (error) {
+        setMessage("Error setting session: " + error.message);
       } else {
         setMessage("Email confirmed! Redirecting...");
-        router.push("/dashboard");
+        setTimeout(() => router.push("/"), 2000);
       }
     };
 
-    verifyUser();
+    setSession();
   }, [router]);
 
   return (
