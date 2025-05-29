@@ -15,6 +15,7 @@ import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/lib/supabase/supabaseClient";
 import { setStorage } from "@/utils/storage";
 // import { Header } from "./header";
+import { signUpNewUser } from "@/lib/auth";
 
 interface RegistrationFormProps {
   onRegistrationSuccess?: () => void;
@@ -194,9 +195,11 @@ export default function RegistrationForm({
     setErrors({});
 
     try {
-      const { data, error } = await supabase.auth.signUp({
+      const { data, error } = await signUpNewUser({
         email: formData.username,
         password: formData.password,
+        firstname: "",
+        lastname: "",
       });
 
       // const success = await simulateRegistration(

@@ -48,17 +48,17 @@ export const signUpNewUser = async ({
     },
   });
 
-  if (error) {
-    console.log(
-      "Error register with Password using supabase client:",
-      error.message,
-    );
-    onToast({
-      type: "error",
-      message: error?.message,
-    });
-  }
-  return data;
+  // if (error) {
+  //   console.log(
+  //     "Error register with Password using supabase client:",
+  //     error.message,
+  //   );
+  //   onToast({
+  //     type: "error",
+  //     message: error?.message,
+  //   });
+  // }
+  return { data, error };
 };
 
 export const signInWithPassword = async ({ email, password }: any) => {
