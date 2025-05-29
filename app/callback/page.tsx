@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase/supabaseClient";
 import { useRouter } from "next/navigation";
+import { setStorage } from "@/utils/storage";
 
 const AuthCallbackPage = () => {
   const router = useRouter();
@@ -21,21 +22,11 @@ const AuthCallbackPage = () => {
       return;
     }
 
-    const setSession = async () => {
-      const { error } = await supabase.auth.setSession({
-        access_token,
-        refresh_token,
-      });
+    setStorage("access_token", access_token);
+    setStorage("refresh_token", refresh_token);
 
-      if (error) {
-        setMessage("Error setting session: " + error.message);
-      } else {
-        setMessage("Email confirmed! Redirecting...");
-        setTimeout(() => router.push("/"), 2000);
-      }
-    };
-
-    setSession();
+    setMessage("Email confirmed! Redirecting...");
+    setTimeout(() => router.push("/"), 2000);
   }, [router]);
 
   return (
