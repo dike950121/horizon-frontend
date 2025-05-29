@@ -39,13 +39,13 @@ export const signUpNewUser = async ({
   const { data, error } = await supabase.auth.signUp({
     email: email,
     password: password,
-    // options: {
-    //   emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ? process.env.NEXT_PUBLIC_SITE_URL : "http://localhost:3000"}/auth/confirm`,
-    //   data: {
-    //     firstName: firstname,
-    //     lastName: lastname,
-    //   },
-    // },
+    options: {
+      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ? process.env.NEXT_PUBLIC_SITE_URL : "http://localhost:3000"}/callback`,
+      data: {
+        firstName: firstname,
+        lastName: lastname,
+      },
+    },
   });
 
   if (error) {
