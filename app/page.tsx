@@ -21,24 +21,6 @@ import { supabase } from "@/lib/supabase/supabaseClient";
 const inter = Inter({ subsets: ["latin"] });
 
 export default function Home() {
-  const [token, setToken] = useAtom(atomToken);
-
-  useEffect(() => {
-    const accessToken = getStorage("access_token");
-    if (accessToken) {
-      setToken(accessToken);
-    }
-    getSession();
-  }, []);
-
-  const getSession = async () => {
-    const { data, error } = await supabase.auth.getSession();
-    if (error) {
-      console.error(error);
-    }
-    console.log(data);
-  };
-
   return (
     <>
       <ScrollUp />
