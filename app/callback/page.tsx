@@ -4,9 +4,13 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase/supabaseClient";
 import { useRouter } from "next/navigation";
 import { setStorage } from "@/utils/storage";
+import EmailConfirmationDemo from "@/components/Callback/emailConfirmation";
 
 const AuthCallbackPage = () => {
   const router = useRouter();
+  const [status, setStatus] = useState<
+    "success" | "error" | "expired" | "invalid" | "verifying"
+  >("verifying");
   const [message, setMessage] = useState("Verifying...");
 
   useEffect(() => {
@@ -16,14 +20,16 @@ const AuthCallbackPage = () => {
         error,
       } = await supabase.auth.getSession();
 
-      setStorage("access_token", session?.access_token);
-      setStorage("refresh_token", session?.refresh_token);
-      setStorage("user", session?.user?.email);
-
       if (error || !session) {
+        setStatus("error");
         setMessage("Email not confirmed or session invalid.");
       } else {
+        setStatus("success");
+        setStorage("access_token", session?.access_token);
+        setStorage("refresh_token", session?.refresh_token);
+        setStorage("user", session?.user?.email);
         setMessage("Email confirmed! Redirecting...");
+
         setTimeout(() => router.push("/"), 2000);
       }
     };
@@ -36,7 +42,7 @@ const AuthCallbackPage = () => {
       <section className="relative z-10 overflow-hidden pt-36 pb-16 md:pb-20 lg:pt-[180px] lg:pb-28">
         <div className="container">
           <div className="-mx-4 flex flex-wrap justify-center">
-            <p>{message}</p>
+            <EmailConfirmationDemo status={status} email={"test@test.com"} />
             {/* <LoginForm /> */}
           </div>
         </div>
