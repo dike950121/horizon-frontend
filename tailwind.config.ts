@@ -41,7 +41,7 @@ const config: Config = {
         transparent: "transparent",
         white: "#FFFFFF",
         black: "#090E34",
-        dark: "#1D2144",
+        dark: "#1e293b",
         // green: "#06402B",
         // fromGreen: "#14532d",
         // viaGreen: "#065f46",
