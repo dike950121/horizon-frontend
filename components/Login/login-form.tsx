@@ -611,7 +611,7 @@ export default function LoginForm({
 
       <div className="flex-1 flex items-center justify-center px-4">
         <Card
-          className={`w-full max-w-md card-entrance bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 shadow-xl dark:shadow-2xl rounded-3xl py-6 px-2 sm:px-1 lg:px-4 ${
+          className={`w-full max-w-lg card-entrance bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 shadow-xl dark:shadow-2xl rounded-3xl py-6 px-2 sm:px-1 lg:px-4 ${
             isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
           } ${loginSuccess ? "scale-105 shadow-2xl dark:shadow-3xl border-none" : "scale-100"}`}
           style={{
@@ -704,7 +704,7 @@ export default function LoginForm({
                     }`}
                   ></div>
                   <p
-                    className={`transition-colors duration-300 ${
+                    className={`transition-colors duration-300 text-lg ${
                       fieldValidation.username.isValid
                         ? "text-green-600 dark:text-green-400"
                         : "text-gray-500 dark:text-gray-400"
@@ -725,7 +725,7 @@ export default function LoginForm({
                     }`}
                   ></div>
                   <p
-                    className={`transition-colors duration-300 ${
+                    className={`transition-colors duration-300 text-lg ${
                       fieldValidation.password.isValid
                         ? "text-green-600 dark:text-green-400"
                         : "text-gray-500 dark:text-gray-400"
@@ -738,7 +738,7 @@ export default function LoginForm({
                 {formProgress === 100 && (
                   <div className="flex items-center space-x-1 animate-fade-in">
                     <CheckCircle className="w-3 h-3 text-green-500 dark:text-green-400" />
-                    <p className="text-green-600 dark:text-green-400 font-medium">
+                    <p className="text-green-600 dark:text-green-400 font-medium text-lg">
                       Ready to submit!
                     </p>
                   </div>
@@ -893,7 +893,7 @@ export default function LoginForm({
                 </Link>
               </div>
 
-              <div className="text-center text-xs text-gray-500 dark:text-gray-400">
+              <div className="text-center text-base text-gray-500 dark:text-gray-400">
                 By continuing you agree to our{" "}
                 <Link
                   href="/terms"
@@ -920,7 +920,7 @@ export default function LoginForm({
 
               <Button
                 type="submit"
-                className={`w-full font-medium py-2 px-4 rounded-md button-enhanced-hover disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none transition-all duration-300 ${
+                className={`w-full font-medium py-2 px-4 rounded-full text-lg button-enhanced-hover disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none transition-all duration-300 ${
                   formProgress === 100
                     ? "button-ready-hover text-white"
                     : "bg-gray-400 hover:bg-gray-500 dark:bg-gray-600 dark:hover:bg-gray-500 text-white"

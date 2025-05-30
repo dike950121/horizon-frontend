@@ -112,7 +112,7 @@ const Header = () => {
                           {menuItem.path ? (
                             <Link
                               href={menuItem.path}
-                              className={`flex h-[0px] gap-1 tracking-tighter !rounded-full items-center hover:text-white transition-colors duration-300 text-sm md:text-sm lg:text-lg font-normal text-dark dark:text-dark hover:dark:text-black lg:mr-0 lg:inline-flex lg:py-6 lg:px-0`}
+                              className={`flex h-[0px] gap-1 tracking-tighter !rounded-full items-center hover:text-white transition-colors duration-300 text-lg md:text-sm lg:text-lg font-normal text-dark dark:text-white hover:dark:text-black lg:mr-0 lg:inline-flex lg:py-6 lg:px-0`}
                             >
                               {menuItem.icon}
                               {menuItem.title}
@@ -121,7 +121,7 @@ const Header = () => {
                             <div className="h-full flex items-center">
                               <a
                                 onClick={() => handleSubmenu(index)}
-                                className="flex cursor-pointer tracking-tighter gap-1 items-center justify-between font-normal text-sm md:text-sm lg:text-lg text-dark group-hover:opacity-70 dark:text-dark lg:mr-0 lg:inline-flex lg:px-0"
+                                className="flex cursor-pointer tracking-tighter gap-1 items-center justify-between font-normal text-lg md:text-sm lg:text-lg text-dark group-hover:opacity-70 dark:text-white lg:mr-0 lg:inline-flex lg:px-0"
                               >
                                 {menuItem.icon}
                                 {menuItem.title}
@@ -136,7 +136,7 @@ const Header = () => {
                                   <Link
                                     href={submenuItem.path}
                                     key={submenuItem.id}
-                                    className="block rounded py-2.5 text-sm md:text-sm lg:text-lg text-dark hover:opacity-70 dark:text-dark lg:px-3"
+                                    className="block rounded py-2.5 text-lg md:text-sm lg:text-lg text-dark hover:opacity-70 dark:text-white lg:px-3"
                                   >
                                     {submenuItem.title}
                                   </Link>
@@ -155,21 +155,21 @@ const Header = () => {
                     <>
                       <Link
                         href="/login"
-                        className="hidden py-3 px-7 text-sm md:text-sm lg:text-lg font-semibold text-dark dark:text-dark md:block"
+                        className="hidden py-3 px-7 text-lg md:text-sm lg:text-lg font-semibold text-dark dark:text-white md:block"
                       >
                         Login
                       </Link>
                       <Link
                         href="/registration"
-                        className="ease-in-up hidden rounded-full bg-[#ff6e14] py-3 px-8 text-sm md:text-sm lg:text-lg font-semibold text-dark transition duration-300 hover:bg-orange-600 hover:shadow-signUp md:block md:px-9 lg:px-6 xl:px-9"
+                        className="ease-in-up hidden rounded-full bg-[#ff6e14] py-3 px-8 text-lg md:text-sm lg:text-lg font-semibold text-dark transition duration-300 hover:bg-orange-600 hover:shadow-signUp md:block md:px-9 lg:px-6 xl:px-9"
                       >
                         Register
                       </Link>
                     </>
                   ) : (
                     <div className="flex items-center gap-2">
-                      <UserCheck2 className="w-6 h-6 text-dark dark:text-dark" />
-                      <p className="text-sm md:text-sm lg:text-lg font-semibold hidden sm:block text-dark dark:text-dark">
+                      <UserCheck2 className="w-6 h-6 text-dark dark:text-white" />
+                      <p className="text-sm md:text-sm lg:text-lg font-semibold hidden sm:block text-dark dark:text-white">
                         {getStorage("user")}
                       </p>
                       <button
@@ -210,7 +210,7 @@ const Header = () => {
                         {menuItem.path ? (
                           <Link
                             href={menuItem.path}
-                            className={`flex gap-1 !rounded-full items-center transition-colors duration-300 hover:text-white text-sm md:text-sm lg:text-lg font-semibold text-dark dark:text-dark hover:dark:text-black lg:mr-0 lg:inline-flex lg:px-0`}
+                            className={`flex gap-1 !rounded-full items-center transition-colors duration-300 hover:text-white text-lg md:text-sm lg:text-lg font-semibold text-dark dark:text-white hover:dark:text-black lg:mr-0 lg:inline-flex lg:px-0`}
                           >
                             {menuItem.icon}
                             {menuItem.title}
@@ -219,7 +219,7 @@ const Header = () => {
                           <div className="h-full flex items-center">
                             <a
                               onClick={() => handleSubmenu(index)}
-                              className="flex cursor-pointer gap-1 py-2 items-center justify-between font-semibold text-sm md:text-sm lg:text-lg text-dark group-hover:opacity-70 dark:text-dark lg:mr-0 lg:inline-flex lg:px-0"
+                              className="flex cursor-pointer gap-1 py-2 items-center justify-between font-semibold text-lg md:text-sm lg:text-lg text-dark group-hover:opacity-70 dark:text-white lg:mr-0 lg:inline-flex lg:px-0"
                             >
                               {menuItem.icon}
                               {menuItem.title}
@@ -234,7 +234,7 @@ const Header = () => {
                                 <Link
                                   href={submenuItem.path}
                                   key={submenuItem.id}
-                                  className="block rounded py-2.5 text-sm md:text-sm lg:text-lg text-dark hover:opacity-70 dark:text-dark lg:px-3"
+                                  className="block rounded py-2.5 text-lg md:text-sm lg:text-lg text-dark hover:opacity-70 dark:text-white lg:px-3"
                                 >
                                   {submenuItem.title}
                                 </Link>

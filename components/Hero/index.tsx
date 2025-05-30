@@ -57,7 +57,7 @@ const Hero = () => {
               </div>
             </div>
           </div>
-          {/* <div className="absolute top-[128px] right-0 z-[-1] opacity-30 lg:opacity-100">
+          <div className="absolute top-[128px] right-0 z-[-1] opacity-30 lg:opacity-100">
             <svg
               width="450"
               height="556"
@@ -194,8 +194,8 @@ const Hero = () => {
                 </linearGradient>
               </defs>
             </svg>
-          </div> */}
-          {/* <div className="absolute bottom-0 left-0 z-[-1] opacity-30 lg:opacity-100">
+          </div>
+          <div className="absolute bottom-0 left-0 z-[-1] opacity-30 lg:opacity-100">
             <svg
               width="364"
               height="201"
@@ -302,7 +302,7 @@ const Hero = () => {
                 </radialGradient>
               </defs>
             </svg>
-          </div> */}
+          </div>
         </div>
       </div>
     </>
