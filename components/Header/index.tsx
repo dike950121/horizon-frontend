@@ -60,7 +60,7 @@ const Header = () => {
       >
         {/* <p>sdf</p> */}
         <div className="w-full mx-auto tracking-tighter">
-          <div className="bg-[#ffe508] w-full">
+          <div className="bg-yellow w-full">
             <div className="relative flex items-center justify-between max-w-[1400px] mx-auto">
               <div className="max-w-full px-4 xl:mr-6">
                 <Link
@@ -161,7 +161,7 @@ const Header = () => {
                       </Link>
                       <Link
                         href="/registration"
-                        className="ease-in-up hidden rounded-full bg-[#ff6e14] py-3 px-8 text-lg md:text-sm lg:text-lg font-semibold text-dark transition duration-300 hover:bg-orange-600 hover:shadow-signUp md:block md:px-9 lg:px-6 xl:px-9"
+                        className="ease-in-up hidden rounded-full bg-orange-500 py-3 px-8 text-lg md:text-sm lg:text-lg font-semibold text-dark transition duration-300 hover:bg-orange-600 hover:shadow-signUp md:block md:px-9 lg:px-6 xl:px-9"
                       >
                         Register
                       </Link>
