@@ -5,8 +5,8 @@ import LoginForm from "@/components/Login/login-form";
 const LoginPage = () => {
   return (
     <>
-      <section className="relative z-10 overflow-hidden pt-36 pb-16 md:pb-20 lg:pt-[180px] lg:pb-28">
-        <div className="container">
+      <div className="relative z-10 overflow-hidden lg:h-screen pt-[128px] pb-[64px] lg:pb-0">
+        <div className="flex flex-col items-center justify-center h-full px-4">
           <div className="-mx-4 flex flex-wrap justify-center">
             {/* <div className="w-full px-4">
               <div className="mx-auto max-w-[500px] rounded-md bg-dark bg-opacity-5 py-10 px-6 dark:bg-dark sm:p-[60px]">
@@ -146,7 +146,7 @@ const LoginPage = () => {
             </defs>
           </svg>
         </div>
-      </section>
+      </div>
     </>
   );
 };

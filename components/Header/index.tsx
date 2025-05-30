@@ -192,7 +192,7 @@ const Header = () => {
               </div>
             </div>
           </div>
-          <div className="bg-[#ff6e14] w-full h-[64px] flex items-center justify-center lg:flex hidden">
+          <div className="bg-[#ff6e14] w-full h-[64px] items-center justify-center lg:flex hidden">
             <div className="relative items-center justify-between max-w-[1400px] mx-auto w-full hidden lg:flex py-2">
               <div className="max-w-full px-4 xl:mr-6 flex items-center justify-between w-full">
                 {/* <div></div> */}
