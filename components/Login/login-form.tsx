@@ -623,14 +623,14 @@ export default function LoginForm({
               <div className="text-center text-white">
                 <CheckCircle className="w-16 h-16 mx-auto mb-4 animate-success-pulse" />
                 <h3 className="text-xl font-semibold">Login Successful!</h3>
-                <p className="text-sm opacity-90">Redirecting you now...</p>
+                <p className="text-lg opacity-90">Redirecting you now...</p>
               </div>
             </div>
           )}
 
           <CardHeader className="text-center">
             <CardTitle
-              className={`text-2xl font-bold text-gray-900 dark:text-gray-100 transition-all duration-500 ${
+              className={`text-4xl font-bold text-gray-900 dark:text-gray-100 transition-all duration-500 ${
                 isVisible
                   ? "opacity-100 translate-y-0"
                   : "opacity-0 translate-y-4"
@@ -639,7 +639,7 @@ export default function LoginForm({
               Welcome to Horizon 👋
             </CardTitle>
             <p
-              className={`mt-2 text-sm text-gray-600 dark:text-gray-400 transition-all duration-500 delay-100 ${
+              className={`mt-2 text-lg text-gray-600 dark:text-gray-400 transition-all duration-500 delay-100 ${
                 isVisible
                   ? "opacity-100 translate-y-0"
                   : "opacity-0 translate-y-4"
@@ -665,11 +665,11 @@ export default function LoginForm({
           >
             <div className="space-y-3 progress-container-hover p-3 rounded-lg bg-gray-50 dark:bg-gray-700/50 border border-gray-100 dark:border-gray-600">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                <p className="text-lg font-medium text-gray-700 dark:text-gray-300">
                   Form Progress
-                </span>
-                <span
-                  className={`text-sm font-semibold transition-colors duration-300 ${
+                </p>
+                <p
+                  className={`text-lg font-semibold transition-colors duration-300 ${
                     formProgress === 100
                       ? "text-green-600 dark:text-green-400"
                       : formProgress >= 50
@@ -678,13 +678,13 @@ export default function LoginForm({
                   }`}
                 >
                   {formProgress}%
-                </span>
+                </p>
               </div>
 
               <div className="relative">
                 <Progress
                   value={formProgress}
-                  className="h-1 transition-all duration-500"
+                  className="h-2 transition-all duration-500"
                 />
                 {formProgress === 100 && (
                   <div className="absolute inset-0 bg-gradient-to-r from-green-400 to-green-500 dark:from-green-500 dark:to-green-400 rounded-full animate-pulse opacity-75"></div>
@@ -703,7 +703,7 @@ export default function LoginForm({
                           : "bg-red-400 dark:bg-red-500"
                     }`}
                   ></div>
-                  <span
+                  <p
                     className={`transition-colors duration-300 ${
                       fieldValidation.username.isValid
                         ? "text-green-600 dark:text-green-400"
@@ -711,7 +711,7 @@ export default function LoginForm({
                     }`}
                   >
                     Email/Phone
-                  </span>
+                  </p>
                 </div>
 
                 <div className="flex items-center space-x-1">
@@ -724,7 +724,7 @@ export default function LoginForm({
                           : "bg-red-400 dark:bg-red-500"
                     }`}
                   ></div>
-                  <span
+                  <p
                     className={`transition-colors duration-300 ${
                       fieldValidation.password.isValid
                         ? "text-green-600 dark:text-green-400"
@@ -732,15 +732,15 @@ export default function LoginForm({
                     }`}
                   >
                     Password
-                  </span>
+                  </p>
                 </div>
 
                 {formProgress === 100 && (
                   <div className="flex items-center space-x-1 animate-fade-in">
                     <CheckCircle className="w-3 h-3 text-green-500 dark:text-green-400" />
-                    <span className="text-green-600 dark:text-green-400 font-medium">
+                    <p className="text-green-600 dark:text-green-400 font-medium">
                       Ready to submit!
-                    </span>
+                    </p>
                   </div>
                 )}
               </div>
@@ -771,7 +771,7 @@ export default function LoginForm({
               <div className="space-y-2 input-group">
                 <Label
                   htmlFor="username"
-                  className={`block text-sm font-medium transition-colors duration-200 label-hover-effect ${
+                  className={`block text-lg font-medium transition-colors duration-200 label-hover-effect ${
                     focusedField === "username"
                       ? "text-orange-600 dark:text-orange-400"
                       : "text-gray-700 dark:text-gray-300"
@@ -810,7 +810,7 @@ export default function LoginForm({
                 {errors.username && (
                   <p
                     id="username-error"
-                    className="text-sm text-red-600 dark:text-red-400 animate-fade-in"
+                    className="text-lg text-red-600 dark:text-red-400 animate-fade-in"
                     role="alert"
                   >
                     {errors.username}
@@ -821,7 +821,7 @@ export default function LoginForm({
               <div className="space-y-2 input-group">
                 <Label
                   htmlFor="password"
-                  className={`block text-sm font-medium transition-colors duration-200 label-hover-effect ${
+                  className={`block text-lg font-medium transition-colors duration-200 label-hover-effect ${
                     focusedField === "password"
                       ? "text-orange-600 dark:text-orange-400"
                       : "text-gray-700 dark:text-gray-300"
@@ -876,7 +876,7 @@ export default function LoginForm({
                 {errors.password && (
                   <p
                     id="password-error"
-                    className="text-sm text-red-600 dark:text-red-400 animate-fade-in"
+                    className="text-lg text-red-600 dark:text-red-400 animate-fade-in"
                     role="alert"
                   >
                     {errors.password}
@@ -887,7 +887,7 @@ export default function LoginForm({
               <div className="text-center">
                 <Link
                   href="/forgot-password"
-                  className="text-sm font-medium text-orange-600 dark:text-orange-400 hover:text-orange-500 dark:hover:text-orange-300 forgot-password-hover"
+                  className="text-lg font-medium text-orange-600 dark:text-orange-400 hover:text-orange-500 dark:hover:text-orange-300 forgot-password-hover"
                 >
                   Forgot your password?
                 </Link>
@@ -930,24 +930,24 @@ export default function LoginForm({
                 {isLoading ? (
                   <div className="flex items-center justify-center space-x-2">
                     <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin-slow"></div>
-                    <span>Signing in...</span>
+                    <p>Signing in...</p>
                   </div>
                 ) : loginSuccess ? (
                   <div className="flex items-center justify-center space-x-2">
                     <CheckCircle className="w-4 h-4" />
-                    <span>Success!</span>
+                    <p>Success!</p>
                   </div>
                 ) : formProgress === 100 ? (
                   <div className="flex items-center justify-center space-x-2">
                     <CheckCircle className="w-4 h-4" />
-                    <span>Login</span>
+                    <p>Login</p>
                   </div>
                 ) : (
-                  <span>
+                  <p>
                     Complete form to continue (
                     {Math.round((2 - formProgress / 50) * 10) / 10} fields
                     remaining)
-                  </span>
+                  </p>
                 )}
               </Button>
             </form>
