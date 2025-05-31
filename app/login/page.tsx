@@ -6,88 +6,17 @@ const LoginPage = () => {
   return (
     <>
       <div className="relative z-10 overflow-hidden lg:h-screen pt-[128px] pb-[64px] lg:pb-0">
-        <div className="flex flex-col items-center justify-center h-full px-4">
-          <div className="-mx-4 flex flex-wrap justify-center">
-            {/* <div className="w-full px-4">
-              <div className="mx-auto max-w-[500px] rounded-md bg-dark bg-opacity-5 py-10 px-6 dark:bg-dark sm:p-[60px]">
-                <p className="mb-3 text-center text-2xl font-normal text-black dark:text-white">
-                  Welcome
-                </p>
-                <form>
-                  <div className="mb-8">
-                    <label
-                      htmlFor="email"
-                      className="mb-3 block text-sm font-medium text-dark dark:text-white"
-                    >
-                      Your Email
-                    </label>
-                    <input
-                      type="email"
-                      name="email"
-                      placeholder="Enter your Email"
-                      className="w-full rounded-md border border-transparent py-3 px-6 text-base text-body-color placeholder-body-color shadow-one outline-none focus:border-primary focus-visible:shadow-none dark:bg-[#242B51] dark:shadow-signUp"
-                    />
-                  </div>
-                  <div className="mb-8">
-                    <label
-                      htmlFor="password"
-                      className="mb-3 block text-sm font-medium text-dark dark:text-white"
-                    >
-                      Your Password
-                    </label>
-                    <input
-                      type="password"
-                      name="password"
-                      placeholder="Enter your Password"
-                      className="w-full rounded-md border border-transparent py-3 px-6 text-base text-body-color placeholder-body-color shadow-one outline-none focus:border-primary focus-visible:shadow-none dark:bg-[#242B51] dark:shadow-signUp"
-                    />
-                  </div>
-                  <div className="mb-8 flex flex-col justify-between sm:flex-row sm:items-center">
-                    <div className="mb-4 sm:mb-0">
-                      <label
-                        htmlFor="checkboxLabel"
-                        className="flex cursor-pointer select-none items-center text-sm font-medium text-body-color"
-                      >
-                        <div className="relative">
-                          <input
-                            type="checkbox"
-                            id="checkboxLabel"
-                            className="sr-only"
-                          />
-                          <div className="box mr-4 flex h-5 w-5 items-center justify-center rounded border border-body-color border-opacity-20 dark:border-white dark:border-opacity-10">
-                            <span className="opacity-0">
-                              <Check className="w-4 h-4 text-primary" />
-                            </span>
-                          </div>
-                        </div>
-                        Keep me signed in
-                      </label>
-                    </div>
-                    <div>
-                      <a
-                        href="/"
-                        className="text-sm font-medium text-primary hover:underline"
-                      >
-                        Forgot Password?
-                      </a>
-                    </div>
-                  </div>
-                  <div className="mb-6">
-                    <button className="flex w-full items-center justify-center rounded-md bg-dark py-4 px-9 text-base font-medium text-white transition duration-300 ease-in-out hover:bg-opacity-80 hover:shadow-signUp">
-                      Sign in
-                    </button>
-                  </div>
-                </form>
-                <p className="text-center text-base font-medium text-body-color">
-                  Don&apos;t have an account?
-                  <Link href="/signup" className="text-primary hover:underline">
-                    Sign up
-                  </Link>
-                </p>
-              </div>
-            </div> */}
-            <LoginForm />
+        <div className="flex flex-row flex-wrap items-center justify-center h-full px-4">
+          <div className="max-w-2xl text-center" data-wow-delay=".2s">
+            <p className="mb-5 font-extrabold leading-tight text-black dark:text-white text-3xl md:text-5xl sm:leading-tight lg:text-8xl lg:leading-tight">
+              Welcome To Horizon
+            </p>
+            <p className="mb-12 text-base font-medium !leading-relaxed text-body-color dark:text-white dark:opacity-90 sm:text-lg md:text-xl">
+              The platform will allow users to register, verify their identity,
+              send and receive money, and manage their transaction history.
+            </p>
           </div>
+          <LoginForm />
         </div>
         <div className="absolute top-0 left-0 z-[-1]">
           <svg
