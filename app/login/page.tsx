@@ -6,10 +6,10 @@ const LoginPage = () => {
   return (
     <>
       <div className="relative z-10 overflow-hidden lg:h-screen pt-[128px] pb-[64px] lg:pb-0">
-        <div className="flex flex-row flex-wrap items-center justify-center h-full px-4">
+        <div className="flex flex-row flex-wrap gap-4 items-center justify-center h-full px-4">
           <div className="max-w-2xl text-center" data-wow-delay=".2s">
             <p className="mb-5 font-extrabold leading-tight text-black dark:text-white text-3xl md:text-5xl sm:leading-tight lg:text-8xl lg:leading-tight">
-              Welcome To Horizon
+              Horizon Policy
             </p>
             <p className="mb-12 text-base font-medium !leading-relaxed text-body-color dark:text-white dark:opacity-90 sm:text-lg md:text-xl">
               The platform will allow users to register, verify their identity,

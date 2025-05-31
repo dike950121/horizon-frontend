@@ -60,7 +60,7 @@ const Header = () => {
       >
         {/* <p>sdf</p> */}
         <div className="w-full mx-auto tracking-tighter">
-          <div className="bg-white dark:bg-gradient-to-r dark:from-emerald-500 dark:to-cyan-500 w-full">
+          <div className="bg-white dark:bg-transparent w-full">
             <div className="relative flex items-center justify-between max-w-[1400px] mx-auto">
               <div className="max-w-full px-4 xl:mr-6">
                 <Link
@@ -190,7 +190,7 @@ const Header = () => {
               </div>
             </div>
           </div>
-          <div className="bg-gray-50 dark:bg-gradient-to-r dark:from-cyan-500 dark:to-blue-500 w-full h-[64px] items-center justify-center lg:flex hidden">
+          <div className="bg-gray-50 dark:bg-gray-800/50 w-full h-[64px] items-center justify-center lg:flex hidden">
             <div className="relative items-center justify-between max-w-[1400px] mx-auto w-full hidden lg:flex py-2">
               <div className="max-w-full px-4 xl:mr-6 flex items-center justify-between w-full">
                 {/* <div></div> */}
