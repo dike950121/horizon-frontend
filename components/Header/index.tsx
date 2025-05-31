@@ -60,7 +60,7 @@ const Header = () => {
       >
         {/* <p>sdf</p> */}
         <div className="w-full mx-auto tracking-tighter">
-          <div className="bg-yellow w-full">
+          <div className="bg-white dark:bg-gradient-to-r dark:from-emerald-500 dark:to-cyan-500 w-full">
             <div className="relative flex items-center justify-between max-w-[1400px] mx-auto">
               <div className="max-w-full px-4 xl:mr-6">
                 <Link
@@ -83,27 +83,25 @@ const Header = () => {
                     className="absolute right-4 top-1/2 block translate-y-[-50%] rounded-lg px-3 py-[6px] ring-primary focus:ring-2 lg:hidden"
                   >
                     <span
-                      className={`relative my-1.5 block h-0.5 w-[30px] bg-black transition-all duration-300 dark:bg-white ${
+                      className={`relative my-1.5 block h-0.5 w-[30px] bg-gray-700 transition-all duration-300 dark:bg-white ${
                         navbarOpen ? " top-[7px] rotate-45" : " "
                       }`}
                     />
                     <span
-                      className={`relative my-1.5 block h-0.5 w-[30px] bg-black transition-all duration-300 dark:bg-white ${
+                      className={`relative my-1.5 block h-0.5 w-[30px] bg-gray-700 transition-all duration-300 dark:bg-white ${
                         navbarOpen ? "opacity-0 " : " "
                       }`}
                     />
                     <span
-                      className={`relative my-1.5 block h-0.5 w-[30px] bg-black transition-all duration-300 dark:bg-white ${
+                      className={`relative my-1.5 block h-0.5 w-[30px] bg-gray-700 transition-all duration-300 dark:bg-white ${
                         navbarOpen ? " top-[-8px] -rotate-45" : " "
                       }`}
                     />
                   </button>
                   <nav
                     id="navbarCollapse"
-                    className={`navbar absolute right-0 z-30 w-[250px] rounded border-[.5px] border-body-color/50 bg-white py-4 px-6 duration-300 dark:border-body-color/20 dark:bg-dark lg:visible lg:static lg:w-auto lg:border-none lg:!bg-transparent lg:p-0 lg:opacity-100 ${
-                      navbarOpen
-                        ? "visibility top-full opacity-100"
-                        : "invisible top-[120%] opacity-0"
+                    className={`navbar absolute right-0 top-full z-50 w-[250px] rounded-lg border border-gray-200 bg-white py-4 px-6 duration-300 dark:border-gray-700 dark:bg-gray-800 lg:visible lg:static lg:w-auto lg:border-none lg:!bg-transparent lg:p-0 lg:opacity-100 ${
+                      navbarOpen ? "visible opacity-100" : "invisible opacity-0"
                     }`}
                   >
                     <ul className="lg:flex lg:space-x-12 flex w-full">
@@ -112,7 +110,7 @@ const Header = () => {
                           {menuItem.path ? (
                             <Link
                               href={menuItem.path}
-                              className={`flex h-[0px] gap-1 tracking-tighter !rounded-full items-center hover:text-white transition-colors duration-300 text-lg md:text-sm lg:text-lg font-normal text-dark dark:text-white hover:dark:text-black lg:mr-0 lg:inline-flex lg:py-6 lg:px-0`}
+                              className={`flex h-[0px] gap-1 tracking-tighter !rounded-full items-center hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors duration-300 text-lg md:text-sm lg:text-lg font-normal text-gray-700 dark:text-white lg:mr-0 lg:inline-flex lg:py-6 lg:px-0`}
                             >
                               {menuItem.icon}
                               {menuItem.title}
@@ -121,7 +119,7 @@ const Header = () => {
                             <div className="h-full flex items-center">
                               <a
                                 onClick={() => handleSubmenu(index)}
-                                className="flex cursor-pointer tracking-tighter gap-1 items-center justify-between font-normal text-lg md:text-sm lg:text-lg text-dark group-hover:opacity-70 dark:text-white lg:mr-0 lg:inline-flex lg:px-0"
+                                className="flex cursor-pointer tracking-tighter gap-1 items-center justify-between font-normal text-lg md:text-sm lg:text-lg text-gray-700 group-hover:text-emerald-600 dark:text-white dark:group-hover:text-emerald-400 lg:mr-0 lg:inline-flex lg:px-0"
                               >
                                 {menuItem.icon}
                                 {menuItem.title}
@@ -136,7 +134,7 @@ const Header = () => {
                                   <Link
                                     href={submenuItem.path}
                                     key={submenuItem.id}
-                                    className="block rounded py-2.5 text-lg md:text-sm lg:text-lg text-dark hover:opacity-70 dark:text-white lg:px-3"
+                                    className="block rounded py-2.5 text-lg md:text-sm lg:text-lg text-gray-700 hover:text-emerald-600 dark:text-white dark:hover:text-emerald-400 lg:px-3"
                                   >
                                     {submenuItem.title}
                                   </Link>
@@ -155,21 +153,21 @@ const Header = () => {
                     <>
                       <Link
                         href="/login"
-                        className="hidden py-3 px-7 text-lg md:text-sm lg:text-lg font-semibold text-dark dark:text-white md:block"
+                        className="hidden py-3 px-7 text-lg md:text-sm lg:text-lg font-semibold text-gray-700 hover:text-emerald-600 dark:text-white dark:hover:text-emerald-400 md:block"
                       >
                         Login
                       </Link>
                       <Link
                         href="/registration"
-                        className="ease-in-up hidden rounded-full bg-orange-500 py-3 px-8 text-lg md:text-sm lg:text-lg font-semibold text-dark transition duration-300 hover:bg-orange-600 hover:shadow-signUp md:block md:px-9 lg:px-6 xl:px-9"
+                        className="ease-in-up hidden rounded-full bg-emerald-500 hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-700 py-3 px-8 text-lg md:text-sm lg:text-lg font-semibold text-white transition duration-300 hover:shadow-signUp md:block md:px-9 lg:px-6 xl:px-9"
                       >
                         Register
                       </Link>
                     </>
                   ) : (
                     <div className="flex items-center gap-2">
-                      <UserCheck2 className="w-6 h-6 text-dark dark:text-white" />
-                      <p className="text-sm md:text-sm lg:text-lg font-semibold hidden sm:block text-dark dark:text-white">
+                      <UserCheck2 className="w-6 h-6 text-gray-700 dark:text-white" />
+                      <p className="text-sm md:text-sm lg:text-lg font-semibold hidden sm:block text-gray-700 dark:text-white">
                         {getStorage("user")}
                       </p>
                       <button
@@ -192,16 +190,14 @@ const Header = () => {
               </div>
             </div>
           </div>
-          <div className="bg-orange-500 w-full h-[64px] items-center justify-center lg:flex hidden">
+          <div className="bg-gray-50 dark:bg-gradient-to-r dark:from-cyan-500 dark:to-blue-500 w-full h-[64px] items-center justify-center lg:flex hidden">
             <div className="relative items-center justify-between max-w-[1400px] mx-auto w-full hidden lg:flex py-2">
               <div className="max-w-full px-4 xl:mr-6 flex items-center justify-between w-full">
                 {/* <div></div> */}
                 <nav
                   id="navbarCollapse"
-                  className={`navbar absolute right-0 z-30 w-[250px] rounded border-[.5px] border-body-color/50 bg-white py-4 px-6 duration-300 dark:border-body-color/20 dark:bg-dark lg:visible lg:static lg:w-auto lg:border-none lg:!bg-transparent lg:p-0 lg:opacity-100 ${
-                    navbarOpen
-                      ? "visibility top-full opacity-100"
-                      : "invisible top-[120%] opacity-0"
+                  className={`navbar absolute right-0 top-full z-50 w-[250px] rounded-lg border border-gray-200 bg-white py-4 px-6 duration-300 dark:border-gray-700 dark:bg-gray-800 lg:visible lg:static lg:w-auto lg:border-none lg:!bg-transparent lg:p-0 lg:opacity-100 ${
+                    navbarOpen ? "visible opacity-100" : "invisible opacity-0"
                   }`}
                 >
                   <ul className="lg:flex lg:space-x-12 flex items-center">
@@ -210,7 +206,7 @@ const Header = () => {
                         {menuItem.path ? (
                           <Link
                             href={menuItem.path}
-                            className={`flex gap-1 !rounded-full items-center transition-colors duration-300 hover:text-white text-lg md:text-sm lg:text-lg font-semibold text-dark dark:text-white hover:dark:text-black lg:mr-0 lg:inline-flex lg:px-0`}
+                            className={`flex gap-1 !rounded-full items-center transition-colors duration-300 hover:text-emerald-600 dark:hover:text-emerald-400 text-lg md:text-sm lg:text-lg font-semibold text-gray-700 dark:text-white lg:mr-0 lg:inline-flex lg:px-0`}
                           >
                             {menuItem.icon}
                             {menuItem.title}
@@ -219,7 +215,7 @@ const Header = () => {
                           <div className="h-full flex items-center">
                             <a
                               onClick={() => handleSubmenu(index)}
-                              className="flex cursor-pointer gap-1 py-2 items-center justify-between font-semibold text-lg md:text-sm lg:text-lg text-dark group-hover:opacity-70 dark:text-white lg:mr-0 lg:inline-flex lg:px-0"
+                              className="flex cursor-pointer gap-1 py-2 items-center justify-between font-semibold text-lg md:text-sm lg:text-lg text-gray-700 group-hover:text-emerald-600 dark:text-white dark:group-hover:text-emerald-400 lg:mr-0 lg:inline-flex lg:px-0"
                             >
                               {menuItem.icon}
                               {menuItem.title}
@@ -234,7 +230,7 @@ const Header = () => {
                                 <Link
                                   href={submenuItem.path}
                                   key={submenuItem.id}
-                                  className="block rounded py-2.5 text-lg md:text-sm lg:text-lg text-dark hover:opacity-70 dark:text-white lg:px-3"
+                                  className="block rounded py-2.5 text-lg md:text-sm lg:text-lg text-gray-700 hover:text-emerald-600 dark:text-white dark:hover:text-emerald-400 lg:px-3"
                                 >
                                   {submenuItem.title}
                                 </Link>
