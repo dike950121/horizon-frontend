@@ -217,29 +217,32 @@ const Header = () => {
                 </div>
               </div>
 
-              {/* Mobile Menu Button */}
-              <button
-                onClick={navbarToggleHandler}
-                className="lg:hidden p-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200"
-              >
-                <div className="w-6 h-6 flex flex-col justify-center items-center">
-                  <span
-                    className={`block w-5 h-0.5 bg-gray-700 dark:bg-gray-200 transition-all duration-300 ${
-                      navbarOpen ? "rotate-45 translate-y-1" : ""
-                    }`}
-                  />
-                  <span
-                    className={`block w-5 h-0.5 bg-gray-700 dark:bg-gray-200 transition-all duration-300 mt-1 ${
-                      navbarOpen ? "opacity-0" : ""
-                    }`}
-                  />
-                  <span
-                    className={`block w-5 h-0.5 bg-gray-700 dark:bg-gray-200 transition-all duration-300 mt-1 ${
-                      navbarOpen ? "-rotate-45 -translate-y-1" : ""
-                    }`}
-                  />
-                </div>
-              </button>
+              {/* Mobile Theme Toggle & Menu Button */}
+              <div className="flex items-center lg:hidden space-x-2">
+                <ThemeToggler />
+                <button
+                  onClick={navbarToggleHandler}
+                  className="p-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200"
+                >
+                  <div className="w-6 h-6 flex flex-col justify-center items-center">
+                    <span
+                      className={`block w-5 h-0.5 bg-gray-700 dark:bg-gray-200 transition-all duration-300 ${
+                        navbarOpen ? "rotate-45 translate-y-1" : ""
+                      }`}
+                    />
+                    <span
+                      className={`block w-5 h-0.5 bg-gray-700 dark:bg-gray-200 transition-all duration-300 mt-1 ${
+                        navbarOpen ? "opacity-0" : ""
+                      }`}
+                    />
+                    <span
+                      className={`block w-5 h-0.5 bg-gray-700 dark:bg-gray-200 transition-all duration-300 mt-1 ${
+                        navbarOpen ? "-rotate-45 -translate-y-1" : ""
+                      }`}
+                    />
+                  </div>
+                </button>
+              </div>
             </div>
           </div>
 
