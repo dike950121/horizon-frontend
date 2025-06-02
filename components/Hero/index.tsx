@@ -21,7 +21,7 @@ const Hero = () => {
       <div
         id="home"
         // className="relative z-10 overflow-hidden pt-[120px] pb-16 md:pt-[150px] md:pb-[120px] xl:pt-[180px] xl:pb-[160px] 2xl:pt-[210px] 2xl:pb-[200px]"
-        className="relative z-10 overflow-hidden lg:pt-40 pt-24 pb-16"
+        className="relative z-10 overflow-hidden lg:pt-40 pt-32 pb-16"
       >
         <div className="flex flex-col items-center justify-center">
           <div className="flex flex-col items-center justify-center">
