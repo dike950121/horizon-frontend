@@ -1,116 +1,138 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { supabase } from "@/lib/supabase/supabaseClient";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { setStorage } from "@/utils/storage";
 import EmailConfirmationDemo from "@/components/Callback/emailConfirmation";
 import { atom, useAtom } from "jotai";
 import { atomToken } from "@/utils/atom";
 
-const AuthCallbackPage = () => {
+const CallbackContent = () => {
   const [token, setToken] = useAtom(atomToken);
-
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [status, setStatus] = useState<
     "success" | "error" | "expired" | "invalid" | "verifying"
   >("verifying");
   const [message, setMessage] = useState("Verifying...");
 
   useEffect(() => {
-    const verifyUser = async () => {
-      const {
-        data: { session },
-        error,
-      } = await supabase.auth.getSession();
+    const handleCallback = async () => {
+      try {
+        const code = searchParams.get("code");
+        if (!code) {
+          router.push("/login");
+          return;
+        }
 
-      if (error || !session) {
-        setStatus("error");
-        setMessage("Email not confirmed or session invalid.");
-      } else {
-        setStatus("success");
-        setStorage("access_token", session?.access_token);
-        setStorage("refresh_token", session?.refresh_token);
-        setStorage("user", session?.user?.email);
-        setToken(session?.access_token);
+        const response = await fetch("/api/auth/callback", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ code }),
+        });
 
-        setMessage("Email confirmed! Redirecting...");
+        if (!response.ok) {
+          throw new Error("Failed to authenticate");
+        }
 
-        setTimeout(() => router.push("/"), 2000);
+        const data = await response.json();
+        setToken(data.token);
+        router.push("/dashboard");
+      } catch (error) {
+        console.error("Authentication error:", error);
+        router.push("/login");
       }
     };
 
-    verifyUser();
-  }, [router]);
+    handleCallback();
+  }, [searchParams, router, setToken]);
 
   return (
-    <>
-      <section className="relative z-10 overflow-hidden pt-36 pb-16 md:pb-20 lg:pt-[180px] lg:pb-28">
-        <div className="container">
-          <div className="-mx-4 flex flex-wrap justify-center">
-            <EmailConfirmationDemo status={status} email={"test@test.com"} />
-            {/* <LoginForm /> */}
-          </div>
+    <section className="relative z-10 overflow-hidden pt-36 pb-16 md:pb-20 lg:pt-[180px] lg:pb-28">
+      <div className="container">
+        <div className="-mx-4 flex flex-wrap justify-center">
+          <EmailConfirmationDemo status={status} email={"test@test.com"} />
+          {/* <LoginForm /> */}
         </div>
-        <div className="absolute top-0 left-0 z-[-1]">
-          <svg
+      </div>
+      <div className="absolute top-0 left-0 z-[-1]">
+        <svg
+          width="1440"
+          height="969"
+          viewBox="0 0 1440 969"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <mask
+            id="mask0_95:1005"
+            style={{ maskType: "alpha" }}
+            maskUnits="userSpaceOnUse"
+            x="0"
+            y="0"
             width="1440"
             height="969"
-            viewBox="0 0 1440 969"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
           >
-            <mask
-              id="mask0_95:1005"
-              style={{ maskType: "alpha" }}
-              maskUnits="userSpaceOnUse"
-              x="0"
-              y="0"
-              width="1440"
-              height="969"
+            <rect width="1440" height="969" fill="#090E34" />
+          </mask>
+          <g mask="url(#mask0_95:1005)">
+            <path
+              opacity="0.1"
+              d="M1086.96 297.978L632.959 554.978L935.625 535.926L1086.96 297.978Z"
+              fill="url(#paint0_linear_95:1005)"
+            />
+            <path
+              opacity="0.1"
+              d="M1324.5 755.5L1450 687V886.5L1324.5 967.5L-10 288L1324.5 755.5Z"
+              fill="url(#paint1_linear_95:1005)"
+            />
+          </g>
+          <defs>
+            <linearGradient
+              id="paint0_linear_95:1005"
+              x1="1178.4"
+              y1="151.853"
+              x2="780.959"
+              y2="453.581"
+              gradientUnits="userSpaceOnUse"
             >
-              <rect width="1440" height="969" fill="#090E34" />
-            </mask>
-            <g mask="url(#mask0_95:1005)">
-              <path
-                opacity="0.1"
-                d="M1086.96 297.978L632.959 554.978L935.625 535.926L1086.96 297.978Z"
-                fill="url(#paint0_linear_95:1005)"
-              />
-              <path
-                opacity="0.1"
-                d="M1324.5 755.5L1450 687V886.5L1324.5 967.5L-10 288L1324.5 755.5Z"
-                fill="url(#paint1_linear_95:1005)"
-              />
-            </g>
-            <defs>
-              <linearGradient
-                id="paint0_linear_95:1005"
-                x1="1178.4"
-                y1="151.853"
-                x2="780.959"
-                y2="453.581"
-                gradientUnits="userSpaceOnUse"
-              >
-                <stop stopColor="#4A6CF7" />
-                <stop offset="1" stopColor="#4A6CF7" stopOpacity="0" />
-              </linearGradient>
-              <linearGradient
-                id="paint1_linear_95:1005"
-                x1="160.5"
-                y1="220"
-                x2="1099.45"
-                y2="1192.04"
-                gradientUnits="userSpaceOnUse"
-              >
-                <stop stopColor="#4A6CF7" />
-                <stop offset="1" stopColor="#4A6CF7" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-          </svg>
+              <stop stopColor="#4A6CF7" />
+              <stop offset="1" stopColor="#4A6CF7" stopOpacity="0" />
+            </linearGradient>
+            <linearGradient
+              id="paint1_linear_95:1005"
+              x1="160.5"
+              y1="220"
+              x2="1099.45"
+              y2="1192.04"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop stopColor="#4A6CF7" />
+              <stop offset="1" stopColor="#4A6CF7" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+    </section>
+  );
+};
+
+const AuthCallbackPage = () => {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-emerald-500 mx-auto"></div>
+            <p className="mt-4 text-gray-600 dark:text-gray-300">Loading...</p>
+          </div>
         </div>
-      </section>
-    </>
+      }
+    >
+      <CallbackContent />
+    </Suspense>
   );
 };
 

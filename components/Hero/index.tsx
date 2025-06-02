@@ -5,10 +5,11 @@ import CurrencyCard from "./CurrencyCard";
 import { useEffect, useState } from "react";
 import { useAtom } from "jotai";
 import { atomToken } from "@/utils/atom";
+import { motion } from "framer-motion";
+import { ArrowRight, Shield, Zap, Globe } from "lucide-react";
 
 const Hero = () => {
   const [token, setToken] = useAtom(atomToken);
-
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -16,46 +17,126 @@ const Hero = () => {
     return () => clearTimeout(timer);
   }, []);
 
+  const features = [
+    {
+      icon: <Shield className="w-5 h-5" />,
+      text: "Secure Transactions",
+    },
+    {
+      icon: <Zap className="w-5 h-5" />,
+      text: "Instant Transfers",
+    },
+    {
+      icon: <Globe className="w-5 h-5" />,
+      text: "Global Coverage",
+    },
+  ];
+
   return (
     <>
       <div
         id="home"
-        // className="relative z-10 overflow-hidden pt-[120px] pb-16 md:pt-[150px] md:pb-[120px] xl:pt-[180px] xl:pb-[160px] 2xl:pt-[210px] 2xl:pb-[200px]"
-        className="relative z-10 overflow-hidden lg:pt-40 pt-32 pb-16"
+        className="relative z-10 overflow-hidden lg:pt-40 pt-32 pb-16 bg-gradient-to-b from-white to-gray-50/50 dark:from-gray-900 dark:to-gray-800/50"
       >
-        <div className="flex flex-col items-center justify-center">
+        {/* Background Elements */}
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute -top-40 -right-40 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl" />
+          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl" />
+        </div>
+
+        <div className="relative flex flex-col items-center justify-center">
           <div className="flex flex-col items-center justify-center">
-            <div
-              className={`flex flex-wrap lg:flex-nowrap lg:items-center ${
-                isVisible
-                  ? "opacity-100 translate-y-0"
-                  : "opacity-0 translate-y-8"
-              }`}
-              style={{
-                transition: "all 0.6s cubic-bezier(0.4, 0, 0.2, 1)",
-              }}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, ease: "easeOut" }}
+              className="flex flex-wrap lg:flex-nowrap lg:items-center max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
             >
-              <div className="w-full mx-12 lg:w-2/3">
-                <div
-                  className="max-w-3xl fadeInUp mx-auto text-center lg:text-left"
-                  data-wow-delay=".2s"
-                >
-                  <p className="mb-5 font-extrabold leading-tight text-black dark:text-white text-3xl md:text-5xl sm:leading-tight lg:text-8xl lg:leading-tight">
-                    {token
-                      ? "Welcome To Horizon"
-                      : "Horizon Money Transfer Platform"}
-                  </p>
-                  <p className="mb-12 text-base font-medium !leading-relaxed text-body-color dark:text-white dark:opacity-90 sm:text-lg md:text-xl">
-                    The platform will allow users to register, verify their
-                    identity, send and receive money, and manage their
-                    transaction history.
-                  </p>
+              <div className="w-full lg:w-1/2">
+                <div className="max-w-3xl mx-auto lg:mx-0 text-center lg:text-left">
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.8, delay: 0.2 }}
+                  >
+                    <h1 className="mb-6 font-extrabold leading-tight text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-emerald-500 to-emerald-400 text-4xl md:text-5xl lg:text-7xl">
+                      {token
+                        ? "Welcome To Horizon"
+                        : "Horizon Money Transfer Platform"}
+                    </h1>
+                  </motion.div>
+
+                  <motion.p
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.8, delay: 0.4 }}
+                    className="mb-8 text-lg font-medium leading-relaxed text-gray-600 dark:text-gray-300 sm:text-xl"
+                  >
+                    Experience seamless global money transfers with our secure
+                    and efficient platform. Send money anywhere, anytime with
+                    just a few clicks.
+                  </motion.p>
+
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.8, delay: 0.6 }}
+                    className="flex flex-wrap gap-4 justify-center lg:justify-start"
+                  >
+                    {!token && (
+                      <>
+                        <Link
+                          href="/registration"
+                          className="inline-flex items-center px-8 py-4 text-base font-semibold text-white bg-gradient-to-r from-emerald-600 to-emerald-500 rounded-xl hover:from-emerald-500 hover:to-emerald-400 transition-all duration-200 hover:shadow-lg hover:shadow-emerald-500/20 dark:hover:shadow-emerald-500/10"
+                        >
+                          Get Started
+                          <ArrowRight className="w-5 h-5 ml-2" />
+                        </Link>
+                        <Link
+                          href="/login"
+                          className="inline-flex items-center px-8 py-4 text-base font-semibold text-gray-700 dark:text-gray-200 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all duration-200"
+                        >
+                          Sign In
+                        </Link>
+                      </>
+                    )}
+                  </motion.div>
+
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.8, delay: 0.8 }}
+                    className="mt-12 flex flex-wrap gap-6 justify-center lg:justify-start"
+                  >
+                    {features.map((feature, index) => (
+                      <div
+                        key={index}
+                        className="flex items-center gap-2 text-gray-600 dark:text-gray-300"
+                      >
+                        <div className="p-2 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400">
+                          {feature.icon}
+                        </div>
+                        <span className="font-medium">{feature.text}</span>
+                      </div>
+                    ))}
+                  </motion.div>
                 </div>
               </div>
-              <div className="max-w-md mx-auto px-4 mt-8 lg:mt-0 flex justify-center lg:justify-start">
-                <CurrencyCard />
-              </div>
-            </div>
+
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.8, delay: 0.4 }}
+                className="w-full lg:w-1/2 mt-12 lg:mt-0"
+              >
+                <div className="relative">
+                  <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/20 to-emerald-400/20 rounded-3xl blur-2xl" />
+                  <div className="relative">
+                    <CurrencyCard />
+                  </div>
+                </div>
+              </motion.div>
+            </motion.div>
           </div>
         </div>
       </div>

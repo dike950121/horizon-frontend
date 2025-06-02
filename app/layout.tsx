@@ -24,8 +24,18 @@ export default function RootLayout({
     if (accessToken) {
       setToken(accessToken);
     }
-    getSession();
-  }, []);
+
+    const checkSession = async () => {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (session) {
+        setToken(session.access_token);
+      }
+    };
+
+    checkSession();
+  }, [setToken]);
 
   const getSession = async () => {
     const { data, error } = await supabase.auth.getSession();
@@ -44,12 +54,14 @@ export default function RootLayout({
       <head />
 
       {/* <body className="dark:bg-gradient-to-br dark:from-fromGreen dark:via-viaGreen dark:to-toGreen"> */}
-      <body className="dark:bg-green-blue-gradient">
+      <body className="min-h-screen bg-gradient-to-b from-white to-gray-50/50 dark:from-gray-900 dark:to-gray-800/50 antialiased">
         <Providers>
-          <Header />
-          {children}
-          <Footer />
-          <ScrollToTop />
+          <div className="relative flex min-h-screen flex-col">
+            <Header />
+            <main className="flex-1">{children}</main>
+            <Footer />
+            <ScrollToTop />
+          </div>
         </Providers>
       </body>
     </html>
