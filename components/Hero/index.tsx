@@ -36,7 +36,7 @@ const Hero = () => {
     <>
       <div
         id="home"
-        className="relative z-10 overflow-hidden lg:pt-40 pt-32 pb-16 bg-gradient-to-b from-white to-gray-50/50 dark:from-gray-900 dark:to-gray-800/50"
+        className="relative z-10 overflow-hidden pt-16 pb-10 sm:pt-24 sm:pb-16 md:pt-32 md:pb-20 lg:pt-40 lg:pb-24 bg-gradient-to-b from-white to-gray-50/50 dark:from-gray-900 dark:to-gray-800/50"
       >
         {/* Background Elements */}
         <div className="absolute inset-0 overflow-hidden">
@@ -50,10 +50,10 @@ const Hero = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, ease: "easeOut" }}
-              className="flex flex-wrap lg:flex-nowrap lg:items-center max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+              className="flex flex-wrap lg:flex-nowrap lg:items-center max-w-7xl mx-auto px-4 sm:px-8 md:px-12 lg:px-16"
             >
               <div className="w-full lg:w-1/2">
-                <div className="max-w-3xl mx-auto lg:mx-0 text-center lg:text-left">
+                <div className="max-w-3xl mx-auto lg:mx-0 text-center lg:text-left px-2 sm:px-4 md:px-8 lg:px-0 py-4 sm:py-8 md:py-12">
                   <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -70,7 +70,7 @@ const Hero = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8, delay: 0.4 }}
-                    className="mb-8 text-lg font-medium leading-relaxed text-gray-600 dark:text-gray-300 sm:text-xl"
+                    className="mb-8 text-lg font-medium leading-relaxed text-gray-600 dark:text-gray-300 sm:text-xl px-1 sm:px-2 md:px-4"
                   >
                     Experience seamless global money transfers with our secure
                     and efficient platform. Send money anywhere, anytime with
@@ -81,7 +81,7 @@ const Hero = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8, delay: 0.6 }}
-                    className="flex flex-wrap gap-4 justify-center lg:justify-start"
+                    className="flex flex-wrap gap-4 justify-center lg:justify-start px-1 sm:px-2 md:px-4"
                   >
                     {!token && (
                       <>
@@ -106,7 +106,7 @@ const Hero = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8, delay: 0.8 }}
-                    className="mt-12 flex flex-wrap gap-6 justify-center lg:justify-start"
+                    className="mt-12 flex flex-wrap gap-6 justify-center lg:justify-start px-1 sm:px-2 md:px-4"
                   >
                     {features.map((feature, index) => (
                       <div
@@ -127,11 +127,11 @@ const Hero = () => {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.8, delay: 0.4 }}
-                className="w-full lg:w-1/2 mt-12 lg:mt-0"
+                className="w-full lg:w-1/2 mt-12 lg:mt-0 px-2 sm:px-4 md:px-8 lg:px-0 py-4 sm:py-8 md:py-12 flex items-center justify-center"
               >
-                <div className="relative">
+                <div className="relative w-full flex justify-center">
                   <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/20 to-emerald-400/20 rounded-3xl blur-2xl" />
-                  <div className="relative">
+                  <div className="relative w-full max-w-md">
                     <CurrencyCard />
                   </div>
                 </div>

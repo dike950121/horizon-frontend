@@ -13,8 +13,9 @@ import {
   SelectItem,
   SelectTrigger,
 } from "@/components/ui/select";
-import { Tag, TrendingUp } from "lucide-react";
+import { Tag, TrendingUp, ArrowRight } from "lucide-react";
 import Image from "next/image";
+import { motion } from "framer-motion";
 
 // Mock exchange rates with promotional rates
 const exchangeRates = {
@@ -73,53 +74,54 @@ export default function CurrencyCard() {
   const selectedCountryData = countries.find((c) => c.code === selectedCountry);
 
   return (
-    <div className="w-full">
-      <Card className="border-border rounded-2xl bg-card bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 shadow-xl dark:shadow-2xl transition-all duration-300 hover:shadow-xl">
-        <CardContent className="p-6 space-y-6">
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5 }}
+      className="w-full max-w-md mx-auto"
+    >
+      <Card className="border-none rounded-2xl bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl shadow-xl dark:shadow-gray-900/20">
+        <CardContent className="p-6 space-y-5">
           {/* Country Selection */}
-          <div className="space-y-3">
-            <Label
-              htmlFor="country-select"
-              className="text-base font-medium text-muted-foreground"
-            >
+          <div className="space-y-2">
+            <Label className="text-base font-semibold text-gray-700 dark:text-gray-200">
               Send to
             </Label>
             <Select value={selectedCountry} onValueChange={setSelectedCountry}>
-              <SelectTrigger
-                id="country-select"
-                className="w-full h-14 bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 dark:shadow-2xl transition-all duration-300 hover:shadow-md bg-muted/50 border-border hover:bg-muted focus:ring-2 focus:ring-orange-500/20"
-              >
+              <SelectTrigger className="w-full h-12 bg-white/50 dark:bg-gray-800/50 border-2 border-gray-100 dark:border-gray-700 rounded-xl hover:border-emerald-500/50 transition-all duration-300">
                 <div className="flex items-center gap-3">
-                  <div className="w-7 h-7 rounded-full bg-background bg-white dark:bg-gray-800 dark:shadow-2xl transition-all duration-300 hover:shadow-xl border border-gray-200 dark:border-gray-700 flex items-center justify-center text-base overflow-hidden shadow-sm">
+                  <div className="w-8 h-8 rounded-lg bg-white dark:bg-gray-800 shadow-md flex items-center justify-center overflow-hidden">
                     <Image
                       src={`/images/country-flags/${selectedCountryData?.flag}.svg`}
                       alt={selectedCountryData?.name}
-                      width={28}
-                      height={28}
+                      width={32}
+                      height={32}
+                      className="object-cover"
                     />
                   </div>
-                  <p className="font-medium text-foreground text-base">
-                    Send to {selectedCountryData?.name}
+                  <p className="text-base font-semibold text-gray-800 dark:text-gray-100">
+                    {selectedCountryData?.name}
                   </p>
                 </div>
               </SelectTrigger>
-              <SelectContent className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 shadow-xl dark:shadow-2xl transition-all duration-300 hover:shadow-xl">
+              <SelectContent className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl border-2 border-gray-100 dark:border-gray-700 rounded-xl">
                 {countries.map((country) => (
                   <SelectItem
                     key={country.code}
                     value={country.code}
-                    className="transition-colors duration-300 hover:bg-accent"
+                    className="h-12 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-colors duration-200"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-6 h-6 rounded-full bg-background bg-white dark:bg-gray-800 dark:shadow-2xl transition-all duration-300 hover:shadow-xl border border-gray-200 dark:border-gray-700 flex items-center justify-center text-base overflow-hidden shadow-sm">
+                      <div className="w-8 h-8 rounded-lg bg-white dark:bg-gray-800 shadow-md flex items-center justify-center overflow-hidden">
                         <Image
                           src={`/images/country-flags/${country.flag}.svg`}
                           alt={country.name}
-                          width={28}
-                          height={28}
+                          width={32}
+                          height={32}
+                          className="object-cover"
                         />
                       </div>
-                      <p className="text-base font-medium text-muted-foreground">
+                      <p className="text-base font-semibold text-gray-800 dark:text-gray-100">
                         {country.name}
                       </p>
                     </div>
@@ -130,37 +132,35 @@ export default function CurrencyCard() {
           </div>
 
           {/* USD Amount Input */}
-          <div className="space-y-3">
-            <Label
-              htmlFor="usd-amount"
-              className="text-base font-medium text-muted-foreground"
-            >
+          <div className="space-y-2">
+            <Label className="text-base font-semibold text-gray-700 dark:text-gray-200">
               You send
             </Label>
-            <Card className="bg-muted/50 border-border hover:bg-muted bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 transition-all duration-300 hover:shadow-md">
+            <Card className="bg-white/50 dark:bg-gray-800/50 border-2 border-gray-100 dark:border-gray-700 rounded-xl hover:border-emerald-500/50 transition-all duration-300">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
                     <Input
-                      id="usd-amount"
                       type="text"
                       value={usdAmount}
                       onChange={handleAmountChange}
-                      className="text-3xl font-bold border-0 bg-transparent p-0 h-auto focus-visible:ring-0 focus:outline-none shadow-none text-foreground transition-colors duration-200"
-                      style={{ boxShadow: "none", border: "none" }}
+                      className="text-2xl font-bold border-0 bg-transparent p-0 h-auto focus-visible:ring-0 focus:outline-none shadow-none text-gray-800 dark:text-gray-100"
                       placeholder="0.00"
                     />
                   </div>
                   <div className="flex items-center gap-3 ml-4">
-                    <div className="w-7 h-7 rounded-full bg-background bg-white dark:bg-gray-800 dark:shadow-2xl transition-all duration-300 hover:shadow-xl border border-gray-200 dark:border-gray-700 flex items-center justify-center text-base overflow-hidden shadow-sm">
+                    <div className="w-8 h-8 rounded-lg bg-white dark:bg-gray-800 shadow-md flex items-center justify-center overflow-hidden">
                       <Image
-                        src={`/images/country-flags/US.svg`}
+                        src="/images/country-flags/US.svg"
                         alt="US"
-                        width={28}
-                        height={28}
+                        width={32}
+                        height={32}
+                        className="object-cover"
                       />
                     </div>
-                    <span className="font-semibold text-foreground">USD</span>
+                    <span className="text-base font-bold text-gray-800 dark:text-gray-100">
+                      USD
+                    </span>
                   </div>
                 </div>
               </CardContent>
@@ -169,48 +169,55 @@ export default function CurrencyCard() {
 
           {/* Promotional Exchange Rate */}
           {selectedCurrency && (
-            <Card className="bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-950/50 dark:to-emerald-950/50 border-green-200 dark:border-green-800 transition-all duration-300">
-              <CardContent className="p-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <Tag className="h-4 w-4 text-green-600 dark:text-green-400" />
-                  <span className="text-base font-medium text-green-800 dark:text-green-200">
-                    Promo rate on your first transfer!
-                  </span>
-                  <TrendingUp className="h-4 w-4 text-green-600 dark:text-green-400 ml-auto" />
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-lg font-bold text-green-800 dark:text-green-200">
-                    1 USD = {selectedCurrency.promoRate.toFixed(5)}{" "}
-                    {selectedCountry}
-                  </span>
-                </div>
-              </CardContent>
-            </Card>
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3 }}
+            >
+              <Card className="bg-gradient-to-r from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 border-2 border-emerald-100 dark:border-emerald-800 rounded-xl">
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Tag className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                    <span className="text-sm font-semibold text-emerald-800 dark:text-emerald-200">
+                      Special rate for your first transfer!
+                    </span>
+                    <TrendingUp className="h-4 w-4 text-emerald-600 dark:text-emerald-400 ml-auto" />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-base font-bold text-emerald-800 dark:text-emerald-200">
+                      1 USD = {selectedCurrency.promoRate.toFixed(5)}{" "}
+                      {selectedCountry}
+                    </span>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
           )}
 
           {/* Recipient Receives */}
-          <div className="space-y-3">
-            <Label className="text-base font-medium text-muted-foreground">
+          <div className="space-y-2">
+            <Label className="text-base font-semibold text-gray-700 dark:text-gray-200">
               Recipient receives
             </Label>
-            <Card className="bg-muted/50 border-border bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 dark:shadow-2xl transition-all duration-300 hover:shadow-md hover:bg-muted">
+            <Card className="bg-white/50 dark:bg-gray-800/50 border-2 border-gray-100 dark:border-gray-700 rounded-xl hover:border-emerald-500/50 transition-all duration-300">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
-                    <div className="text-3xl font-bold text-foreground transition-colors duration-200">
+                    <div className="text-2xl font-bold text-gray-800 dark:text-gray-100">
                       {convertedAmount}
                     </div>
                   </div>
                   <div className="flex items-center gap-3 ml-4">
-                    <div className="w-7 h-7 rounded-full bg-background bg-white dark:bg-gray-800 dark:shadow-2xl transition-all duration-300 hover:shadow-xl border border-gray-200 dark:border-gray-700 flex items-center justify-center text-base overflow-hidden shadow-sm">
+                    <div className="w-8 h-8 rounded-lg bg-white dark:bg-gray-800 shadow-md flex items-center justify-center overflow-hidden">
                       <Image
                         src={`/images/country-flags/${selectedCountryData?.flag}.svg`}
                         alt={selectedCountryData?.name}
-                        width={28}
-                        height={28}
+                        width={32}
+                        height={32}
+                        className="object-cover"
                       />
                     </div>
-                    <span className="font-semibold text-foreground">
+                    <span className="text-base font-bold text-gray-800 dark:text-gray-100">
                       {selectedCountry}
                     </span>
                   </div>
@@ -220,28 +227,29 @@ export default function CurrencyCard() {
           </div>
 
           {/* Action Button */}
-          <Button className="w-full h-14 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-black text-lg font-bold rounded-full transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg hover:shadow-xl">
+          <Button className="w-full h-12 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white text-base font-bold rounded-xl transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg hover:shadow-xl flex items-center justify-center gap-2">
             Get started
+            <ArrowRight className="w-4 h-4" />
           </Button>
 
           {/* Trust Indicators */}
-          <div className="pt-4 border-t border-border">
-            <div className="flex items-center justify-center gap-4 text-xs text-muted-foreground">
-              <div className="flex items-center gap-1">
-                <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                <p className="text-base font-medium text-muted-foreground">
+          <div className="pt-4 border-t border-gray-100 dark:border-gray-700">
+            <div className="flex items-center justify-center gap-6">
+              <div className="flex items-center gap-1.5">
+                <div className="w-2 h-2 bg-emerald-500 rounded-full"></div>
+                <p className="text-sm font-medium text-gray-600 dark:text-gray-300">
                   Secure
                 </p>
               </div>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1.5">
                 <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                <p className="text-base font-medium text-muted-foreground">
+                <p className="text-sm font-medium text-gray-600 dark:text-gray-300">
                   Fast
                 </p>
               </div>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1.5">
                 <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
-                <p className="text-base font-medium text-muted-foreground">
+                <p className="text-sm font-medium text-gray-600 dark:text-gray-300">
                   Trusted
                 </p>
               </div>
@@ -249,6 +257,6 @@ export default function CurrencyCard() {
           </div>
         </CardContent>
       </Card>
-    </div>
+    </motion.div>
   );
 }

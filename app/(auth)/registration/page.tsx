@@ -83,9 +83,7 @@ const SignupPage = () => {
             >
               <div className="relative">
                 <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/20 to-emerald-400/20 rounded-3xl blur-2xl" />
-                <div className="relative bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8">
-                  <RegistrationForm />
-                </div>
+                <RegistrationForm />
               </div>
             </motion.div>
           </div>
