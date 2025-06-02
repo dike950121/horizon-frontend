@@ -45,12 +45,12 @@ const Hero = () => {
         </div>
 
         <div className="relative flex flex-col items-center justify-center">
-          <div className="flex flex-col items-center justify-center">
+          <div className="flex flex-col items-center justify-between">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, ease: "easeOut" }}
-              className="flex flex-wrap lg:flex-nowrap lg:items-center max-w-7xl mx-auto px-4 sm:px-8 md:px-12 lg:px-16"
+              className="flex flex-wrap lg:flex-nowrap lg:items-center max-w-[1600px] mx-auto px-4 sm:px-8 md:px-12 lg:px-20 xl:px-24"
             >
               <div className="w-full lg:w-1/2">
                 <div className="max-w-3xl mx-auto lg:mx-0 text-center lg:text-left px-2 sm:px-4 md:px-8 lg:px-0 py-4 sm:py-8 md:py-12">
@@ -59,18 +59,18 @@ const Hero = () => {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8, delay: 0.2 }}
                   >
-                    <h1 className="mb-6 font-extrabold leading-tight text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-emerald-500 to-emerald-400 text-4xl md:text-5xl lg:text-7xl">
+                    <p className="mb-12 font-extrabold leading-tight text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-emerald-500 to-emerald-400 text-4xl md:text-5xl lg:text-6xl max-w-5xl w-full whitespace-normal">
                       {token
                         ? "Welcome To Horizon"
                         : "Horizon Money Transfer Platform"}
-                    </h1>
+                    </p>
                   </motion.div>
 
                   <motion.p
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8, delay: 0.4 }}
-                    className="mb-8 text-lg font-medium leading-relaxed text-gray-600 dark:text-gray-300 sm:text-xl px-1 sm:px-2 md:px-4"
+                    className="mb-12 text-lg font-medium leading-relaxed text-gray-600 dark:text-gray-300 sm:text-xl"
                   >
                     Experience seamless global money transfers with our secure
                     and efficient platform. Send money anywhere, anytime with
@@ -81,7 +81,7 @@ const Hero = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8, delay: 0.6 }}
-                    className="flex flex-wrap gap-4 justify-center lg:justify-start px-1 sm:px-2 md:px-4"
+                    className="flex flex-wrap gap-4 justify-center lg:justify-start"
                   >
                     {!token && (
                       <>
@@ -106,7 +106,7 @@ const Hero = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8, delay: 0.8 }}
-                    className="mt-12 flex flex-wrap gap-6 justify-center lg:justify-start px-1 sm:px-2 md:px-4"
+                    className="mt-12 flex flex-wrap gap-6 justify-center lg:justify-start"
                   >
                     {features.map((feature, index) => (
                       <div
@@ -127,11 +127,10 @@ const Hero = () => {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.8, delay: 0.4 }}
-                className="w-full lg:w-1/2 mt-12 lg:mt-0 px-2 sm:px-4 md:px-8 lg:px-0 py-4 sm:py-8 md:py-12 flex items-center justify-center"
+                className="w-full lg:w-1/2 mt-16 lg:mt-0 px-2 sm:px-4 md:px-8 lg:px-0 py-4 sm:py-8 md:py-12 flex items-center justify-center"
               >
                 <div className="relative w-full flex justify-center">
-                  <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/20 to-emerald-400/20 rounded-3xl blur-2xl" />
-                  <div className="relative w-full max-w-md">
+                  <div className="relative w-full max-w-xl">
                     <CurrencyCard />
                   </div>
                 </div>

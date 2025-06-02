@@ -611,7 +611,7 @@ export default function LoginForm({
 
       <div className="flex-1 flex items-center justify-center px-4">
         <Card
-          className={`w-full max-w-lg card-entrance bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 shadow-xl dark:shadow-2xl rounded-3xl py-6 px-2 sm:px-1 lg:px-4 ${
+          className={`w-full max-w-lg card-entrance bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl border border-gray-100 dark:border-gray-700 shadow-xl dark:shadow-gray-900/20 rounded-3xl py-6 px-2 sm:px-1 lg:px-4 ${
             isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
           } ${loginSuccess ? "scale-105 shadow-2xl dark:shadow-3xl border-none" : "scale-100"}`}
           style={{
@@ -630,7 +630,7 @@ export default function LoginForm({
 
           <CardHeader className="text-center">
             <CardTitle
-              className={`text-4xl font-bold text-gray-900 dark:text-gray-100 transition-all duration-500 ${
+              className={`text-3xl font-bold text-gray-900 dark:text-gray-100 transition-all duration-500 ${
                 isVisible
                   ? "opacity-100 translate-y-0"
                   : "opacity-0 translate-y-4"
@@ -639,7 +639,7 @@ export default function LoginForm({
               Welcome to Horizon
             </CardTitle>
             <p
-              className={`mt-2 text-lg text-gray-600 dark:text-gray-400 transition-all duration-500 delay-100 ${
+              className={`mt-2 text-base text-gray-600 dark:text-gray-400 transition-all duration-500 delay-100 ${
                 isVisible
                   ? "opacity-100 translate-y-0"
                   : "opacity-0 translate-y-4"
@@ -665,11 +665,11 @@ export default function LoginForm({
           >
             <div className="space-y-3 progress-container-hover p-3 rounded-lg bg-gray-50 dark:bg-gray-700/50 border border-gray-100 dark:border-gray-600">
               <div className="flex items-center justify-between">
-                <p className="text-lg font-medium text-gray-700 dark:text-gray-300">
+                <p className="text-base font-medium text-gray-700 dark:text-gray-300">
                   Form Progress
                 </p>
                 <p
-                  className={`text-lg font-semibold transition-colors duration-300 ${
+                  className={`text-base font-semibold transition-colors duration-300 ${
                     formProgress === 100
                       ? "text-green-600 dark:text-green-400"
                       : formProgress >= 50
@@ -704,7 +704,7 @@ export default function LoginForm({
                     }`}
                   ></div>
                   <p
-                    className={`transition-colors duration-300 text-lg ${
+                    className={`transition-colors duration-300 text-sm ${
                       fieldValidation.username.isValid
                         ? "text-green-600 dark:text-green-400"
                         : "text-gray-500 dark:text-gray-400"
@@ -725,7 +725,7 @@ export default function LoginForm({
                     }`}
                   ></div>
                   <p
-                    className={`transition-colors duration-300 text-lg ${
+                    className={`transition-colors duration-300 text-sm ${
                       fieldValidation.password.isValid
                         ? "text-green-600 dark:text-green-400"
                         : "text-gray-500 dark:text-gray-400"
@@ -738,7 +738,7 @@ export default function LoginForm({
                 {formProgress === 100 && (
                   <div className="flex items-center space-x-1 animate-fade-in">
                     <CheckCircle className="w-3 h-3 text-green-500 dark:text-green-400" />
-                    <p className="text-green-600 dark:text-green-400 font-medium text-lg">
+                    <p className="text-green-600 dark:text-green-400 font-medium text-sm">
                       Ready to submit!
                     </p>
                   </div>
@@ -771,9 +771,9 @@ export default function LoginForm({
               <div className="space-y-2 input-group">
                 <Label
                   htmlFor="username"
-                  className={`block text-lg font-medium transition-colors duration-200 label-hover-effect ${
+                  className={`block text-base font-medium transition-colors duration-200 label-hover-effect ${
                     focusedField === "username"
-                      ? "text-orange-600 dark:text-orange-400"
+                      ? "text-emerald-600 dark:text-emerald-400"
                       : "text-gray-700 dark:text-gray-300"
                   }`}
                 >
@@ -792,10 +792,10 @@ export default function LoginForm({
                     }
                     onFocus={() => setFocusedField("username")}
                     onBlur={() => setFocusedField(null)}
-                    className={`input-focus-ring input-hover-effect bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 ${
+                    className={`input-focus-ring input-hover-effect bg-white/50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 rounded-xl ${
                       errors.username
                         ? "border-red-500 focus:border-red-500 focus:ring-red-500 dark:border-red-400 dark:focus:border-red-400"
-                        : "focus:border-orange-500 focus:ring-orange-500 dark:focus:border-orange-400 dark:focus:ring-orange-400"
+                        : "focus:border-emerald-500 focus:ring-emerald-500 dark:focus:border-emerald-400 dark:focus:ring-emerald-400"
                     }`}
                     placeholder="Enter your email or phone number"
                     aria-describedby={
@@ -821,9 +821,9 @@ export default function LoginForm({
               <div className="space-y-2 input-group">
                 <Label
                   htmlFor="password"
-                  className={`block text-lg font-medium transition-colors duration-200 label-hover-effect ${
+                  className={`block text-base font-medium transition-colors duration-200 label-hover-effect ${
                     focusedField === "password"
-                      ? "text-orange-600 dark:text-orange-400"
+                      ? "text-emerald-600 dark:text-emerald-400"
                       : "text-gray-700 dark:text-gray-300"
                   }`}
                 >
@@ -842,10 +842,10 @@ export default function LoginForm({
                     }
                     onFocus={() => setFocusedField("password")}
                     onBlur={() => setFocusedField(null)}
-                    className={`pr-10 input-focus-ring input-hover-effect bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 ${
+                    className={`pr-10 input-focus-ring input-hover-effect bg-white/50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 rounded-xl ${
                       errors.password
                         ? "border-red-500 focus:border-red-500 focus:ring-red-500 dark:border-red-400 dark:focus:border-red-400"
-                        : "focus:border-orange-500 focus:ring-orange-500 dark:focus:border-orange-400 dark:focus:ring-orange-400"
+                        : "focus:border-emerald-500 focus:ring-emerald-500 dark:focus:border-emerald-400 dark:focus:ring-emerald-400"
                     }`}
                     placeholder="Enter your password"
                     aria-describedby={
@@ -855,7 +855,7 @@ export default function LoginForm({
                   />
                   <button
                     type="button"
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center transition-all duration-200 hover:scale-110 hover:text-orange-600 dark:hover:text-orange-400"
+                    className="absolute inset-y-0 right-0 pr-3 flex items-center transition-all duration-200 hover:scale-110 hover:text-emerald-600 dark:hover:text-emerald-400"
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={
                       showPassword ? "Hide password" : "Show password"
@@ -887,31 +887,31 @@ export default function LoginForm({
               <div className="text-center">
                 <Link
                   href="/forgot-password"
-                  className="text-lg font-medium text-orange-600 dark:text-orange-400 hover:text-orange-500 dark:hover:text-orange-300 forgot-password-hover"
+                  className="text-base font-medium text-emerald-600 dark:text-emerald-400 hover:text-emerald-500 dark:hover:text-emerald-300 forgot-password-hover"
                 >
                   Forgot your password?
                 </Link>
               </div>
 
-              <div className="text-center text-base text-gray-500 dark:text-gray-400">
+              <div className="text-center text-sm text-gray-500 dark:text-gray-400">
                 By continuing you agree to our{" "}
                 <Link
                   href="/terms"
-                  className="text-orange-600 dark:text-orange-400 hover:text-orange-500 dark:hover:text-orange-300 link-hover"
+                  className="text-emerald-600 dark:text-emerald-400 hover:text-emerald-500 dark:hover:text-emerald-300 link-hover"
                 >
                   Terms and conditions
                 </Link>
                 ,{" "}
                 <Link
                   href="/privacy"
-                  className="text-orange-600 dark:text-orange-400 hover:text-orange-500 dark:hover:text-orange-300 link-hover"
+                  className="text-emerald-600 dark:text-emerald-400 hover:text-emerald-500 dark:hover:text-emerald-300 link-hover"
                 >
                   Privacy policy
                 </Link>
                 , and{" "}
                 <Link
                   href="/cookies"
-                  className="text-orange-600 dark:text-orange-400 hover:text-orange-500 dark:hover:text-orange-300 link-hover"
+                  className="text-emerald-600 dark:text-emerald-400 hover:text-emerald-500 dark:hover:text-emerald-300 link-hover"
                 >
                   Cookie notice
                 </Link>
@@ -920,9 +920,9 @@ export default function LoginForm({
 
               <Button
                 type="submit"
-                className={`w-full font-medium py-2 px-4 rounded-full text-lg button-enhanced-hover disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none transition-all duration-300 ${
+                className={`w-full h-12 font-medium py-2 px-4 rounded-xl text-base button-enhanced-hover disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none transition-all duration-300 ${
                   formProgress === 100
-                    ? "button-ready-hover text-white"
+                    ? "bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white shadow-lg hover:shadow-xl"
                     : "bg-gray-400 hover:bg-gray-500 dark:bg-gray-600 dark:hover:bg-gray-500 text-white"
                 }`}
                 disabled={isLoading || loginSuccess || formProgress < 100}

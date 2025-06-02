@@ -80,7 +80,7 @@ export default function CurrencyCard() {
       transition={{ duration: 0.5 }}
       className="w-full max-w-md mx-auto"
     >
-      <Card className="border-none rounded-2xl bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl shadow-xl dark:shadow-gray-900/20">
+      <Card className="border border-gray-100 dark:border-gray-700 rounded-2xl bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl shadow-xl dark:shadow-gray-900/20">
         <CardContent className="p-6 space-y-5">
           {/* Country Selection */}
           <div className="space-y-2">
@@ -88,7 +88,7 @@ export default function CurrencyCard() {
               Send to
             </Label>
             <Select value={selectedCountry} onValueChange={setSelectedCountry}>
-              <SelectTrigger className="w-full h-12 bg-white/50 dark:bg-gray-800/50 border-2 border-gray-100 dark:border-gray-700 rounded-xl hover:border-emerald-500/50 transition-all duration-300">
+              <SelectTrigger className="w-full h-12 bg-white/50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700 rounded-xl hover:border-emerald-500/50 transition-all duration-300">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-lg bg-white dark:bg-gray-800 shadow-md flex items-center justify-center overflow-hidden">
                     <Image
@@ -104,7 +104,7 @@ export default function CurrencyCard() {
                   </p>
                 </div>
               </SelectTrigger>
-              <SelectContent className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl border-2 border-gray-100 dark:border-gray-700 rounded-xl">
+              <SelectContent className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl border border-gray-100 dark:border-gray-700 rounded-xl">
                 {countries.map((country) => (
                   <SelectItem
                     key={country.code}
@@ -136,7 +136,7 @@ export default function CurrencyCard() {
             <Label className="text-base font-semibold text-gray-700 dark:text-gray-200">
               You send
             </Label>
-            <Card className="bg-white/50 dark:bg-gray-800/50 border-2 border-gray-100 dark:border-gray-700 rounded-xl hover:border-emerald-500/50 transition-all duration-300">
+            <Card className="bg-white/50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700 rounded-xl hover:border-emerald-500/50 transition-all duration-300">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
@@ -174,7 +174,7 @@ export default function CurrencyCard() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3 }}
             >
-              <Card className="bg-gradient-to-r from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 border-2 border-emerald-100 dark:border-emerald-800 rounded-xl">
+              <Card className="bg-gradient-to-r from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 border border-emerald-100 dark:border-emerald-800 rounded-xl">
                 <CardContent className="p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <Tag className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
@@ -199,7 +199,7 @@ export default function CurrencyCard() {
             <Label className="text-base font-semibold text-gray-700 dark:text-gray-200">
               Recipient receives
             </Label>
-            <Card className="bg-white/50 dark:bg-gray-800/50 border-2 border-gray-100 dark:border-gray-700 rounded-xl hover:border-emerald-500/50 transition-all duration-300">
+            <Card className="bg-white/50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700 rounded-xl hover:border-emerald-500/50 transition-all duration-300">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
