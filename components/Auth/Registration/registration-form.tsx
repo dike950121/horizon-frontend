@@ -16,6 +16,7 @@ import { supabase } from "@/lib/supabase/supabaseClient";
 import { setStorage } from "@/utils/storage";
 // import { Header } from "./header";
 import { signUpNewUser } from "@/lib/auth";
+import { httpPost } from "@/utils/httpRequest";
 
 interface RegistrationFormProps {
   onRegistrationSuccess?: () => void;
@@ -168,22 +169,6 @@ export default function RegistrationForm({
     }
   };
 
-  const simulateRegistration = async (
-    username: string,
-    password: string,
-  ): Promise<boolean> => {
-    // Simulate API call delay
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-
-    // Simulate registration logic - replace with actual authentication
-    if (username === "demo@example.com" && password === "password123") {
-      return true;
-    } else if (username === "1234567890" && password === "password123") {
-      return true;
-    }
-    return false;
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -195,19 +180,14 @@ export default function RegistrationForm({
     setErrors({});
 
     try {
-      const { data, error } = await signUpNewUser({
+      const response = await httpPost("/auth/register", {
         email: formData.username,
         password: formData.password,
-        firstname: "",
-        lastname: "",
       });
 
-      // const success = await simulateRegistration(
-      //   formData.username,
-      //   formData.password,
-      // );
+      console.log("response", response);
 
-      if (!error) {
+      if (response.status === 200) {
         setRegistrationSuccess(true);
 
         // Show success animation before redirect
@@ -216,13 +196,16 @@ export default function RegistrationForm({
           router.push(redirectPath);
         }, 1500);
       } else {
+        console.log("response", response);
         setErrors({
-          general: error.message,
+          general: response.data.message,
         });
       }
-    } catch (error) {
+    } catch (error: any) {
+      const errorMessage = error.response.data.message;
+      console.log("error", error);
       setErrors({
-        general: "An error occurred during registration. Please try again.",
+        general: errorMessage,
       });
     } finally {
       setIsLoading(false);

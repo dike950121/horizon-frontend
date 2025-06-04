@@ -2,7 +2,7 @@
 
 import { Check, Shield, Zap, Globe } from "lucide-react";
 import Link from "next/link";
-import LoginForm from "@/components/Login/login-form";
+import LoginForm from "@/components/Auth/Login/login-form";
 import { motion } from "framer-motion";
 
 const features = [

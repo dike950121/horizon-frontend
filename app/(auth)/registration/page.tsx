@@ -1,6 +1,6 @@
 "use client";
 
-import RegistrationForm from "@/components/Registration/registration-form";
+import RegistrationForm from "@/components/Auth/Registration/registration-form";
 import { Check, Shield, Zap, Globe, UserCheck } from "lucide-react";
 import Link from "next/link";
 import { motion } from "framer-motion";
