@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "set HTTPS=false && next dev",
-    "build": "next build",
-    "start": "next start",
+    "build": "set HTTPS=false && next build",
+    "start": "set HTTPS=false && next start",
     "lint": "next lint"
   },
   "dependencies": {
