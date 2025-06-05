@@ -25,11 +25,6 @@ export async function POST(request: Request) {
         { error: "User already exists" },
         { status: 400 },
       );
-    } else if (existingUserError) {
-      return NextResponse.json(
-        { error: "Error checking user existence" },
-        { status: 500 },
-      );
     }
 
     // Create user in database

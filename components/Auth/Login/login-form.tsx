@@ -208,7 +208,7 @@ export default function LoginForm({
       }
     } catch (error) {
       setErrors({
-        general: "An error occurred during login. Please try again.",
+        general: error?.message,
       });
     } finally {
       setIsLoading(false);
