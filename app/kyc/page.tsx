@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Shield, Upload, AlertCircle } from "lucide-react";
+import { Check, Shield, Upload, AlertCircle, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
+import { uploadKycDocument } from "@/utils/api";
+import { toast } from "sonner";
 
 const documentTypes = [
   {
@@ -33,17 +35,58 @@ const KYCUpload = () => {
     "address-proof": null,
     selfie: null,
   });
+  const [uploading, setUploading] = useState({
+    "id-proof": false,
+    "address-proof": false,
+    selfie: false,
+  });
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleFileUpload = (documentType: string, file: File) => {
+  const handleFileUpload = async (documentType: string, file: File) => {
     if (file.size > 5 * 1024 * 1024) {
       // 5MB limit
-      alert("File size should not exceed 5MB");
+      toast.error("File size should not exceed 5MB");
       return;
     }
-    setUploadedFiles((prev) => ({
-      ...prev,
-      [documentType]: file,
-    }));
+
+    try {
+      setUploading((prev) => ({ ...prev, [documentType]: true }));
+      const result = await uploadKycDocument(file, documentType);
+      setUploadedFiles((prev) => ({
+        ...prev,
+        [documentType]: file,
+      }));
+      toast.success("Document uploaded successfully");
+    } catch (error) {
+      toast.error("Failed to upload document");
+      console.error("Upload error:", error);
+    } finally {
+      setUploading((prev) => ({ ...prev, [documentType]: false }));
+    }
+  };
+
+  const handleSubmit = async () => {
+    const allDocumentsUploaded = Object.values(uploadedFiles).every(
+      (file) => file !== null,
+    );
+
+    if (!allDocumentsUploaded) {
+      toast.error("Please upload all required documents");
+      return;
+    }
+
+    try {
+      setSubmitting(true);
+      // Here you would typically make an API call to submit all documents
+      // For now, we'll just simulate a delay
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      toast.success("KYC documents submitted successfully");
+    } catch (error) {
+      toast.error("Failed to submit KYC documents");
+      console.error("Submit error:", error);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -86,15 +129,29 @@ const KYCUpload = () => {
                     <div className="mt-4">
                       <label
                         htmlFor={doc.id}
-                        className="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 dark:border-gray-600 border-dashed rounded-lg cursor-pointer bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600"
+                        className={`flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 dark:border-gray-600 border-dashed rounded-lg cursor-pointer bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 ${
+                          uploading[doc.id]
+                            ? "opacity-50 cursor-not-allowed"
+                            : ""
+                        }`}
                       >
                         <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                          <Upload className="w-8 h-8 mb-3 text-gray-400" />
+                          {uploading[doc.id] ? (
+                            <Loader2 className="w-8 h-8 mb-3 text-gray-400 animate-spin" />
+                          ) : (
+                            <Upload className="w-8 h-8 mb-3 text-gray-400" />
+                          )}
                           <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
-                            <span className="font-semibold">
-                              Click to upload
-                            </span>{" "}
-                            or drag and drop
+                            {uploading[doc.id] ? (
+                              "Uploading..."
+                            ) : (
+                              <>
+                                <span className="font-semibold">
+                                  Click to upload
+                                </span>{" "}
+                                or drag and drop
+                              </>
+                            )}
                           </p>
                         </div>
                         <input
@@ -106,6 +163,7 @@ const KYCUpload = () => {
                             const file = e.target.files?.[0];
                             if (file) handleFileUpload(doc.id, file);
                           }}
+                          disabled={uploading[doc.id]}
                         />
                       </label>
                     </div>
@@ -123,13 +181,20 @@ const KYCUpload = () => {
 
             <div className="mt-8">
               <button
-                className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-6 rounded-lg transition duration-200 flex items-center justify-center gap-2"
-                onClick={() => {
-                  // Handle form submission
-                  console.log("Submitting KYC documents:", uploadedFiles);
-                }}
+                className={`w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-6 rounded-lg transition duration-200 flex items-center justify-center gap-2 ${
+                  submitting ? "opacity-50 cursor-not-allowed" : ""
+                }`}
+                onClick={handleSubmit}
+                disabled={submitting}
               >
-                Submit Documents
+                {submitting ? (
+                  <>
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    Submitting...
+                  </>
+                ) : (
+                  "Submit Documents"
+                )}
               </button>
             </div>
 

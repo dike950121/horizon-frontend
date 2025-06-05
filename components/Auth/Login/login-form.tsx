@@ -16,6 +16,7 @@ import { supabase } from "@/lib/supabase/supabaseClient";
 import { setStorage } from "@/utils/storage";
 import { useAtom } from "jotai";
 import { atomToken } from "@/utils/atom";
+import { login } from "@/utils/api";
 // import { Header } from "./header";
 
 interface LoginFormProps {
@@ -182,16 +183,16 @@ export default function LoginForm({
     setErrors({});
 
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
+      const { user, session } = await login({
         email: formData.username,
         password: formData.password,
       });
 
-      if (!error) {
-        setStorage("access_token", data?.session?.access_token || "");
-        setStorage("refresh_token", data?.session?.refresh_token || "");
-        setStorage("user", data?.user?.email || "");
-        setToken(data?.session?.access_token || "");
+      if (user && session) {
+        setStorage("access_token", session?.access_token || "");
+        setStorage("refresh_token", session?.refresh_token || "");
+        setStorage("user", user?.email || "");
+        setToken(session?.access_token || "");
 
         setLoginSuccess(true);
 
@@ -202,7 +203,7 @@ export default function LoginForm({
         }, 1500);
       } else {
         setErrors({
-          general: error.message,
+          general: "Invalid credentials",
         });
       }
     } catch (error) {

@@ -1,3 +1,5 @@
+"use client";
+
 import { toast, ToastContentProps } from "react-toastify";
 // import ToastCloseIcon from "@/icons/toast/toast-close-icon"
 // import ToastSuccessIcon from "@/icons/toast/toast-success-icon"

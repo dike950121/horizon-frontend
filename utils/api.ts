@@ -1,0 +1,88 @@
+import { getStorage } from "./storage";
+
+const getAuthHeader = () => {
+  const token = getStorage("access_token");
+  return token ? { Authorization: `Bearer ${token}` } : {};
+};
+
+export const uploadKycDocument = async (file: File, documentType: string) => {
+  try {
+    const formData = new FormData();
+    formData.append("files", file);
+    formData.append("documentType", documentType);
+
+    const response = await fetch("/api/kyc/upload", {
+      method: "POST",
+      headers: {
+        ...getAuthHeader(),
+      },
+      body: formData,
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.message || "Failed to upload document");
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error("Error uploading document:", error);
+    throw error;
+  }
+};
+
+interface LoginCredentials {
+  email: string;
+  password: string;
+}
+
+interface RegisterCredentials extends LoginCredentials {
+  email: string;
+  password: string;
+}
+
+export const login = async (credentials: LoginCredentials) => {
+  try {
+    const response = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(credentials),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error?.error || "Login failed");
+    }
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error("Login error:", error);
+    throw error;
+  }
+};
+
+export const register = async (credentials: RegisterCredentials) => {
+  try {
+    const response = await fetch("/api/auth/register", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(credentials),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error?.error || "Registration failed");
+    }
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error("Registration error:", error);
+    throw error;
+  }
+};

@@ -1,9 +1,6 @@
 import { onToast } from "@/components/Toast";
 import { supabase } from "./supabase/supabaseClient";
-
-export const removeStorage = async (): Promise<void> => {
-  localStorage.clear();
-};
+import { removeStorage } from "@/utils/storage";
 
 export const googleSignIn = async () => {
   const { data, error } = await supabase.auth.signInWithOAuth({
@@ -80,13 +77,14 @@ export const signInWithPassword = async ({ email, password }: any) => {
   return data;
 };
 
-export const onSignOut = async (): Promise<void> => {
-  removeStorage();
-  const { error } = await supabase.auth.signOut();
-  if (error) {
-    console.log("Error signing out:", error.message);
+export const onSignOut = async () => {
+  try {
+    await supabase.auth.signOut();
+    removeStorage("access_token");
+    removeStorage("refresh_token");
+  } catch (error) {
+    console.error("Error signing out:", error);
   }
-  window.location.href = "/login";
 };
 
 export const onResetPasswordForEmail = async (email: string) => {
@@ -122,4 +120,25 @@ export const onSetPassword = async (password: string) => {
     });
     return true;
   }
+};
+
+export const getAuthenticatedUser = async () => {
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
+
+  if (error || !user) {
+    return null;
+  }
+
+  return {
+    id: user.id,
+    email: user.email,
+  };
+};
+
+export const isAuthenticated = async () => {
+  const user = await getAuthenticatedUser();
+  return !!user;
 };

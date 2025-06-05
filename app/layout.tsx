@@ -11,6 +11,7 @@ import { useEffect } from "react";
 import { useAtom } from "jotai";
 import { atomToken } from "@/utils/atom";
 import { Providers } from "./providers";
+import { Toaster } from "sonner";
 
 export default function RootLayout({
   children,
@@ -63,6 +64,7 @@ export default function RootLayout({
             <ScrollToTop />
           </div>
         </Providers>
+        <Toaster position="top-right" />
       </body>
     </html>
   );

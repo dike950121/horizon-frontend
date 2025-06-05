@@ -17,6 +17,7 @@ import { setStorage } from "@/utils/storage";
 // import { Header } from "./header";
 import { signUpNewUser } from "@/lib/auth";
 import { httpPost } from "@/utils/httpRequest";
+import { register } from "@/utils/api";
 
 interface RegistrationFormProps {
   onRegistrationSuccess?: () => void;
@@ -180,14 +181,12 @@ export default function RegistrationForm({
     setErrors({});
 
     try {
-      const response = await httpPost("/auth/register", {
-        email: formData.username,
-        password: formData.password,
+      const { user, message } = await register({
+        email: formData.username || "",
+        password: formData.password || "",
       });
 
-      console.log("response", response);
-
-      if (response.status === 200) {
+      if (user) {
         setRegistrationSuccess(true);
 
         // Show success animation before redirect
@@ -196,16 +195,13 @@ export default function RegistrationForm({
           router.push(redirectPath);
         }, 1500);
       } else {
-        console.log("response", response);
         setErrors({
-          general: response.data.message,
+          general: message,
         });
       }
     } catch (error: any) {
-      const errorMessage = error.response.data.message;
-      console.log("error", error);
       setErrors({
-        general: errorMessage,
+        general: error?.message,
       });
     } finally {
       setIsLoading(false);
