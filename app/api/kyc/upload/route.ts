@@ -5,7 +5,7 @@ import { getAuthenticatedUser } from "@/lib/auth";
 
 export async function POST(request: Request) {
   try {
-    const user = getAuthenticatedUser();
+    const user = await getAuthenticatedUser();
 
     if (!user) {
       return NextResponse.json(
