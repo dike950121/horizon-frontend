@@ -1,12 +1,14 @@
 import { onToast } from "@/components/Toast";
 import { supabase } from "./supabase/supabaseClient";
-import { removeStorage } from "@/utils/storage";
+import { clearStorage, removeStorage } from "@/utils/storage";
+import { NextResponse } from "next/server";
+import { SITE_URL } from "@/utils/config";
 
 export const googleSignIn = async () => {
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
-      redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ? process.env.NEXT_PUBLIC_SITE_URL : "http://localhost:3000"}/callback`,
+      redirectTo: `${SITE_URL}/callback`,
       queryParams: {
         access_type: "offline",
         prompt: "consent",
@@ -27,35 +29,61 @@ export const googleSignIn = async () => {
   return data;
 };
 
-export const signUpNewUser = async ({
-  email,
-  password,
-  firstname,
-  lastname,
-}: any) => {
-  const { data, error } = await supabase.auth.signUp({
-    email: email,
-    password: password,
-    options: {
-      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ? process.env.NEXT_PUBLIC_SITE_URL : "http://localhost:3000"}/callback`,
-      data: {
-        firstName: firstname,
-        lastName: lastname,
-      },
-    },
-  });
+export const signUpNewUser = async ({ email, password }: any) => {
+  try {
+    const { data: existingUser } = await supabase
+      .from("users")
+      .select("*")
+      .eq("email", email)
+      .single();
 
-  // if (error) {
-  //   console.log(
-  //     "Error register with Password using supabase client:",
-  //     error.message,
-  //   );
-  //   onToast({
-  //     type: "error",
-  //     message: error?.message,
-  //   });
-  // }
-  return { data, error };
+    if (existingUser) {
+      onToast({
+        type: "error",
+        message: "User already exists",
+      });
+      return null;
+    }
+
+    // Create user in database
+    const { data: newUser, error: newUserError } = await supabase
+      .from("users")
+      .insert({ email })
+      .select()
+      .single();
+
+    if (newUserError) {
+      onToast({
+        type: "error",
+        message: "Error creating user",
+      });
+      return null;
+    }
+
+    const { data, error } = await supabase.auth.signUp({
+      email: email,
+      password: password,
+      options: {
+        emailRedirectTo: `${SITE_URL}/callback`,
+      },
+    });
+
+    if (error) {
+      onToast({
+        type: "error",
+        message: error?.message,
+      });
+      return null;
+    }
+    return data;
+  } catch (error) {
+    console.log("Error signing up new user", error);
+    onToast({
+      type: "error",
+      message: error?.message,
+    });
+    return null;
+  }
 };
 
 export const signInWithPassword = async ({ email, password }: any) => {
@@ -73,23 +101,40 @@ export const signInWithPassword = async ({ email, password }: any) => {
       type: "error",
       message: error?.message,
     });
+    return null;
   }
   return data;
 };
 
-export const onSignOut = async () => {
+export const getSession = async () => {
   try {
-    await supabase.auth.signOut();
-    removeStorage("access_token");
-    removeStorage("refresh_token");
-  } catch (error) {
-    console.error("Error signing out:", error);
+    const { data, error } = await supabase.auth.getSession();
+
+    if (error) {
+      console.error(error.message);
+      return { data: null, errorType: error.code };
+    }
+
+    return { data, errorType: null };
+  } catch (error: any) {
+    console.error(error.message);
+    return { data: null, errorType: "error" };
   }
+};
+
+export const onSignOut = async (): Promise<void> => {
+  clearStorage();
+  const { error } = await supabase.auth.signOut();
+  if (error) {
+    console.log("Error signing out:", error.message);
+    onToast({ type: "error", message: error?.message });
+  }
+  window.location.href = "/login";
 };
 
 export const onResetPasswordForEmail = async (email: string) => {
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ? process.env.NEXT_PUBLIC_SITE_URL : "http://localhost:3000"}/set-password`,
+    redirectTo: `${SITE_URL}/set-password`,
   });
   if (error) {
     console.log("Error reset password", error);

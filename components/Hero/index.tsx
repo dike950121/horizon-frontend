@@ -3,13 +3,13 @@
 import Link from "next/link";
 import CurrencyCard from "./CurrencyCard";
 import { useEffect, useState } from "react";
-import { useAtom } from "jotai";
-import { atomToken } from "@/utils/atom";
+import { useAtomValue } from "jotai";
+import { tokenAtom } from "@/utils/atom";
 import { motion } from "framer-motion";
 import { ArrowRight, Shield, Zap, Globe } from "lucide-react";
 
 const Hero = () => {
-  const [token, setToken] = useAtom(atomToken);
+  const token = useAtomValue(tokenAtom);
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {

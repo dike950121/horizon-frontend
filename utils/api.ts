@@ -1,4 +1,5 @@
-import { getStorage } from "./storage";
+import { getStorage, setStorage } from "./storage";
+import { supabase } from "@/lib/supabase/supabaseClient";
 
 const getAuthHeader = () => {
   const token = getStorage("access_token");
@@ -83,6 +84,43 @@ export const register = async (credentials: RegisterCredentials) => {
     return data;
   } catch (error) {
     console.error("Registration error:", error);
+    throw error;
+  }
+};
+
+export const handleSignupCallback = async (callbackUrl: string) => {
+  try {
+    // Parse the callback URL to get the token
+    const url = new URL(callbackUrl);
+    const token = url.searchParams.get("token");
+
+    if (!token) {
+      throw new Error("No token found in callback URL");
+    }
+
+    // Get the session
+    const { data: sessionData, error: sessionError } =
+      await supabase.auth.verifyOtp({
+        token_hash: token,
+        type: "email",
+      });
+
+    if (sessionError) {
+      throw sessionError;
+    }
+
+    // Store the tokens
+    if (sessionData.session) {
+      setStorage("access_token", sessionData.session.access_token);
+      setStorage("refresh_token", sessionData.session.refresh_token);
+    }
+
+    return {
+      user: sessionData.user,
+      session: sessionData.session,
+    };
+  } catch (error) {
+    console.error("Error handling signup callback:", error);
     throw error;
   }
 };

@@ -15,8 +15,11 @@ import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/lib/supabase/supabaseClient";
 import { setStorage } from "@/utils/storage";
 import { useAtom } from "jotai";
-import { atomToken } from "@/utils/atom";
+import { tokenAtom, userAtom } from "@/utils/atom";
 import { login } from "@/utils/api";
+import { signInWithPassword } from "@/lib/auth";
+import { onToast } from "@/components/Toast";
+// import { toast } from "sonner";
 // import { Header } from "./header";
 
 interface LoginFormProps {
@@ -39,7 +42,8 @@ export default function LoginForm({
   onLoginSuccess,
   redirectPath = "/",
 }: LoginFormProps) {
-  const [token, setToken] = useAtom(atomToken);
+  const [token, setToken] = useAtom(tokenAtom);
+  const [user, setUser] = useAtom(userAtom);
 
   const router = useRouter();
   const [formData, setFormData] = useState<FormData>({
@@ -183,32 +187,26 @@ export default function LoginForm({
     setErrors({});
 
     try {
-      const { user, session } = await login({
+      const data = await signInWithPassword({
         email: formData.username,
         password: formData.password,
       });
 
-      if (user && session) {
-        setStorage("access_token", session?.access_token || "");
-        setStorage("refresh_token", session?.refresh_token || "");
-        setStorage("user", user?.email || "");
-        setToken(session?.access_token || "");
+      if (data) {
+        setToken(data?.session?.access_token || "");
+        setUser(data?.user);
 
-        setLoginSuccess(true);
-
-        // Show success animation before redirect
-        setTimeout(() => {
-          onLoginSuccess?.();
-          router.push(redirectPath);
-        }, 1500);
-      } else {
-        setErrors({
-          general: "Invalid credentials",
+        onToast({
+          type: "success",
+          message: "Login successful",
         });
+        onLoginSuccess?.();
+        router.push(redirectPath);
       }
     } catch (error) {
-      setErrors({
-        general: error?.message,
+      onToast({
+        type: "error",
+        message: error?.message,
       });
     } finally {
       setIsLoading(false);

@@ -5,11 +5,15 @@ import { supabase } from "@/lib/supabase/supabaseClient";
 import { useRouter, useSearchParams } from "next/navigation";
 import { setStorage } from "@/utils/storage";
 import EmailConfirmationDemo from "@/components/Callback/emailConfirmation";
-import { atom, useAtom } from "jotai";
-import { atomToken } from "@/utils/atom";
+import { useAtom, useSetAtom } from "jotai";
+import { tokenAtom, userAtom } from "@/utils/atom";
+import { handleSignupCallback } from "@/utils/api";
+import { getSession } from "@/lib/auth";
 
 const CallbackContent = () => {
-  const [token, setToken] = useAtom(atomToken);
+  const [token, setToken] = useAtom(tokenAtom);
+  const setUser = useSetAtom(userAtom);
+
   const router = useRouter();
   const searchParams = useSearchParams();
   const [status, setStatus] = useState<
@@ -20,30 +24,22 @@ const CallbackContent = () => {
   useEffect(() => {
     const handleCallback = async () => {
       try {
-        const code = searchParams.get("code");
-        if (!code) {
-          router.push("/login");
-          return;
+        const { data, errorType } = await getSession();
+
+        if (errorType) {
+          if (errorType == "invalid_token") {
+            return setStatus("error");
+          } else {
+            return setStatus("invalid");
+          }
         }
 
-        const response = await fetch("/api/auth/callback", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ code }),
-        });
-
-        if (!response.ok) {
-          throw new Error("Failed to authenticate");
-        }
-
-        const data = await response.json();
-        setToken(data.token);
-        router.push("/dashboard");
+        setToken(data?.access_token);
+        setUser(data?.user.email);
+        router.push("/");
       } catch (error) {
         console.error("Authentication error:", error);
-        router.push("/login");
+        return setStatus("error");
       }
     };
 

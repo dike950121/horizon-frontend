@@ -18,5 +18,16 @@ export const removeStorage = (key: string) => {
 };
 
 export const clearStorage = () => {
-  localStorage.clear();
+  if (typeof window !== "undefined") {
+    // Save the current theme
+    const currentTheme = localStorage.getItem("theme");
+
+    // Clear all storage
+    localStorage.clear();
+
+    // Restore the theme if it existed
+    if (currentTheme) {
+      localStorage.setItem("theme", currentTheme);
+    }
+  }
 };

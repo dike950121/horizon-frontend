@@ -1,26 +1,19 @@
 "use client";
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState, useRef } from "react";
 import ThemeToggler from "./ThemeToggler";
 import { menuData, menuData1 } from "./menuData";
-import { useAtom } from "jotai";
-import { atomToken } from "@/utils/atom";
-import { Button } from "../ui/button";
-import {
-  clearStorage,
-  getStorage,
-  removeStorage,
-  setStorage,
-} from "@/utils/storage";
-import { useRouter } from "next/navigation";
-import { ChevronDown, LogOut, Moon, Sun, UserCheck2 } from "lucide-react";
+import { useAtom, useAtomValue } from "jotai";
+import { tokenAtom, userAtom } from "@/utils/atom";
+
+import { ChevronDown, LogOut, UserCheck2, User } from "lucide-react";
 import MobileMenu from "./MobileMenu";
 import { motion, AnimatePresence } from "framer-motion";
+import { onSignOut } from "@/lib/auth";
 
 const Header = () => {
-  const [token, setToken] = useAtom(atomToken);
-  const router = useRouter();
+  const [token, setToken] = useAtom(tokenAtom);
+  const user = useAtomValue(userAtom);
 
   // Add ref for header
   const headerRef = useRef(null);
@@ -202,15 +195,15 @@ const Header = () => {
                     <div className="flex items-center space-x-6">
                       <div className="flex items-center space-x-3">
                         <div className="p-2.5 rounded-xl bg-gradient-to-br from-emerald-100 to-emerald-50 dark:from-emerald-900/30 dark:to-emerald-800/30 shadow-sm">
-                          <UserCheck2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                          <User className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                         </div>
                         <span className="text-base font-medium text-gray-700 dark:text-gray-200">
-                          {getStorage("user")}
+                          {user?.email}
                         </span>
                       </div>
                       <button
                         onClick={() => {
-                          clearStorage();
+                          onSignOut();
                           setToken("");
                           window.location.href = "/login";
                         }}

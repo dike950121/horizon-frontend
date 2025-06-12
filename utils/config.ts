@@ -36,5 +36,7 @@ axiosInstance.interceptors.response.use(
 );
 
 export const API_PORT = process.env.NEXT_PUBLIC_BACKEND_URL;
+export const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
 export { axiosInstance };

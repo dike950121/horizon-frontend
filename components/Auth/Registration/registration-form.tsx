@@ -18,6 +18,7 @@ import { setStorage } from "@/utils/storage";
 import { signUpNewUser } from "@/lib/auth";
 import { httpPost } from "@/utils/httpRequest";
 import { register } from "@/utils/api";
+import { onToast } from "@/components/Toast";
 
 interface RegistrationFormProps {
   onRegistrationSuccess?: () => void;
@@ -180,32 +181,23 @@ export default function RegistrationForm({
     setIsLoading(true);
     setErrors({});
 
-    try {
-      const { user, message } = await register({
-        email: formData.username || "",
-        password: formData.password || "",
+    const data = await signUpNewUser({
+      email: formData.username,
+      password: formData.password,
+    });
+
+    if (data) {
+      onToast({
+        type: "success",
+        message:
+          "Registration successful. Please check your email for verification.",
       });
 
-      if (user) {
-        setRegistrationSuccess(true);
-
-        // Show success animation before redirect
-        setTimeout(() => {
-          onRegistrationSuccess?.();
-          router.push(redirectPath);
-        }, 1500);
-      } else {
-        setErrors({
-          general: message,
-        });
-      }
-    } catch (error: any) {
-      setErrors({
-        general: error?.message,
-      });
-    } finally {
-      setIsLoading(false);
+      onRegistrationSuccess?.();
+      router.push(redirectPath);
     }
+
+    setIsLoading(false);
   };
 
   return (

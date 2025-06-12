@@ -4,6 +4,7 @@ import { UserCheck2, LogOut, ChevronRight, ChevronDown } from "lucide-react";
 import { getStorage } from "@/utils/storage";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { onSignOut } from "@/lib/auth";
 
 interface MobileMenuProps {
   isOpen: boolean;
@@ -287,7 +288,8 @@ const MobileMenu = ({ isOpen, onClose, token }: MobileMenuProps) => {
                   </div>
                   <button
                     onClick={() => {
-                      window.location.href = "/login";
+                      onSignOut();
+                      onClose();
                     }}
                     className="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-200"
                   >
