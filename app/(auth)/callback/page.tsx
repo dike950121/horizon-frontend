@@ -34,6 +34,7 @@ const CallbackContent = () => {
           }
         }
 
+        console.log("data=============", data);
         setToken(data?.access_token);
         setUser(data?.user.email);
         router.push("/");
