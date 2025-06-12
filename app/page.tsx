@@ -12,7 +12,7 @@ import Pricing from "@/components/Pricing";
 import Testimonials from "@/components/Testimonials";
 import Video from "@/components/Video";
 import { useAtom } from "jotai";
-import { atomToken } from "@/utils/atom";
+import { tokenAtom } from "@/utils/atom";
 import { Inter } from "next/font/google";
 import { useEffect } from "react";
 import { getStorage } from "@/utils/storage";
