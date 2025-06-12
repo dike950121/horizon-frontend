@@ -35,8 +35,8 @@ const CallbackContent = () => {
         }
 
         console.log("data=============", data);
-        setToken(data?.access_token);
-        setUser(data?.user.email);
+        setToken(data?.session?.access_token);
+        setUser(data?.session?.user?.email);
         router.push("/");
       } catch (error) {
         console.error("Authentication error:", error);
