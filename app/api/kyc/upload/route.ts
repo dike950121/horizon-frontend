@@ -66,7 +66,7 @@ export async function POST(request: Request) {
       console.error("Storage error:", error);
       return NextResponse.json(
         { error: error.message || "Failed to upload document" },
-        { status: error.code === "storage_unknown_error" ? 403 : 500 },
+        { status: error.name === "storage_unknown_error" ? 403 : 500 },
       );
     }
 
