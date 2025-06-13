@@ -27,7 +27,7 @@ export default function RootLayout({
       } = await supabase.auth.getSession();
       if (session) {
         setToken(session.access_token);
-        setUser(session.user);
+        setUser(session.user.email);
       }
     };
 

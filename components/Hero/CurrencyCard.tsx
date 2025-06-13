@@ -16,6 +16,9 @@ import {
 import { Tag, TrendingUp, ArrowRight } from "lucide-react";
 import Image from "next/image";
 import { motion } from "framer-motion";
+import { useRouter } from "next/navigation";
+import { useAtomValue } from "jotai";
+import { tokenAtom } from "@/utils/atom";
 
 // Mock exchange rates with promotional rates
 const exchangeRates = {
@@ -49,9 +52,13 @@ const countries = [
 ];
 
 export default function CurrencyCard() {
+  const token = useAtomValue(tokenAtom);
+
   const [selectedCountry, setSelectedCountry] = useState("MXN");
   const [usdAmount, setUsdAmount] = useState("100.00");
   const [convertedAmount, setConvertedAmount] = useState("0.00");
+
+  const router = useRouter();
 
   useEffect(() => {
     if (selectedCountry && usdAmount) {
@@ -67,6 +74,14 @@ export default function CurrencyCard() {
     // Allow only numbers and decimal point
     if (/^\d*\.?\d*$/.test(value)) {
       setUsdAmount(value);
+    }
+  };
+
+  const getStarted = () => {
+    if (!token) {
+      router.push("/login");
+    } else {
+      router.push("/kyc");
     }
   };
 
@@ -227,7 +242,10 @@ export default function CurrencyCard() {
           </div>
 
           {/* Action Button */}
-          <Button className="w-full h-12 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white text-base font-bold rounded-xl transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg hover:shadow-xl flex items-center justify-center gap-2">
+          <Button
+            onClick={getStarted}
+            className="w-full h-12 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white text-base font-bold rounded-xl transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
+          >
             Get started
             <ArrowRight className="w-4 h-4" />
           </Button>

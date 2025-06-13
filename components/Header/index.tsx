@@ -198,7 +198,7 @@ const Header = () => {
                           <User className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                         </div>
                         <span className="text-base font-medium text-gray-700 dark:text-gray-200">
-                          {user?.email}
+                          {user}
                         </span>
                       </div>
                       <button

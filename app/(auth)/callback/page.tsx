@@ -27,16 +27,14 @@ const CallbackContent = () => {
         const { data, errorType } = await getSession();
 
         if (errorType) {
-          if (errorType == "invalid_token") {
-            return setStatus("error");
-          } else {
-            return setStatus("invalid");
-          }
+          return setStatus("error");
         }
 
-        console.log("data=============", data);
         setToken(data?.session?.access_token);
         setUser(data?.session?.user?.email);
+
+        setStatus("success");
+
         router.push("/");
       } catch (error) {
         console.error("Authentication error:", error);

@@ -194,7 +194,7 @@ export default function LoginForm({
 
       if (data) {
         setToken(data?.session?.access_token || "");
-        setUser(data?.user);
+        setUser(data?.user.email || "");
 
         onToast({
           type: "success",

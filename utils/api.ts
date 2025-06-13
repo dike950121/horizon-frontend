@@ -1,13 +1,26 @@
-import { getStorage, setStorage } from "./storage";
-import { supabase } from "@/lib/supabase/supabaseClient";
+import { setStorage } from "./storage";
+import { refreshToken, supabase } from "@/lib/supabase/supabaseClient";
 
-const getAuthHeader = () => {
-  const token = getStorage("access_token");
+const getAuthHeader = async () => {
+  const token = await refreshToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
 export const uploadKycDocument = async (file: File, documentType: string) => {
   try {
+    // Validate file type
+    const allowedTypes = ["image/jpeg", "image/png", "application/pdf"];
+    if (!allowedTypes.includes(file.type)) {
+      throw new Error(
+        "Invalid file type. Only JPG, PNG, and PDF files are allowed",
+      );
+    }
+
+    // Validate file size (5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      throw new Error("File size should not exceed 5MB");
+    }
+
     const formData = new FormData();
     formData.append("files", file);
     formData.append("documentType", documentType);
@@ -15,17 +28,18 @@ export const uploadKycDocument = async (file: File, documentType: string) => {
     const response = await fetch("/api/kyc/upload", {
       method: "POST",
       headers: {
-        ...getAuthHeader(),
+        ...(await getAuthHeader()),
       },
       body: formData,
     });
 
+    const data = await response.json();
+
     if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.message || "Failed to upload document");
+      throw new Error(data.error || "Failed to upload document");
     }
 
-    return await response.json();
+    return data;
   } catch (error) {
     console.error("Error uploading document:", error);
     throw error;

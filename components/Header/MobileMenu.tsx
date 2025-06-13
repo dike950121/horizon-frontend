@@ -5,6 +5,8 @@ import { getStorage } from "@/utils/storage";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { onSignOut } from "@/lib/auth";
+import { useAtomValue } from "jotai";
+import { userAtom } from "@/utils/atom";
 
 interface MobileMenuProps {
   isOpen: boolean;
@@ -13,6 +15,8 @@ interface MobileMenuProps {
 }
 
 const MobileMenu = ({ isOpen, onClose, token }: MobileMenuProps) => {
+  const user = useAtomValue(userAtom);
+
   const [openDropdowns, setOpenDropdowns] = useState<{
     [key: string]: boolean;
   }>({});
@@ -283,7 +287,7 @@ const MobileMenu = ({ isOpen, onClose, token }: MobileMenuProps) => {
                       <UserCheck2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                     </div>
                     <p className="text-base font-semibold text-gray-700 dark:text-white">
-                      {getStorage("user")}
+                      {user}
                     </p>
                   </div>
                   <button

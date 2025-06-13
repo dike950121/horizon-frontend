@@ -1,10 +1,18 @@
 "use client";
 
-import { useState } from "react";
-import { Check, Shield, Upload, AlertCircle, Loader2 } from "lucide-react";
-import { motion } from "framer-motion";
+import { useState, useCallback } from "react";
+import {
+  Check,
+  Shield,
+  Upload,
+  AlertCircle,
+  Loader2,
+  X,
+  FileText,
+} from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import { uploadKycDocument } from "@/utils/api";
-import { toast } from "sonner";
+import { onToast } from "@/components/Toast";
 
 const documentTypes = [
   {
@@ -13,6 +21,7 @@ const documentTypes = [
     description:
       "Upload your government-issued ID (Passport, Driver's License, or National ID)",
     acceptedFormats: "JPG, PNG, PDF (Max 5MB)",
+    icon: <FileText className="w-6 h-6 text-emerald-500" />,
   },
   {
     id: "address-proof",
@@ -20,12 +29,14 @@ const documentTypes = [
     description:
       "Upload a recent utility bill or bank statement showing your current address",
     acceptedFormats: "JPG, PNG, PDF (Max 5MB)",
+    icon: <FileText className="w-6 h-6 text-emerald-500" />,
   },
   {
     id: "selfie",
     title: "Selfie with ID",
     description: "Take a selfie holding your ID document",
     acceptedFormats: "JPG, PNG (Max 5MB)",
+    icon: <FileText className="w-6 h-6 text-emerald-500" />,
   },
 ];
 
@@ -35,35 +46,96 @@ const KYCUpload = () => {
     "address-proof": null,
     selfie: null,
   });
+
   const [uploading, setUploading] = useState({
     "id-proof": false,
     "address-proof": false,
     selfie: false,
   });
+
+  const [dragActive, setDragActive] = useState({
+    "id-proof": false,
+    "address-proof": false,
+    selfie: false,
+  });
+
   const [submitting, setSubmitting] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState({
+    "id-proof": 0,
+    "address-proof": 0,
+    selfie: 0,
+  });
 
   const handleFileUpload = async (documentType: string, file: File) => {
     if (file.size > 5 * 1024 * 1024) {
-      // 5MB limit
-      toast.error("File size should not exceed 5MB");
+      onToast({
+        message: "File size should not exceed 5MB",
+        type: "error",
+      });
       return;
     }
 
     try {
       setUploading((prev) => ({ ...prev, [documentType]: true }));
+      setUploadProgress((prev) => ({ ...prev, [documentType]: 0 }));
+
+      // Simulate upload progress
+      const progressInterval = setInterval(() => {
+        setUploadProgress((prev) => ({
+          ...prev,
+          [documentType]: Math.min(prev[documentType] + 10, 90),
+        }));
+      }, 200);
+
       const result = await uploadKycDocument(file, documentType);
+
+      clearInterval(progressInterval);
+      setUploadProgress((prev) => ({ ...prev, [documentType]: 100 }));
+
       setUploadedFiles((prev) => ({
         ...prev,
         [documentType]: file,
       }));
-      toast.success("Document uploaded successfully");
+
+      onToast({
+        message: "Document uploaded successfully",
+        type: "success",
+      });
     } catch (error) {
-      toast.error("Failed to upload document");
-      console.error("Upload error:", error);
+      onToast({
+        message:
+          error instanceof Error ? error.message : "Failed to upload document",
+        type: "error",
+      });
     } finally {
       setUploading((prev) => ({ ...prev, [documentType]: false }));
+      setUploadProgress((prev) => ({ ...prev, [documentType]: 0 }));
     }
   };
+
+  const handleDrag = useCallback((e: React.DragEvent, documentType: string) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.type === "dragenter" || e.type === "dragover") {
+      setDragActive((prev) => ({ ...prev, [documentType]: true }));
+    } else if (e.type === "dragleave") {
+      setDragActive((prev) => ({ ...prev, [documentType]: false }));
+    }
+  }, []);
+
+  const handleDrop = useCallback(
+    (e: React.DragEvent, documentType: string) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setDragActive((prev) => ({ ...prev, [documentType]: false }));
+
+      const file = e.dataTransfer.files?.[0];
+      if (file) {
+        handleFileUpload(documentType, file);
+      }
+    },
+    [handleFileUpload],
+  );
 
   const handleSubmit = async () => {
     const allDocumentsUploaded = Object.values(uploadedFiles).every(
@@ -71,22 +143,36 @@ const KYCUpload = () => {
     );
 
     if (!allDocumentsUploaded) {
-      toast.error("Please upload all required documents");
+      onToast({
+        message: "Please upload all required documents",
+        type: "error",
+      });
       return;
     }
 
     try {
       setSubmitting(true);
-      // Here you would typically make an API call to submit all documents
-      // For now, we'll just simulate a delay
       await new Promise((resolve) => setTimeout(resolve, 2000));
-      toast.success("KYC documents submitted successfully");
+      onToast({
+        message: "KYC documents submitted successfully",
+        type: "success",
+      });
     } catch (error) {
-      toast.error("Failed to submit KYC documents");
+      onToast({
+        message: "Failed to submit KYC documents",
+        type: "error",
+      });
       console.error("Submit error:", error);
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const removeFile = (documentType: string) => {
+    setUploadedFiles((prev) => ({
+      ...prev,
+      [documentType]: null,
+    }));
   };
 
   return (
@@ -116,9 +202,12 @@ const KYCUpload = () => {
               >
                 <div className="flex items-start gap-4">
                   <div className="flex-1">
-                    <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
-                      {doc.title}
-                    </h3>
+                    <div className="flex items-center gap-3 mb-2">
+                      {doc.icon}
+                      <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
+                        {doc.title}
+                      </h3>
+                    </div>
                     <p className="text-gray-600 dark:text-gray-300 mb-4">
                       {doc.description}
                     </p>
@@ -129,7 +218,15 @@ const KYCUpload = () => {
                     <div className="mt-4">
                       <label
                         htmlFor={doc.id}
-                        className={`flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 dark:border-gray-600 border-dashed rounded-lg cursor-pointer bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 ${
+                        onDragEnter={(e) => handleDrag(e, doc.id)}
+                        onDragLeave={(e) => handleDrag(e, doc.id)}
+                        onDragOver={(e) => handleDrag(e, doc.id)}
+                        onDrop={(e) => handleDrop(e, doc.id)}
+                        className={`relative flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer transition-all duration-200 ${
+                          dragActive[doc.id]
+                            ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20 scale-[1.02]"
+                            : "border-gray-300 dark:border-gray-600 hover:border-emerald-500 dark:hover:border-emerald-500"
+                        } ${
                           uploading[doc.id]
                             ? "opacity-50 cursor-not-allowed"
                             : ""
@@ -137,13 +234,22 @@ const KYCUpload = () => {
                       >
                         <div className="flex flex-col items-center justify-center pt-5 pb-6">
                           {uploading[doc.id] ? (
-                            <Loader2 className="w-8 h-8 mb-3 text-gray-400 animate-spin" />
+                            <div className="relative">
+                              <Loader2 className="w-8 h-8 mb-3 text-emerald-500 animate-spin" />
+                              <div className="absolute inset-0 flex items-center justify-center">
+                                <span className="text-xs font-medium text-emerald-500">
+                                  {uploadProgress[doc.id]}%
+                                </span>
+                              </div>
+                            </div>
                           ) : (
                             <Upload className="w-8 h-8 mb-3 text-gray-400" />
                           )}
                           <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
                             {uploading[doc.id] ? (
                               "Uploading..."
+                            ) : dragActive[doc.id] ? (
+                              "Drop your file here"
                             ) : (
                               <>
                                 <span className="font-semibold">
@@ -168,12 +274,29 @@ const KYCUpload = () => {
                       </label>
                     </div>
 
-                    {uploadedFiles[doc.id] && (
-                      <div className="mt-4 flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
-                        <Check className="w-5 h-5" />
-                        <span>{uploadedFiles[doc.id].name}</span>
-                      </div>
-                    )}
+                    <AnimatePresence>
+                      {uploadedFiles[doc.id] && (
+                        <motion.div
+                          initial={{ opacity: 0, y: -10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -10 }}
+                          className="mt-4 flex items-center justify-between gap-2 p-3 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg"
+                        >
+                          <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
+                            <Check className="w-5 h-5" />
+                            <span className="text-sm truncate max-w-[200px]">
+                              {uploadedFiles[doc.id].name}
+                            </span>
+                          </div>
+                          <button
+                            onClick={() => removeFile(doc.id)}
+                            className="p-1 hover:bg-emerald-100 dark:hover:bg-emerald-800/30 rounded-full transition-colors"
+                          >
+                            <X className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                          </button>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </div>
                 </div>
               </motion.div>
