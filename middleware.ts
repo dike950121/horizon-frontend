@@ -20,12 +20,12 @@ export async function middleware(request: NextRequest) {
   }
 
   // If no token is provided, return unauthorized
-  if (!token) {
-    return NextResponse.json(
-      { error: "Authentication required" },
-      { status: 401 },
-    );
-  }
+  // if (!token) {
+  //   return NextResponse.json(
+  //     { error: "Authentication required" },
+  //     { status: 401 },
+  //   );
+  // }
 
   try {
     // Verify the token with Supabase
@@ -36,7 +36,7 @@ export async function middleware(request: NextRequest) {
 
     if (error || !user) {
       return NextResponse.json(
-        { error: "Invalid or expired token" },
+        { error: "Invalid or expired token", user },
         { status: 401 },
       );
     }

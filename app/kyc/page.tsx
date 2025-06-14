@@ -9,10 +9,12 @@ import {
   Loader2,
   X,
   FileText,
+  ArrowRight,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { uploadKycDocument } from "@/utils/api";
 import { onToast } from "@/components/Toast";
+import { useRouter } from "next/navigation";
 
 const documentTypes = [
   {
@@ -41,6 +43,8 @@ const documentTypes = [
 ];
 
 const KYCUpload = () => {
+  const router = useRouter();
+
   const [uploadedFiles, setUploadedFiles] = useState({
     "id-proof": null,
     "address-proof": null,
@@ -188,9 +192,21 @@ const KYCUpload = () => {
 
       <div className="container mx-auto px-4">
         <div className="max-w-4xl mx-auto">
-          <h1 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-emerald-600 via-emerald-500 to-emerald-400 bg-clip-text text-transparent mb-8">
-            KYC Verification
-          </h1>
+          <div className="flex w-full items-center justify-between">
+            <p className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-emerald-600 via-emerald-500 to-emerald-400 bg-clip-text text-transparent mb-8">
+              KYC Verification
+            </p>
+
+            <div
+              onClick={() => {
+                window.location.href = "/transfer";
+                console.log("hello");
+              }}
+              className="p-2.5 cursor-pointer rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200"
+            >
+              <ArrowRight className="w-5 h-5 text-gray-700 dark:text-gray-200" />
+            </div>
+          </div>
 
           <div className="space-y-8">
             {documentTypes.map((doc) => (
