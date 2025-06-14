@@ -1,0 +1,5 @@
+export const publicPaths = [
+  "/api/auth/login",
+  "/api/auth/register",
+  "/api/test",
+];

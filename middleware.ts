@@ -1,31 +1,36 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { supabase } from "@/lib/supabase/supabaseClient";
+import { publicPaths } from "./utils/constant";
 
 export async function middleware(request: NextRequest) {
   // Get the pathname of the request
   const path = request.nextUrl.pathname;
 
   // Define public paths that don't require authentication
-  const isPublicPath =
-    path === "/api/auth/login" || path === "/api/auth/register";
+  // const isPublicPath =
+  //   path === "/api/auth/login" || path === "/api/auth/register";
 
   // Get the authorization header
   const authHeader = request.headers.get("authorization");
   const token = authHeader?.split(" ")[1];
 
   // If it's a public path, allow the request
-  if (isPublicPath) {
+  if (publicPaths.includes(path)) {
     return NextResponse.next();
   }
 
-  // If no token is provided, return unauthorized
-  // if (!token) {
-  //   return NextResponse.json(
-  //     { error: "Authentication required" },
-  //     { status: 401 },
-  //   );
+  // if (isPublicPath) {
+  //   return NextResponse.next();
   // }
+
+  // If no token is provided, return unauthorized
+  if (!token) {
+    return NextResponse.json(
+      { error: "Authentication required" },
+      { status: 401 },
+    );
+  }
 
   try {
     // Verify the token with Supabase
@@ -64,4 +69,5 @@ export async function middleware(request: NextRequest) {
 // Configure which routes to run the middleware on
 export const config = {
   matcher: ["/api/:path*"],
+  // matcher: ["/api/:path*"],
 };
