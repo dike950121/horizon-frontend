@@ -5,9 +5,12 @@ import { getAuthenticatedUser } from "@/lib/auth";
 
 export async function POST(request: Request) {
   try {
-    return NextResponse.json({
-      message: "hello",
-    });
+    return NextResponse.json(
+      {
+        message: "hello",
+      },
+      { status: 200 },
+    );
   } catch (error) {
     console.error("test: ", error);
     return NextResponse.json({ error: "test error" }, { status: 500 });
@@ -16,9 +19,12 @@ export async function POST(request: Request) {
 
 export async function GET(request: Request) {
   try {
-    return NextResponse.json({
-      message: "hello",
-    });
+    return NextResponse.json(
+      {
+        message: "hello",
+      },
+      { status: 200 },
+    );
   } catch (error) {
     console.error("test: ", error);
     return NextResponse.json({ error: "test error" }, { status: 500 });
