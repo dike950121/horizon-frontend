@@ -5,26 +5,12 @@ import { getAuthenticatedUser } from "@/lib/auth";
 
 export async function POST(request: Request) {
   try {
-    return NextResponse.json(
-      {
-        message: "hello",
-      },
-      { status: 200 },
-    );
-  } catch (error) {
-    console.error("test: ", error);
-    return NextResponse.json({ error: "test error" }, { status: 500 });
-  }
-}
+    const { user } = await request.json();
+    if (!user) {
+      return NextResponse.json({ error: "error" }, { status: 400 });
+    }
 
-export async function GET(request: Request) {
-  try {
-    return NextResponse.json(
-      {
-        message: "hello",
-      },
-      { status: 200 },
-    );
+    return NextResponse.json(user, { status: 200 });
   } catch (error) {
     console.error("test: ", error);
     return NextResponse.json({ error: "test error" }, { status: 500 });
