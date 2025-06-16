@@ -2,24 +2,26 @@ import axios from "axios";
 import { setStorage } from "./storage";
 import { refreshToken, supabase } from "@/lib/supabase/supabaseClient";
 
-const getAuthHeader = async () => {
+export const getAuthHeader = async () => {
   const token = await refreshToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
 const axiosInstance = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_BACKEND_URL,
+  // baseURL: process.env.NEXT_PUBLIC_BACKEND_URL,
+  baseURL: "http://localhost:3000/api",
   headers: {
     Accept: "application/json",
   },
 });
 
 axiosInstance.interceptors.request.use(
-  (config) => {
+  async (config) => {
     if (typeof window !== "undefined") {
-      const token = localStorage.getItem("authToken");
+      // const token = localStorage.getItem("authToken");
+      const token = await getAuthHeader();
       if (token) {
-        config.headers["Authorization"] = `Bearer ${token}`;
+        config.headers["Authorization"] = token.Authorization;
       }
     }
     return config;

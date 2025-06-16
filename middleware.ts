@@ -8,7 +8,7 @@ export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
 
   // Get the authorization header
-  const authHeader = request.headers.get("authorization");
+  const authHeader = request.headers.get("Authorization");
   const token = authHeader?.split(" ")[1];
 
   // If it's a public path, allow the request

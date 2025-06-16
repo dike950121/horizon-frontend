@@ -1,20 +1,21 @@
 import { axiosInstance } from "@/utils/api";
-import { CREATE_WEBSDK_URL, SUMSUB_APP_TOKEN } from "@/utils/config";
+import { getAuthHeader } from "@/utils/api";
 
 export const getKycUrl = async () => {
   try {
-    const data = await fetch(CREATE_WEBSDK_URL, {
+    const response = await fetch("/api/kyc/createlink", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-app-token": SUMSUB_APP_TOKEN,
-        "x-app-access-ts": "",
-        "x-app-access-sig": "",
+        ...(await getAuthHeader()),
       },
+      body: JSON.stringify({}),
     });
-    const response = await data.json();
-    return response;
+    const data = await response.json();
+    console.log(data);
+    return data;
   } catch (error) {
-    console.error(error);
+    console.error("Error getting KYC URL:", error);
+    throw error;
   }
 };

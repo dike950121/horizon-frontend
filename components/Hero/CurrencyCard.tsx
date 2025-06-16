@@ -101,9 +101,19 @@ export default function CurrencyCard() {
       router.push("/transfer");
       setIsModalOpen(false);
     } else {
-      // router.push("/kyc");
-      const kycUrl = await getKycUrl();
-      console.log(kycUrl);
+      try {
+        const kycUrl = await getKycUrl();
+        console.log(kycUrl);
+        if (kycUrl?.url) {
+          window.location.href = kycUrl.url;
+        } else {
+          console.error("No KYC URL received");
+          // You might want to show an error toast here
+        }
+      } catch (error) {
+        console.error("Failed to get KYC URL:", error);
+        // You might want to show an error toast here
+      }
       setIsModalOpen(false);
     }
   };
