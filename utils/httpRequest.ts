@@ -1,4 +1,4 @@
-import { axiosInstance } from "./config";
+import { axiosInstance } from "./api";
 
 export const httpGet = (route: string, token: string) => {
   return fetch(route, {

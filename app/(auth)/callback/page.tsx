@@ -6,13 +6,15 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { setStorage } from "@/utils/storage";
 import EmailConfirmationDemo from "@/components/Callback/emailConfirmation";
 import { useAtom, useSetAtom } from "jotai";
-import { tokenAtom, userAtom } from "@/utils/atom";
+import { tokenAtom, userAtom, userDataAtom } from "@/utils/atom";
 import { handleSignupCallback } from "@/utils/api";
 import { getSession } from "@/lib/auth";
+import { getUser } from "@/lib/user";
 
 const CallbackContent = () => {
   const [token, setToken] = useAtom(tokenAtom);
   const setUser = useSetAtom(userAtom);
+  const setUserData = useSetAtom(userDataAtom);
 
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -32,7 +34,8 @@ const CallbackContent = () => {
 
         setToken(data?.session?.access_token);
         setUser(data?.session?.user?.email);
-
+        const userData = await getUser(data?.session?.user?.email);
+        setUserData(userData);
         setStatus("success");
 
         router.push("/");

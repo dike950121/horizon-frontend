@@ -1,3 +1,4 @@
+import axios from "axios";
 import { setStorage } from "./storage";
 import { refreshToken, supabase } from "@/lib/supabase/supabaseClient";
 
@@ -5,6 +6,38 @@ const getAuthHeader = async () => {
   const token = await refreshToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
+
+const axiosInstance = axios.create({
+  baseURL: process.env.NEXT_PUBLIC_BACKEND_URL,
+  headers: {
+    Accept: "application/json",
+  },
+});
+
+axiosInstance.interceptors.request.use(
+  (config) => {
+    if (typeof window !== "undefined") {
+      const token = localStorage.getItem("authToken");
+      if (token) {
+        config.headers["Authorization"] = `Bearer ${token}`;
+      }
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  },
+);
+
+axiosInstance.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response && error.response.status === 401) {
+      console.log("Unauthorized access. Redirecting to login...");
+    }
+    return Promise.reject(error);
+  },
+);
 
 export const uploadKycDocument = async (file: File, documentType: string) => {
   try {
@@ -138,3 +171,5 @@ export const handleSignupCallback = async (callbackUrl: string) => {
     throw error;
   }
 };
+
+export { axiosInstance };

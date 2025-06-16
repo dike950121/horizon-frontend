@@ -7,7 +7,7 @@ export async function POST(request: Request) {
   try {
     const requestData = await request.json();
 
-    return NextResponse.json({ data: requestData || "data" });
+    return NextResponse.json({ message: requestData, data: "data" });
   } catch (error) {
     console.error("test: ", error);
     return NextResponse.json({ error: "test error" }, { status: 500 });

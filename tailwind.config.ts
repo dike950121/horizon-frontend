@@ -22,6 +22,9 @@ const config: Config = {
       "2xl": "1400px",
     },
     extend: {
+      animation: {
+        "spin-slow": "spin 1.5s linear infinite",
+      },
       backgroundImage: {
         "green-blue-gradient":
           "linear-gradient(135deg, #064e3b 0%, #047857 50%, #1e3a8a 100%)",

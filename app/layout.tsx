@@ -8,9 +8,10 @@ import "../styles/globals.css";
 import { supabase } from "@/lib/supabase/supabaseClient";
 import { useEffect } from "react";
 import { useAtom } from "jotai";
-import { tokenAtom, userAtom } from "@/utils/atom";
+import { tokenAtom, userAtom, userDataAtom } from "@/utils/atom";
 import { Providers } from "./providers";
 import { ToastContainer } from "react-toastify";
+import { getUser } from "@/lib/user";
 // import { Toaster } from "sonner";
 
 export default function RootLayout({
@@ -20,6 +21,8 @@ export default function RootLayout({
 }) {
   const [token, setToken] = useAtom(tokenAtom);
   const [user, setUser] = useAtom(userAtom);
+  const [userData, setUserData] = useAtom(userDataAtom);
+
   useEffect(() => {
     const checkSession = async () => {
       const {
@@ -28,6 +31,8 @@ export default function RootLayout({
       if (session) {
         setToken(session.access_token);
         setUser(session.user.email);
+        const userData = await getUser(session.user.email);
+        setUserData(userData);
       }
     };
 

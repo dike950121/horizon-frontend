@@ -15,10 +15,11 @@ import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/lib/supabase/supabaseClient";
 import { setStorage } from "@/utils/storage";
 import { useAtom } from "jotai";
-import { tokenAtom, userAtom } from "@/utils/atom";
+import { tokenAtom, userAtom, userDataAtom } from "@/utils/atom";
 import { login } from "@/utils/api";
 import { signInWithPassword } from "@/lib/auth";
 import { onToast } from "@/components/Toast";
+import { getUser } from "@/lib/user";
 // import { toast } from "sonner";
 // import { Header } from "./header";
 
@@ -44,6 +45,7 @@ export default function LoginForm({
 }: LoginFormProps) {
   const [token, setToken] = useAtom(tokenAtom);
   const [user, setUser] = useAtom(userAtom);
+  const [userData, setUserData] = useAtom(userDataAtom);
 
   const router = useRouter();
   const [formData, setFormData] = useState<FormData>({
@@ -195,6 +197,8 @@ export default function LoginForm({
       if (data) {
         setToken(data?.session?.access_token || "");
         setUser(data?.user.email || "");
+        const userData = await getUser(data?.user.email || "");
+        setUserData(userData);
 
         onToast({
           type: "success",
