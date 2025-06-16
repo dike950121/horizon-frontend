@@ -1,7 +1,7 @@
 import { axiosInstance } from "@/utils/api";
 import { getAuthHeader } from "@/utils/api";
 
-export const getKycUrl = async () => {
+export const getKycUrl = async (userId) => {
   try {
     const response = await fetch("/api/kyc/createlink", {
       method: "POST",
@@ -9,7 +9,9 @@ export const getKycUrl = async () => {
         "Content-Type": "application/json",
         ...(await getAuthHeader()),
       },
-      body: JSON.stringify({}),
+      body: JSON.stringify({
+        userId,
+      }),
     });
     const data = await response.json();
     console.log(data);

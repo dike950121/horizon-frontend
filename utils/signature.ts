@@ -1,7 +1,7 @@
 import { SUMSUB_SECRET_KEY, SUMSUB_BASE_URL } from "@/utils/config";
 import crypto from "crypto";
 
-export const generateAccessSig = () => {
+export const generateAccessSig = (userId) => {
   console.log("Creating a signature for the request...");
 
   const secretKey = SUMSUB_SECRET_KEY;
@@ -12,6 +12,7 @@ export const generateAccessSig = () => {
   const body = JSON.stringify({
     levelName: "id-only",
     ttlInSecs: 1800,
+    userId,
   });
   const stringToSign = ts + method + path + body;
   const signature = crypto

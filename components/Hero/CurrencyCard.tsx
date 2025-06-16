@@ -102,10 +102,12 @@ export default function CurrencyCard() {
       setIsModalOpen(false);
     } else {
       try {
-        const kycUrl = await getKycUrl();
+        console.log(userData);
+        const kycUrl = await getKycUrl(userData.id);
         console.log(kycUrl);
         if (kycUrl?.url) {
-          window.location.href = kycUrl.url;
+          // window.location.href = kycUrl.url;
+          window.open(kycUrl.url, "_blank");
         } else {
           console.error("No KYC URL received");
           // You might want to show an error toast here

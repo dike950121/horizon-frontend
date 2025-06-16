@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { CREATE_WEBSDK_URL, SUMSUB_APP_TOKEN } from "@/utils/config";
 import { generateAccessSig } from "@/utils/signature";
 
-export async function POST() {
+export async function POST(request: Request) {
   try {
+    const { userId } = await request.json();
     if (!CREATE_WEBSDK_URL || !SUMSUB_APP_TOKEN) {
       console.error("Missing required configuration");
       return NextResponse.json(
@@ -15,7 +16,7 @@ export async function POST() {
     console.log("Making request to:", CREATE_WEBSDK_URL);
     console.log("config================");
 
-    const config = generateAccessSig();
+    const config = generateAccessSig(userId);
 
     console.log("config================", config);
 
@@ -30,6 +31,7 @@ export async function POST() {
       body: JSON.stringify({
         levelName: "id-only",
         ttlInSecs: 1800,
+        userId,
       }),
     });
 
