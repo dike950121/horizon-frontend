@@ -96,7 +96,7 @@ export default function CurrencyCard() {
     }
   };
 
-  const handleModalClose = async () => {
+  const handleModal = async () => {
     if (userData.kyc_status === "verified") {
       router.push("/transfer");
       setIsModalOpen(false);
@@ -322,7 +322,8 @@ export default function CurrencyCard() {
       </motion.div>
       <KYCStatusModal
         isOpen={isModalOpen}
-        onClose={handleModalClose}
+        onClose={() => setIsModalOpen(false)}
+        handleModal={handleModal}
         kycStatus={userData?.kyc_status || "unverified"}
       />
     </>

@@ -11,12 +11,14 @@ import { motion } from "framer-motion";
 interface KYCStatusModalProps {
   isOpen: boolean;
   onClose: () => void;
+  handleModal: () => void;
   kycStatus: string;
 }
 
 export function KYCStatusModal({
   isOpen,
   onClose,
+  handleModal,
   kycStatus,
 }: KYCStatusModalProps) {
   const getStatusConfig = (status: string) => {
@@ -99,7 +101,7 @@ export function KYCStatusModal({
                   ? "bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white"
                   : "bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white"
             }`}
-            onClick={onClose}
+            onClick={handleModal}
           >
             {config.buttonText}
           </Button>
