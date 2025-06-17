@@ -7,15 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-} from "@/components/ui/select";
-import { Tag, TrendingUp, ArrowRight } from "lucide-react";
+import { Tag, TrendingUp, ArrowRight, Search, ChevronDown } from "lucide-react";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useAtomValue, useAtom } from "jotai";
 import { tokenAtom, userAtom, userDataAtom } from "@/utils/atom";
@@ -23,37 +17,6 @@ import { KYCStatusModal } from "./KYCStatusModal";
 import { getUser } from "@/lib/user";
 import { getKycUrl } from "@/lib/kyc";
 import { supabase } from "@/lib/supabase/supabaseClient";
-
-// Mock exchange rates with promotional rates
-const exchangeRates = {
-  MXN: {
-    rate: 19.27031,
-    promoRate: 19.27031,
-    name: "Mexican Peso",
-    flag: "MX",
-  },
-  AFN: {
-    rate: 67.28285,
-    promoRate: 67.28285,
-    name: "Afghan Afghani",
-    flag: "AF",
-  },
-  COP: { rate: 4250.5, promoRate: 4250.5, name: "Colombian Peso", flag: "CO" },
-  DOP: { rate: 58.75, promoRate: 58.75, name: "Dominican Peso", flag: "DO" },
-  INR: { rate: 83.25, promoRate: 83.25, name: "Indian Rupee", flag: "IN" },
-  PHP: { rate: 56.8, promoRate: 56.8, name: "Philippine Peso", flag: "PH" },
-  ALL: { rate: 92.15, promoRate: 92.15, name: "Albanian Lek", flag: "AL" },
-};
-
-const countries = [
-  { code: "MXN", name: "Mexico", flag: "MX" },
-  { code: "AFN", name: "Afghanistan", flag: "AF" },
-  { code: "COP", name: "Colombia", flag: "CO" },
-  { code: "DOP", name: "Dominican Republic", flag: "DO" },
-  { code: "INR", name: "India", flag: "IN" },
-  { code: "PHP", name: "Philippines", flag: "PH" },
-  { code: "ALL", name: "Albania", flag: "AL" },
-];
 
 export default function CurrencyCard() {
   const token = useAtomValue(tokenAtom);
@@ -66,6 +29,12 @@ export default function CurrencyCard() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [countryData, setCountryData] = useState([]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filteredCountries, setFilteredCountries] = useState([]);
+  const [isOpen, setIsOpen] = useState(false);
+  const [focusedIndex, setFocusedIndex] = useState(-1);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   const effectRun = useRef(false);
 
@@ -100,6 +69,64 @@ export default function CurrencyCard() {
       setConvertedAmount(converted);
     }
   }, [selectedCountry, usdAmount, countryData]);
+
+  useEffect(() => {
+    if (countryData.length > 0) {
+      const filtered = countryData.filter((country) =>
+        country.name.toLowerCase().includes(searchQuery.toLowerCase()),
+      );
+      setFilteredCountries(filtered);
+    }
+  }, [searchQuery, countryData]);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsOpen(false);
+        setFocusedIndex(-1);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (!isOpen) return;
+
+    switch (e.key) {
+      case "ArrowDown":
+        e.preventDefault();
+        setFocusedIndex((prev) =>
+          prev < filteredCountries.length - 1 ? prev + 1 : prev,
+        );
+        break;
+      case "ArrowUp":
+        e.preventDefault();
+        setFocusedIndex((prev) => (prev > 0 ? prev - 1 : prev));
+        break;
+      case "Enter":
+        e.preventDefault();
+        if (focusedIndex >= 0 && focusedIndex < filteredCountries.length) {
+          handleCountrySelect(filteredCountries[focusedIndex].name);
+        }
+        break;
+      case "Escape":
+        e.preventDefault();
+        setIsOpen(false);
+        setFocusedIndex(-1);
+        setSearchQuery(""); // Clear search on escape
+        break;
+    }
+  };
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchQuery(e.target.value);
+    setFocusedIndex(-1);
+  };
 
   const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -144,6 +171,13 @@ export default function CurrencyCard() {
     (c) => c.name === selectedCountry,
   );
 
+  const handleCountrySelect = (countryName: string) => {
+    setSelectedCountry(countryName);
+    setIsOpen(false);
+    setFocusedIndex(-1);
+    setSearchQuery(""); // Clear search input
+  };
+
   return (
     <>
       <motion.div
@@ -159,51 +193,85 @@ export default function CurrencyCard() {
               <Label className="text-base font-semibold text-gray-700 dark:text-gray-200">
                 Send to
               </Label>
-              <Select
-                value={selectedCountry}
-                onValueChange={setSelectedCountry}
-              >
-                <SelectTrigger className="w-full h-12 bg-white/50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700 rounded-xl hover:border-emerald-500/50 transition-all duration-300">
+              <div className="relative" ref={dropdownRef}>
+                <button
+                  onClick={() => {
+                    setIsOpen(!isOpen);
+                    if (!isOpen) {
+                      setTimeout(() => searchInputRef.current?.focus(), 0);
+                    }
+                  }}
+                  className="w-full h-12 bg-white/50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700 rounded-xl hover:border-emerald-500/50 transition-all duration-300 flex items-center justify-between px-4"
+                >
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-white dark:bg-gray-800 shadow-md flex items-center justify-center overflow-hidden">
-                      <Image
-                        src={selectedCountryData?.flag}
-                        alt={selectedCountryData?.name}
-                        width={32}
-                        height={32}
-                        className="object-cover"
-                      />
-                    </div>
+                    <Image
+                      src={selectedCountryData?.flag}
+                      alt={selectedCountryData?.name}
+                      width={32}
+                      height={32}
+                      className="object-cover"
+                    />
                     <p className="text-base font-semibold text-gray-800 dark:text-gray-100">
                       {selectedCountryData?.name}
                     </p>
                   </div>
-                </SelectTrigger>
-                <SelectContent className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl border border-gray-100 dark:border-gray-700 rounded-xl">
-                  {countryData.map((country) => (
-                    <SelectItem
-                      key={country.name}
-                      value={country.name}
-                      className="h-12 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-colors duration-200"
+                  <ChevronDown
+                    className={`w-5 h-5 text-gray-400 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+                  />
+                </button>
+
+                <AnimatePresence>
+                  {isOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                      transition={{ duration: 0.2 }}
+                      className="absolute z-50 w-full mt-2 bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl border border-gray-100 dark:border-gray-700 rounded-xl shadow-xl"
+                      onKeyDown={handleKeyDown}
                     >
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-white dark:bg-gray-800 shadow-md flex items-center justify-center overflow-hidden">
-                          <Image
-                            src={`${country.flag}`}
-                            alt={country.name}
-                            width={32}
-                            height={32}
-                            className="object-cover"
+                      <div className="p-2 border-b border-gray-100 dark:border-gray-700">
+                        <div className="relative">
+                          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                          <Input
+                            ref={searchInputRef}
+                            type="text"
+                            placeholder="Search countries..."
+                            value={searchQuery}
+                            onChange={handleSearchChange}
+                            className="pl-9 h-9 bg-white/50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700 rounded-lg focus-visible:ring-emerald-500"
                           />
                         </div>
-                        <p className="text-base font-semibold text-gray-800 dark:text-gray-100">
-                          {country.name}
-                        </p>
                       </div>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                      <div className="max-h-[300px] overflow-y-auto">
+                        {filteredCountries.map((country, index) => (
+                          <button
+                            key={country.name}
+                            onClick={() => handleCountrySelect(country.name)}
+                            className={`w-full h-12 px-4 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-colors duration-200 flex items-center gap-3 ${
+                              index === focusedIndex
+                                ? "bg-emerald-50 dark:bg-emerald-900/20"
+                                : ""
+                            }`}
+                            onMouseEnter={() => setFocusedIndex(index)}
+                          >
+                            <Image
+                              src={`${country.flag}`}
+                              alt={country.name}
+                              width={32}
+                              height={32}
+                              className="object-cover"
+                            />
+                            <p className="text-base font-semibold text-gray-800 dark:text-gray-100">
+                              {country.name}
+                            </p>
+                          </button>
+                        ))}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
             </div>
 
             {/* USD Amount Input */}
@@ -224,15 +292,13 @@ export default function CurrencyCard() {
                       />
                     </div>
                     <div className="flex items-center gap-3 ml-4">
-                      <div className="w-8 h-8 rounded-lg bg-white dark:bg-gray-800 shadow-md flex items-center justify-center overflow-hidden">
-                        <Image
-                          src="/images/country-flags/US.svg"
-                          alt="US"
-                          width={32}
-                          height={32}
-                          className="object-cover"
-                        />
-                      </div>
+                      <Image
+                        src="https://flagcdn.com/w320/us.png"
+                        alt="US"
+                        width={32}
+                        height={32}
+                        className="object-cover"
+                      />
                       <span className="text-base font-bold text-gray-800 dark:text-gray-100">
                         USD
                       </span>
@@ -283,15 +349,13 @@ export default function CurrencyCard() {
                       </div>
                     </div>
                     <div className="flex items-center gap-3 ml-4">
-                      <div className="w-8 h-8 rounded-lg bg-white dark:bg-gray-800 shadow-md flex items-center justify-center overflow-hidden">
-                        <Image
-                          src={selectedCountryData?.flag}
-                          alt={selectedCountryData?.name}
-                          width={32}
-                          height={32}
-                          className="object-cover"
-                        />
-                      </div>
+                      <Image
+                        src={selectedCountryData?.flag}
+                        alt={selectedCountryData?.name}
+                        width={32}
+                        height={32}
+                        className="object-cover"
+                      />
                       <span className="text-base font-bold text-gray-800 dark:text-gray-100">
                         {selectedCountryData?.currencies}
                       </span>
