@@ -1,12 +1,29 @@
 import { NextResponse } from "next/server";
-import { writeFile } from "fs/promises";
-// import { join } from "path";
-import { getAuthenticatedUser } from "@/lib/auth";
+import { supabase } from "@/lib/supabase/supabaseClient";
 
 export async function POST(request: Request) {
   try {
     const requestData = await request.json();
+    const { reviewStatus, reviewResult, externalUserId } = requestData;
     console.log(requestData);
+    if (reviewStatus === "pending") {
+      await supabase
+        .from("users")
+        .update({ kyc_status: "pending" })
+        .eq("id", externalUserId);
+    } else if (reviewStatus === "completed") {
+      if (reviewResult.reviewAnswer === "RED") {
+        await supabase
+          .from("users")
+          .update({ kyc_status: "rejected" })
+          .eq("id", externalUserId);
+      } else {
+        await supabase
+          .from("users")
+          .update({ kyc_status: "verified" })
+          .eq("id", externalUserId);
+      }
+    }
     return NextResponse.json({ message: requestData, data: "data" });
   } catch (error) {
     console.error("test: ", error);
