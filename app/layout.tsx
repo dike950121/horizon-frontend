@@ -6,12 +6,14 @@ import ScrollToTop from "@/components/ScrollToTop";
 import "node_modules/react-modal-video/css/modal-video.css";
 import "../styles/globals.css";
 import { supabase } from "@/lib/supabase/supabaseClient";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useAtom } from "jotai";
 import { tokenAtom, userAtom, userDataAtom } from "@/utils/atom";
 import { Providers } from "./providers";
 import { ToastContainer } from "react-toastify";
 import { getUser } from "@/lib/user";
+import countries from "../json/countries.json";
+import { CURRENCYLAYER_ACCESS_KEY } from "@/utils/config";
 // import { Toaster } from "sonner";
 
 export default function RootLayout({
@@ -22,8 +24,12 @@ export default function RootLayout({
   const [token, setToken] = useAtom(tokenAtom);
   const [user, setUser] = useAtom(userAtom);
   const [userData, setUserData] = useAtom(userDataAtom);
+  const effectRun = useRef(false);
 
   useEffect(() => {
+    if (effectRun.current) return;
+    effectRun.current = true;
+
     const checkSession = async () => {
       const {
         data: { session },
@@ -35,6 +41,46 @@ export default function RootLayout({
         setUserData(userData);
       }
     };
+
+    const getCountryData = async () => {
+      const { data: existCountryData } = await supabase
+        .from("countries")
+        .select("*");
+      if (existCountryData.length != 0) {
+        return;
+      }
+      const countryData = await Promise.all(
+        countries.map(async (country) => {
+          const response = await fetch(
+            `https://restcountries.com/v3.1/name/${country}`,
+          );
+          const data = await response.json();
+          return {
+            name: country,
+            flag: data[0].flags.png,
+            currencies: Object.keys(data[0].currencies)[0],
+            rate: 0,
+          };
+        }),
+      );
+
+      const currencyResposne = await fetch(
+        `https://api.currencylayer.com/live?access_key=${CURRENCYLAYER_ACCESS_KEY}`,
+      );
+
+      const currencyData = (await currencyResposne.json()).quotes;
+
+      countryData.forEach((country) => {
+        country.rate = currencyData[`USD${country.currencies}`];
+        if (!currencyData[`USD${country.currencies}`]) {
+          country.rate = 1;
+        }
+      });
+
+      await supabase.from("countries").insert(countryData);
+    };
+
+    getCountryData();
 
     checkSession();
   }, []);

@@ -7,3 +7,6 @@ export const SUMSUB_SECRET_KEY = process.env.SUMSUB_SECRET_KEY; // Example: Hej2
 export const SUMSUB_BASE_URL = process.env.SUMSUB_BASE_URL;
 export const CREATE_WEBSDK_URL =
   "https://api.sumsub.com/resources/sdkIntegrations/levels/-/websdkLink";
+
+export const CURRENCYLAYER_ACCESS_KEY =
+  process.env.CURRENCYLAYER_ACCESS_KEY || "65bb5ab61f078605ef4b657827374273";

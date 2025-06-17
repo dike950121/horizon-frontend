@@ -6,12 +6,15 @@ export async function POST(request: Request) {
     const requestData = await request.json();
     const { reviewStatus, reviewResult, externalUserId } = requestData;
     console.log(requestData);
+
     if (reviewStatus === "pending") {
       await supabase
         .from("users")
         .update({ kyc_status: "pending" })
         .eq("id", externalUserId);
-    } else if (reviewStatus === "completed") {
+    }
+    if (reviewStatus === "completed") {
+      console.log(reviewResult);
       if (reviewResult.reviewAnswer === "RED") {
         await supabase
           .from("users")

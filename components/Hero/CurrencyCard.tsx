@@ -2,7 +2,7 @@
 
 import type React from "react";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -22,6 +22,7 @@ import { tokenAtom, userAtom, userDataAtom } from "@/utils/atom";
 import { KYCStatusModal } from "./KYCStatusModal";
 import { getUser } from "@/lib/user";
 import { getKycUrl } from "@/lib/kyc";
+import { supabase } from "@/lib/supabase/supabaseClient";
 
 // Mock exchange rates with promotional rates
 const exchangeRates = {
@@ -59,22 +60,46 @@ export default function CurrencyCard() {
   const user = useAtomValue(userAtom);
   const [userData, setUserData] = useAtom(userDataAtom);
 
-  const [selectedCountry, setSelectedCountry] = useState("MXN");
+  const [selectedCountry, setSelectedCountry] = useState("Afghanistan");
   const [usdAmount, setUsdAmount] = useState("100.00");
   const [convertedAmount, setConvertedAmount] = useState("0.00");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [countryData, setCountryData] = useState([]);
+
+  const effectRun = useRef(false);
 
   const router = useRouter();
 
   useEffect(() => {
-    if (selectedCountry && usdAmount) {
-      const rate = exchangeRates[selectedCountry]?.promoRate || 1;
+    if (effectRun.current) return;
+    effectRun.current = true;
+    const getCountryData = async () => {
+      try {
+        const { data } = await supabase
+          .from("countries")
+          .select("*")
+          .order("name", { ascending: true });
+        console.log(data);
+        setCountryData(data);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    getCountryData();
+  }, []);
+
+  useEffect(() => {
+    if (selectedCountry && usdAmount && countryData.length != 0) {
+      // const rate = exchangeRates[selectedCountry]?.promoRate || 1;
+      const rate = countryData.find((c) => c.name === selectedCountry).rate;
+      console.log(rate);
       const amount = Number.parseFloat(usdAmount) || 0;
       const converted = (amount * rate).toFixed(2);
       setConvertedAmount(converted);
     }
-  }, [selectedCountry, usdAmount]);
+  }, [selectedCountry, usdAmount, countryData]);
 
   const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -114,8 +139,10 @@ export default function CurrencyCard() {
     }
   };
 
-  const selectedCurrency = exchangeRates[selectedCountry];
-  const selectedCountryData = countries.find((c) => c.code === selectedCountry);
+  // const selectedCurrency = exchangeRates[selectedCountry];
+  const selectedCountryData = countryData.find(
+    (c) => c.name === selectedCountry,
+  );
 
   return (
     <>
@@ -140,7 +167,7 @@ export default function CurrencyCard() {
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-lg bg-white dark:bg-gray-800 shadow-md flex items-center justify-center overflow-hidden">
                       <Image
-                        src={`/images/country-flags/${selectedCountryData?.flag}.svg`}
+                        src={selectedCountryData?.flag}
                         alt={selectedCountryData?.name}
                         width={32}
                         height={32}
@@ -153,16 +180,16 @@ export default function CurrencyCard() {
                   </div>
                 </SelectTrigger>
                 <SelectContent className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl border border-gray-100 dark:border-gray-700 rounded-xl">
-                  {countries.map((country) => (
+                  {countryData.map((country) => (
                     <SelectItem
-                      key={country.code}
-                      value={country.code}
+                      key={country.name}
+                      value={country.name}
                       className="h-12 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-colors duration-200"
                     >
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-lg bg-white dark:bg-gray-800 shadow-md flex items-center justify-center overflow-hidden">
                           <Image
-                            src={`/images/country-flags/${country.flag}.svg`}
+                            src={`${country.flag}`}
                             alt={country.name}
                             width={32}
                             height={32}
@@ -216,7 +243,7 @@ export default function CurrencyCard() {
             </div>
 
             {/* Promotional Exchange Rate */}
-            {selectedCurrency && (
+            {selectedCountryData?.rate && (
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -233,7 +260,7 @@ export default function CurrencyCard() {
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-base font-bold text-emerald-800 dark:text-emerald-200">
-                        1 USD = {selectedCurrency.promoRate.toFixed(5)}{" "}
+                        1 USD = {selectedCountryData.rate.toFixed(5)}{" "}
                         {selectedCountry}
                       </span>
                     </div>
@@ -258,7 +285,7 @@ export default function CurrencyCard() {
                     <div className="flex items-center gap-3 ml-4">
                       <div className="w-8 h-8 rounded-lg bg-white dark:bg-gray-800 shadow-md flex items-center justify-center overflow-hidden">
                         <Image
-                          src={`/images/country-flags/${selectedCountryData?.flag}.svg`}
+                          src={selectedCountryData?.flag}
                           alt={selectedCountryData?.name}
                           width={32}
                           height={32}
@@ -266,7 +293,7 @@ export default function CurrencyCard() {
                         />
                       </div>
                       <span className="text-base font-bold text-gray-800 dark:text-gray-100">
-                        {selectedCountry}
+                        {selectedCountryData?.currencies}
                       </span>
                     </div>
                   </div>
