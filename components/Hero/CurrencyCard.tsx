@@ -78,7 +78,6 @@ export default function CurrencyCard() {
 
   const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    // Allow only numbers and decimal point
     if (/^\d*\.?\d*$/.test(value)) {
       setUsdAmount(value);
     }
@@ -102,19 +101,14 @@ export default function CurrencyCard() {
       setIsModalOpen(false);
     } else {
       try {
-        console.log(userData);
         const kycUrl = await getKycUrl(userData.id);
-        console.log(kycUrl);
         if (kycUrl?.url) {
-          // window.location.href = kycUrl.url;
-          window.open(kycUrl.url, "_blank");
+          window.location.href = kycUrl.url;
         } else {
           console.error("No KYC URL received");
-          // You might want to show an error toast here
         }
       } catch (error) {
         console.error("Failed to get KYC URL:", error);
-        // You might want to show an error toast here
       }
       setIsModalOpen(false);
     }
