@@ -244,7 +244,7 @@ export default function RecipientNamePage() {
         initial={{ opacity: 0, y: 40 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8, ease: "easeOut" }}
-        className="w-full max-w-5xl"
+        className="w-full max-w-7xl px-4"
       >
         <Card className="shadow-xl border-0 bg-white/80 dark:bg-gray-800/80 rounded-2xl backdrop-blur-xl">
           <CardHeader className="flex flex-row items-center justify-between pb-4 border-b border-gray-100 dark:border-gray-700">
@@ -397,28 +397,28 @@ export default function RecipientNamePage() {
                 <table className="min-w-full divide-y divide-gray-100 dark:divide-gray-800">
                   <thead className="bg-gradient-to-r from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20">
                     <tr>
-                      <th className="px-4 py-4 text-left text-xs font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">
+                      <th className="px-6 py-4 text-left text-xs font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">
                         Name
                       </th>
-                      <th className="px-4 py-4 text-left text-xs font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">
+                      <th className="px-6 py-4 text-left text-xs font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">
                         Email
                       </th>
-                      <th className="px-4 py-4 text-left text-xs font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">
+                      <th className="px-6 py-4 text-left text-xs font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">
                         Phone
                       </th>
-                      <th className="px-4 py-4 text-left text-xs font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">
+                      <th className="px-6 py-4 text-left text-xs font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">
                         Bank Name
                       </th>
-                      <th className="px-4 py-4 text-left text-xs font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">
+                      <th className="px-6 py-4 text-left text-xs font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">
                         Bank Account
                       </th>
-                      <th className="px-4 py-4 text-left text-xs font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">
+                      <th className="px-6 py-4 text-left text-xs font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">
                         Currency
                       </th>
-                      <th className="px-4 py-4 text-left text-xs font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">
+                      <th className="px-6 py-4 text-left text-xs font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">
                         Country
                       </th>
-                      <th className="px-4 py-4 text-center text-xs font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">
+                      <th className="px-6 py-4 text-center text-xs font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">
                         Actions
                       </th>
                     </tr>
@@ -445,28 +445,28 @@ export default function RecipientNamePage() {
                           key={recipient.id}
                           className="hover:bg-emerald-50 dark:hover:bg-emerald-900/10 transition"
                         >
-                          <td className="px-4 py-4 whitespace-nowrap font-semibold text-gray-900 dark:text-gray-100 text-base">
+                          <td className="px-6 py-4 whitespace-nowrap font-semibold text-gray-900 dark:text-gray-100 text-base">
                             {recipient.name}
                           </td>
-                          <td className="px-4 py-4 whitespace-nowrap text-gray-700 dark:text-gray-300 text-base">
+                          <td className="px-6 py-4 whitespace-nowrap text-gray-700 dark:text-gray-300 text-base">
                             {recipient.email}
                           </td>
-                          <td className="px-4 py-4 whitespace-nowrap text-gray-700 dark:text-gray-300 text-base">
+                          <td className="px-6 py-4 whitespace-nowrap text-gray-700 dark:text-gray-300 text-base">
                             {recipient.phone}
                           </td>
-                          <td className="px-4 py-4 whitespace-nowrap text-gray-700 dark:text-gray-300 text-base">
+                          <td className="px-6 py-4 whitespace-nowrap text-gray-700 dark:text-gray-300 text-base">
                             {recipient.bankName}
                           </td>
-                          <td className="px-4 py-4 whitespace-nowrap text-gray-700 dark:text-gray-300 text-base">
+                          <td className="px-6 py-4 whitespace-nowrap text-gray-700 dark:text-gray-300 text-base">
                             {recipient.bankAccount}
                           </td>
-                          <td className="px-4 py-4 whitespace-nowrap text-gray-700 dark:text-gray-300 text-base">
+                          <td className="px-6 py-4 whitespace-nowrap text-gray-700 dark:text-gray-300 text-base">
                             {recipient.currency}
                           </td>
-                          <td className="px-4 py-4 whitespace-nowrap text-gray-700 dark:text-gray-300 text-base">
+                          <td className="px-6 py-4 whitespace-nowrap text-gray-700 dark:text-gray-300 text-base">
                             {recipient.country}
                           </td>
-                          <td className="px-4 py-4 whitespace-nowrap text-center">
+                          <td className="px-6 py-4 whitespace-nowrap text-center">
                             <Button
                               variant="ghost"
                               size="icon"
