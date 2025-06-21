@@ -32,7 +32,7 @@ export const menuData: Menu[] = [
       {
         id: 21,
         title: "Recepient Name",
-        path: "/recepient-name",
+        path: "/recipient-name",
         newTab: false,
       },
       {
