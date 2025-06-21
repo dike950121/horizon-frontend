@@ -158,6 +158,7 @@ const Header = () => {
                                       <Link
                                         key={submenuItem.id}
                                         href={submenuItem.path}
+                                        onClick={() => setPrimaryOpenIndex(-1)}
                                         className="block px-5 py-3 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50/50 dark:hover:bg-gray-700/30 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all duration-200"
                                       >
                                         {submenuItem.title}
@@ -298,6 +299,7 @@ const Header = () => {
                                     <Link
                                       key={submenuItem.id}
                                       href={submenuItem.path}
+                                      onClick={() => setSecondaryOpenIndex(-1)}
                                       className="block px-5 py-3 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50/50 dark:hover:bg-gray-700/30 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all duration-200"
                                     >
                                       {submenuItem.title}
