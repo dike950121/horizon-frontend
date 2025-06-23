@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,6 +24,7 @@ import { useAtom } from "jotai";
 import { userDataAtom } from "@/utils/atom";
 import { supabase } from "@/lib/supabase/supabaseClient";
 import { onToast } from "@/components/Toast";
+import { useRouter } from "next/navigation";
 
 interface Transaction {
   id: number;
@@ -79,12 +80,22 @@ const mockBalances: Balance[] = [
 
 export default function AmountPage() {
   const [userData] = useAtom(userDataAtom);
+  const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [balances, setBalances] = useState<Balance[]>(mockBalances);
   const [transactions, setTransactions] =
     useState<Transaction[]>(mockTransactions);
   const [selectedCurrency, setSelectedCurrency] = useState("USD");
   const [transferAmount, setTransferAmount] = useState("");
+  const notifiedRef = useRef(false);
+
+  useEffect(() => {
+    if (!userData && !notifiedRef.current) {
+      onToast({ type: "info", message: "Please login to access this page." });
+      notifiedRef.current = true;
+      router.replace("/login");
+    }
+  }, [userData, router]);
 
   useEffect(() => {
     const fetchData = async () => {

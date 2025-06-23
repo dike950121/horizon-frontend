@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,6 +18,7 @@ import { useAtom } from "jotai";
 import { userDataAtom } from "@/utils/atom";
 import { supabase } from "@/lib/supabase/supabaseClient";
 import { onToast } from "@/components/Toast";
+import { useRouter } from "next/navigation";
 
 interface Recipient {
   id: number;
@@ -55,6 +56,16 @@ const initialRecipients: Recipient[] = [
 
 export default function RecipientNamePage() {
   const [userData, setUserData] = useAtom(userDataAtom);
+  const router = useRouter();
+  const notifiedRef = useRef(false);
+
+  useEffect(() => {
+    if (!userData && !notifiedRef.current) {
+      onToast({ type: "info", message: "Please login to access this page." });
+      notifiedRef.current = true;
+      router.replace("/login");
+    }
+  }, [userData, router]);
 
   console.log(userData?.id);
 
