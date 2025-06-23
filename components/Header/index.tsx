@@ -250,13 +250,13 @@ const Header = () => {
           {/* Secondary Header */}
           <div className="bg-gray-50/30 dark:bg-gray-800/30 w-full border-b border-gray-100/50 dark:border-gray-700/50 backdrop-blur-sm">
             <div className="max-w-[1400px] mx-auto px-4 lg:px-8">
-              <nav className="hidden lg:flex items-center space-x-8 py-3">
+              <nav className="hidden lg:flex items-center justify-center space-x-8 py-3">
                 {menuData1.map((menuItem, index) => (
                   <div key={menuItem.id} className="relative group">
                     {menuItem.path ? (
                       <Link
                         href={menuItem.path}
-                        className="flex items-center space-x-2.5 text-sm text-gray-600 dark:text-gray-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all duration-200"
+                        className="flex items-center space-x-2.5 text-[16px] text-gray-600 dark:text-gray-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all duration-200"
                       >
                         <span className="text-base text-emerald-600 dark:text-emerald-400 transition-transform duration-200 group-hover:scale-110">
                           {menuItem.icon}
@@ -270,7 +270,7 @@ const Header = () => {
                       <div className="relative">
                         <button
                           onClick={() => handleSecondarySubmenu(index)}
-                          className="flex items-center space-x-2.5 text-sm text-gray-600 dark:text-gray-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all duration-200"
+                          className="flex items-center space-x-2.5 text-[16px] text-gray-600 dark:text-gray-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all duration-200"
                         >
                           <span className="text-base text-emerald-600 dark:text-emerald-400 transition-transform duration-200 group-hover:scale-110">
                             {menuItem.icon}
