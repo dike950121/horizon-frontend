@@ -87,14 +87,14 @@ const Hero = () => {
                       <>
                         <Link
                           href="/registration"
-                          className="inline-flex items-center px-8 py-4 text-base font-semibold text-white bg-gradient-to-r from-emerald-600 to-emerald-500 rounded-xl hover:from-emerald-500 hover:to-emerald-400 transition-all duration-200 hover:shadow-lg hover:shadow-emerald-500/20 dark:hover:shadow-emerald-500/10"
+                          className="inline-flex items-center px-8 py-4 text-lg font-semibold text-white bg-gradient-to-r from-emerald-600 to-emerald-500 rounded-xl hover:from-emerald-500 hover:to-emerald-400 transition-all duration-200 hover:shadow-lg hover:shadow-emerald-500/20 dark:hover:shadow-emerald-500/10"
                         >
                           Get Started
                           <ArrowRight className="w-5 h-5 ml-2" />
                         </Link>
                         <Link
                           href="/login"
-                          className="inline-flex items-center px-8 py-4 text-base font-semibold text-gray-700 dark:text-gray-200 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all duration-200"
+                          className="inline-flex items-center px-8 py-4 text-lg font-semibold text-gray-700 dark:text-gray-200 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all duration-200"
                         >
                           Sign In
                         </Link>

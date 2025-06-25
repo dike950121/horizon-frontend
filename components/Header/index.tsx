@@ -114,7 +114,7 @@ const Header = () => {
                       {menuItem.path ? (
                         <Link
                           href={menuItem.path}
-                          className="flex items-center space-x-2.5 text-base text-gray-700 dark:text-gray-200 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all duration-200 py-4 relative"
+                          className="flex items-center space-x-2.5 text-lg text-gray-700 dark:text-gray-200 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all duration-200 py-4 relative"
                         >
                           <span className="text-lg text-emerald-600 dark:text-emerald-400 transition-transform duration-200 group-hover:scale-110">
                             {menuItem.icon}
@@ -128,7 +128,7 @@ const Header = () => {
                         <div className="relative">
                           <button
                             onClick={() => handlePrimarySubmenu(index)}
-                            className="flex items-center space-x-2.5 text-base text-gray-700 dark:text-gray-200 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all duration-200 py-4"
+                            className="flex items-center space-x-2.5 text-lg text-gray-700 dark:text-gray-200 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all duration-200 py-4"
                           >
                             <span className="text-lg text-emerald-600 dark:text-emerald-400 transition-transform duration-200 group-hover:scale-110">
                               {menuItem.icon}
@@ -159,7 +159,7 @@ const Header = () => {
                                         key={submenuItem.id}
                                         href={submenuItem.path}
                                         onClick={() => setPrimaryOpenIndex(-1)}
-                                        className="block px-5 py-3 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50/50 dark:hover:bg-gray-700/30 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all duration-200"
+                                        className="block px-5 py-3 text-lg text-gray-700 dark:text-gray-200 hover:bg-gray-50/50 dark:hover:bg-gray-700/30 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all duration-200"
                                       >
                                         {submenuItem.title}
                                       </Link>
@@ -180,14 +180,14 @@ const Header = () => {
                     <>
                       <Link
                         href="/login"
-                        className="text-base text-gray-700 dark:text-gray-200 hover:text-emerald-600 dark:hover:text-emerald-400 font-medium transition-all duration-200 relative group"
+                        className="text-lg text-gray-700 dark:text-gray-200 hover:text-emerald-600 dark:hover:text-emerald-400 font-medium transition-all duration-200 relative group"
                       >
                         Login
                         <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-emerald-600 dark:bg-emerald-400 transition-all duration-200 group-hover:w-full"></span>
                       </Link>
                       <Link
                         href="/registration"
-                        className="text-base bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white px-8 py-2.5 rounded-xl font-medium transition-all duration-200 hover:shadow-lg hover:shadow-emerald-500/20 dark:hover:shadow-emerald-500/10"
+                        className="text-lg bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white px-8 py-2.5 rounded-xl font-medium transition-all duration-200 hover:shadow-lg hover:shadow-emerald-500/20 dark:hover:shadow-emerald-500/10"
                       >
                         Register
                       </Link>
@@ -198,7 +198,7 @@ const Header = () => {
                         <div className="p-2.5 rounded-xl bg-gradient-to-br from-emerald-100 to-emerald-50 dark:from-emerald-900/30 dark:to-emerald-800/30 shadow-sm">
                           <User className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                         </div>
-                        <span className="text-base font-medium text-gray-700 dark:text-gray-200">
+                        <span className="text-lg font-medium text-gray-700 dark:text-gray-200">
                           {user}
                         </span>
                       </div>
@@ -256,9 +256,9 @@ const Header = () => {
                     {menuItem.path ? (
                       <Link
                         href={menuItem.path}
-                        className="flex items-center space-x-2.5 text-[16px] text-gray-600 dark:text-gray-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all duration-200"
+                        className="flex items-center space-x-2.5 text-lg text-gray-600 dark:text-gray-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all duration-200"
                       >
-                        <span className="text-base text-emerald-600 dark:text-emerald-400 transition-transform duration-200 group-hover:scale-110">
+                        <span className="text-lg text-emerald-600 dark:text-emerald-400 transition-transform duration-200 group-hover:scale-110">
                           {menuItem.icon}
                         </span>
                         <span className="font-medium relative">
@@ -270,9 +270,9 @@ const Header = () => {
                       <div className="relative">
                         <button
                           onClick={() => handleSecondarySubmenu(index)}
-                          className="flex items-center space-x-2.5 text-[16px] text-gray-600 dark:text-gray-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all duration-200"
+                          className="flex items-center space-x-2.5 text-lg text-gray-600 dark:text-gray-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all duration-200"
                         >
-                          <span className="text-base text-emerald-600 dark:text-emerald-400 transition-transform duration-200 group-hover:scale-110">
+                          <span className="text-lg text-emerald-600 dark:text-emerald-400 transition-transform duration-200 group-hover:scale-110">
                             {menuItem.icon}
                           </span>
                           <span className="font-medium relative">
@@ -300,7 +300,7 @@ const Header = () => {
                                       key={submenuItem.id}
                                       href={submenuItem.path}
                                       onClick={() => setSecondaryOpenIndex(-1)}
-                                      className="block px-5 py-3 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50/50 dark:hover:bg-gray-700/30 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all duration-200"
+                                      className="block px-5 py-3 text-lg text-gray-700 dark:text-gray-200 hover:bg-gray-50/50 dark:hover:bg-gray-700/30 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all duration-200"
                                     >
                                       {submenuItem.title}
                                     </Link>

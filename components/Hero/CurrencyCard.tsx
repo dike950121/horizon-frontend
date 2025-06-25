@@ -242,7 +242,7 @@ export default function CurrencyCard() {
                       height={32}
                       className="object-cover"
                     />
-                    <p className="text-base font-semibold text-gray-800 dark:text-gray-100">
+                    <p className="text-lg font-semibold text-gray-800 dark:text-gray-100">
                       {selectedCountryData?.name}
                     </p>
                   </div>
@@ -293,7 +293,7 @@ export default function CurrencyCard() {
                               height={32}
                               className="object-cover"
                             />
-                            <p className="text-base font-semibold text-gray-800 dark:text-gray-100">
+                            <p className="text-lg font-semibold text-gray-800 dark:text-gray-100">
                               {country.name}
                             </p>
                           </button>
@@ -330,7 +330,7 @@ export default function CurrencyCard() {
                         height={32}
                         className="object-cover"
                       />
-                      <span className="text-base font-bold text-gray-800 dark:text-gray-100">
+                      <span className="text-lg font-bold text-gray-800 dark:text-gray-100">
                         USD
                       </span>
                     </div>
@@ -356,7 +356,7 @@ export default function CurrencyCard() {
                       <TrendingUp className="h-4 w-4 text-emerald-600 dark:text-emerald-400 ml-auto" />
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-base font-bold text-emerald-800 dark:text-emerald-200">
+                      <span className="text-lg font-bold text-emerald-800 dark:text-emerald-200">
                         1 USD = {selectedCountryData.rate.toFixed(5)}{" "}
                         {selectedCountry}
                       </span>
@@ -387,7 +387,7 @@ export default function CurrencyCard() {
                         height={32}
                         className="object-cover"
                       />
-                      <span className="text-base font-bold text-gray-800 dark:text-gray-100">
+                      <span className="text-lg font-bold text-gray-800 dark:text-gray-100">
                         {selectedCountryData?.currencies}
                       </span>
                     </div>
@@ -400,7 +400,7 @@ export default function CurrencyCard() {
             <Button
               onClick={getStarted}
               disabled={isLoading}
-              className="w-full h-12 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white text-base font-bold rounded-xl transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg hover:shadow-xl flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+              className="w-full h-12 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white text-lg font-bold rounded-xl transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg hover:shadow-xl flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
             >
               Get started
               {isLoading ? (

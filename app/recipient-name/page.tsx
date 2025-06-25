@@ -271,7 +271,7 @@ export default function RecipientNamePage() {
               <DialogTrigger asChild>
                 <Button
                   size="lg"
-                  className="gap-2 px-8 py-4 text-base font-bold rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white shadow-lg hover:shadow-xl transition-all duration-200"
+                  className="gap-2 px-8 py-4 text-lg font-bold rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white shadow-lg hover:shadow-xl transition-all duration-200"
                   onClick={handleOpenAdd}
                 >
                   <Plus className="w-5 h-5" /> Add Recipient
@@ -393,7 +393,7 @@ export default function RecipientNamePage() {
                     <Button
                       type="submit"
                       size="lg"
-                      className="w-full px-8 py-4 text-base font-bold rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white shadow-lg hover:shadow-xl transition-all duration-200"
+                      className="w-full px-8 py-4 text-lg font-bold rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white shadow-lg hover:shadow-xl transition-all duration-200"
                     >
                       {editId ? "Save Changes" : "Add Recipient"}
                     </Button>
@@ -456,25 +456,25 @@ export default function RecipientNamePage() {
                           key={recipient.id}
                           className="hover:bg-emerald-50 dark:hover:bg-emerald-900/10 transition"
                         >
-                          <td className="px-6 py-4 whitespace-nowrap font-semibold text-gray-900 dark:text-gray-100 text-base">
+                          <td className="px-6 py-4 whitespace-nowrap font-semibold text-gray-900 dark:text-gray-100 text-lg">
                             {recipient.name}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-gray-700 dark:text-gray-300 text-base">
+                          <td className="px-6 py-4 whitespace-nowrap text-gray-700 dark:text-gray-300 text-lg">
                             {recipient.email}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-gray-700 dark:text-gray-300 text-base">
+                          <td className="px-6 py-4 whitespace-nowrap text-gray-700 dark:text-gray-300 text-lg">
                             {recipient.phone}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-gray-700 dark:text-gray-300 text-base">
+                          <td className="px-6 py-4 whitespace-nowrap text-gray-700 dark:text-gray-300 text-lg">
                             {recipient.bankName}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-gray-700 dark:text-gray-300 text-base">
+                          <td className="px-6 py-4 whitespace-nowrap text-gray-700 dark:text-gray-300 text-lg">
                             {recipient.bankAccount}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-gray-700 dark:text-gray-300 text-base">
+                          <td className="px-6 py-4 whitespace-nowrap text-gray-700 dark:text-gray-300 text-lg">
                             {recipient.currency}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-gray-700 dark:text-gray-300 text-base">
+                          <td className="px-6 py-4 whitespace-nowrap text-gray-700 dark:text-gray-300 text-lg">
                             {recipient.country}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-center">
