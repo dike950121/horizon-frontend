@@ -306,9 +306,9 @@ const PaymentConfirmation = ({
             <h3 className="font-bold mb-3 text-xl">Important Information</h3>
             <p className="leading-relaxed text-amber-700 dark:text-amber-300">
               By confirming this payment, you agree to our terms of service and
-              privacy policy. Your payment will be processed securely and you'll
-              receive a confirmation email with tracking details. All
-              transactions are protected by our advanced security measures.
+              privacy policy. Your payment will be processed securely and
+              you&apos;ll receive a confirmation email with tracking details.
+              All transactions are protected by our advanced security measures.
             </p>
           </div>
         </div>

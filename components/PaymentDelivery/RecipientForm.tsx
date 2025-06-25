@@ -54,7 +54,7 @@ const RecipientForm = ({ formData, handleInputChange }: RecipientFormProps) => {
           transition={{ duration: 0.6, delay: 0.4 }}
           className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto"
         >
-          Enter the details of the person receiving the money. We'll ensure
+          Enter the details of the person receiving the money. We&apos;ll ensure
           secure and fast delivery.
         </motion.p>
       </div>
