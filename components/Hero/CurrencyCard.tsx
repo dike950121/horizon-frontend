@@ -18,37 +18,6 @@ import { getUser } from "@/lib/user";
 import { getKycUrl } from "@/lib/kyc";
 import { supabase } from "@/lib/supabase/supabaseClient";
 
-// Mock exchange rates with promotional rates
-const exchangeRates = {
-  MXN: {
-    rate: 19.27031,
-    promoRate: 19.27031,
-    name: "Mexican Peso",
-    flag: "MX",
-  },
-  AFN: {
-    rate: 67.28285,
-    promoRate: 67.28285,
-    name: "Afghan Afghani",
-    flag: "AF",
-  },
-  COP: { rate: 4250.5, promoRate: 4250.5, name: "Colombian Peso", flag: "CO" },
-  DOP: { rate: 58.75, promoRate: 58.75, name: "Dominican Peso", flag: "DO" },
-  INR: { rate: 83.25, promoRate: 83.25, name: "Indian Rupee", flag: "IN" },
-  PHP: { rate: 56.8, promoRate: 56.8, name: "Philippine Peso", flag: "PH" },
-  ALL: { rate: 92.15, promoRate: 92.15, name: "Albanian Lek", flag: "AL" },
-};
-
-const countries = [
-  { code: "MXN", name: "Mexico", flag: "MX" },
-  { code: "AFN", name: "Afghanistan", flag: "AF" },
-  { code: "COP", name: "Colombia", flag: "CO" },
-  { code: "DOP", name: "Dominican Republic", flag: "DO" },
-  { code: "INR", name: "India", flag: "IN" },
-  { code: "PHP", name: "Philippines", flag: "PH" },
-  { code: "ALL", name: "Albania", flag: "AL" },
-];
-
 export default function CurrencyCard() {
   const token = useAtomValue(tokenAtom);
   const user = useAtomValue(userAtom);

@@ -12,16 +12,11 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
 import { Progress } from "@/components/ui/progress";
-import { supabase } from "@/lib/supabase/supabaseClient";
-import { setStorage } from "@/utils/storage";
 import { useAtom } from "jotai";
 import { tokenAtom, userAtom, userDataAtom } from "@/utils/atom";
-import { login } from "@/utils/api";
 import { signInWithPassword } from "@/lib/auth";
 import { onToast } from "@/components/Toast";
 import { getUser } from "@/lib/user";
-// import { toast } from "sonner";
-// import { Header } from "./header";
 
 interface LoginFormProps {
   onLoginSuccess?: () => void;
