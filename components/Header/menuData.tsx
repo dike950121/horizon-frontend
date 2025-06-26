@@ -292,8 +292,8 @@ export const menuData1: Menu[] = [
     submenu: [
       {
         id: 101,
-        title: "Business Partnership",
-        path: "/business-partnership",
+        title: "Businesses",
+        path: "/businesses",
         newTab: false,
       },
       {
