@@ -20,8 +20,8 @@ const ContactUsPage = () => {
               Contact Us
             </h1>
             <p className="text-lg font-medium leading-relaxed text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-              We're here to help. Fill out the form and our team will get back
-              to you soon!
+              We&apos;re here to help. Fill out the form and our team will get
+              back to you soon!
             </p>
           </div>
           <div className="grid lg:grid-cols-3 gap-8">
