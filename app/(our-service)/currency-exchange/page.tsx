@@ -1,9 +1,9 @@
 "use client";
 
-import SendMoneyPage from "@/components/OurService/SendMoney";
+import CurrencyExchangePage from "@/components/OurService/CurrencyExchange";
 
 const page = () => {
-  return <SendMoneyPage />;
+  return <CurrencyExchangePage />;
 };
 
 export default page;

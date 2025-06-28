@@ -1,9 +1,9 @@
 "use client";
 
-import SendMoneyPage from "@/components/OurService/SendMoney";
+import MobileAndOnlineTransferPage from "@/components/OurService/MobileAndOnlineTransfer";
 
 const page = () => {
-  return <SendMoneyPage />;
+  return <MobileAndOnlineTransferPage />;
 };
 
 export default page;

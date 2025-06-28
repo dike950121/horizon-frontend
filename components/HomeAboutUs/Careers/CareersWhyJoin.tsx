@@ -14,7 +14,7 @@ const CareersWhyJoin = () => (
       </h2>
       <blockquote className="text-xl md:text-2xl font-semibold text-gray-700 dark:text-gray-200 mb-6 border-l-4 border-emerald-400 pl-4">
         &quot;Working at Horizon has been incredible. I love being part of a
-        team that truly makes a difference in people's lives.&quot;
+        team that truly makes a difference in people&apos;s lives.&quot;
       </blockquote>
       <p className="text-lg md:text-xl text-gray-600 dark:text-gray-300 mb-4">
         Join a culture of innovation, collaboration, and impact. We offer

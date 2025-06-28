@@ -1,9 +1,9 @@
 "use client";
 
-import SendMoneyPage from "@/components/OurService/SendMoney";
+import PrepaidCardPage from "@/components/OurService/PrepaidCard";
 
 const page = () => {
-  return <SendMoneyPage />;
+  return <PrepaidCardPage />;
 };
 
 export default page;

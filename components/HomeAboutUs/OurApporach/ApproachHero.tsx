@@ -30,7 +30,7 @@ const ApproachHero = () => (
       transition={{ duration: 0.8, delay: 0.4 }}
       className="mb-8 text-xl font-medium leading-relaxed text-gray-600 dark:text-gray-300 max-w-3xl mx-auto"
     >
-      Horizon's approach is built on customer-centricity, compliance,
+      Horizon&apos;s approach is built on customer-centricity, compliance,
       innovation, and global accessibility. We deliver seamless, secure, and
       empowering money transfer experiences for everyone.
     </motion.p>
