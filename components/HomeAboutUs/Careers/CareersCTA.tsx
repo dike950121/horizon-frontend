@@ -9,7 +9,7 @@ const CareersCTA = () => (
     className="text-center mt-12 mb-4"
   >
     <h2 className="mb-6 text-3xl md:text-4xl font-bold text-gray-900 dark:text-white">
-      Ready to Make an Impact?
+      Ready to Join the Horizon Team
     </h2>
     <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.97 }}>
       <Button

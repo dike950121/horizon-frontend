@@ -1,8 +1,8 @@
 "use client";
 
 import CareersHero from "./CareersHero";
-import CareersBenefits from "./CareersBenefits";
-import CareersOpenPositions from "./CareersOpenPositions";
+import CareersOpportunities from "./CareersOpportunities";
+import CareersWhyJoin from "./CareersWhyJoin";
 import CareersCTA from "./CareersCTA";
 
 const CareersPage = () => {
@@ -17,8 +17,8 @@ const CareersPage = () => {
       <div className="container mx-auto px-4 py-12">
         <div className="max-w-7xl mx-auto space-y-16">
           <CareersHero />
-          <CareersBenefits />
-          <CareersOpenPositions />
+          <CareersOpportunities />
+          <CareersWhyJoin />
           <CareersCTA />
         </div>
       </div>

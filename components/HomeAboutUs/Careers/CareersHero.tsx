@@ -22,7 +22,7 @@ const CareersHero = () => (
       transition={{ duration: 0.8, delay: 0.3 }}
       className="mb-6 font-extrabold leading-tight text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-emerald-400 to-emerald-500 text-5xl md:text-6xl lg:text-7xl"
     >
-      Careers at Horizon
+      Careers
     </motion.h1>
     <motion.p
       initial={{ opacity: 0, y: 20 }}
@@ -30,9 +30,9 @@ const CareersHero = () => (
       transition={{ duration: 0.8, delay: 0.4 }}
       className="mb-8 text-xl font-medium leading-relaxed text-gray-600 dark:text-gray-300 max-w-3xl mx-auto"
     >
-      Join a global team that&rsquo;s shaping the future of money transfer. At
-      Horizon, your work makes a real impact—on communities, families, and the
-      world.
+      Join our mission to connect the world through innovative money transfer
+      solutions. Be part of a team that empowers communities and drives global
+      financial inclusion.
     </motion.p>
   </motion.section>
 );
