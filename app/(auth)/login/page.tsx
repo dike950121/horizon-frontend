@@ -50,7 +50,7 @@ const LoginPage = () => {
                   transition={{ duration: 0.8, delay: 0.4 }}
                   className="mb-12 text-lg font-medium leading-relaxed text-gray-600 dark:text-gray-300 sm:text-xl"
                 >
-                  Sign in to access our platform's features for sending and
+                  Sign in to access our platform&apos;s features for sending and
                   receiving money, managing transactions, and more.
                 </motion.p>
                 <motion.div
@@ -78,7 +78,7 @@ const LoginPage = () => {
                   className="mt-12 text-center lg:text-left"
                 >
                   <p className="text-gray-600 dark:text-gray-300">
-                    Don't have an account?{" "}
+                    Don&apos;t have an account?{" "}
                     <Link
                       href="/registration"
                       className="font-semibold text-emerald-600 dark:text-emerald-400 hover:text-emerald-500 dark:hover:text-emerald-300 transition-colors duration-200"

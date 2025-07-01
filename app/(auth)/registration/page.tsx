@@ -50,7 +50,7 @@ const SignupPage = () => {
                   transition={{ duration: 0.8, delay: 0.4 }}
                   className="mb-12 text-lg font-medium leading-relaxed text-gray-600 dark:text-gray-300 sm:text-xl"
                 >
-                  Create your account to access our platform's features for
+                  Create your account to access our platform&apos;s features for
                   sending and receiving money, managing transactions, and more.
                 </motion.p>
                 <motion.div

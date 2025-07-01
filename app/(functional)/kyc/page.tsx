@@ -70,52 +70,57 @@ const KYCUpload = () => {
     selfie: 0,
   });
 
-  const handleFileUpload = async (documentType: string, file: File) => {
-    if (file.size > 5 * 1024 * 1024) {
-      onToast({
-        message: "File size should not exceed 5MB",
-        type: "error",
-      });
-      return;
-    }
+  const handleFileUpload = useCallback(
+    async (documentType: string, file: File) => {
+      if (file.size > 5 * 1024 * 1024) {
+        onToast({
+          message: "File size should not exceed 5MB",
+          type: "error",
+        });
+        return;
+      }
 
-    try {
-      setUploading((prev) => ({ ...prev, [documentType]: true }));
-      setUploadProgress((prev) => ({ ...prev, [documentType]: 0 }));
+      try {
+        setUploading((prev) => ({ ...prev, [documentType]: true }));
+        setUploadProgress((prev) => ({ ...prev, [documentType]: 0 }));
 
-      // Simulate upload progress
-      const progressInterval = setInterval(() => {
-        setUploadProgress((prev) => ({
+        // Simulate upload progress
+        const progressInterval = setInterval(() => {
+          setUploadProgress((prev) => ({
+            ...prev,
+            [documentType]: Math.min(prev[documentType] + 10, 90),
+          }));
+        }, 200);
+
+        const result = await uploadKycDocument(file, documentType);
+
+        clearInterval(progressInterval);
+        setUploadProgress((prev) => ({ ...prev, [documentType]: 100 }));
+
+        setUploadedFiles((prev) => ({
           ...prev,
-          [documentType]: Math.min(prev[documentType] + 10, 90),
+          [documentType]: file,
         }));
-      }, 200);
 
-      const result = await uploadKycDocument(file, documentType);
-
-      clearInterval(progressInterval);
-      setUploadProgress((prev) => ({ ...prev, [documentType]: 100 }));
-
-      setUploadedFiles((prev) => ({
-        ...prev,
-        [documentType]: file,
-      }));
-
-      onToast({
-        message: "Document uploaded successfully",
-        type: "success",
-      });
-    } catch (error) {
-      onToast({
-        message:
-          error instanceof Error ? error.message : "Failed to upload document",
-        type: "error",
-      });
-    } finally {
-      setUploading((prev) => ({ ...prev, [documentType]: false }));
-      setUploadProgress((prev) => ({ ...prev, [documentType]: 0 }));
-    }
-  };
+        onToast({
+          message: "Document uploaded successfully",
+          type: "success",
+        });
+      } catch (error) {
+        onToast({
+          message:
+            error instanceof Error
+              ? error.message
+              : "Failed to upload document",
+          type: "error",
+        });
+      } finally {
+        setUploading((prev) => ({ ...prev, [documentType]: false }));
+        setUploadProgress((prev) => ({ ...prev, [documentType]: 0 }));
+      }
+    },
+    [setUploading, setUploadProgress, setUploadedFiles],
+  );
 
   const handleDrag = useCallback((e: React.DragEvent, documentType: string) => {
     e.preventDefault();
