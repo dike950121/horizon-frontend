@@ -18,6 +18,24 @@ import { getUser } from "@/lib/user";
 import { getKycUrl } from "@/lib/kyc";
 import { supabase } from "@/lib/supabase/supabaseClient";
 
+// Skeleton Loader Component
+const SkeletonCard = () => (
+  <div className="w-full h-[500px] flex flex-col justify-center items-center bg-white/80 dark:bg-gray-800/80 rounded-2xl border border-gray-100 dark:border-gray-700 animate-pulse">
+    <div className="w-24 h-24 mb-6 rounded-full bg-gray-200 dark:bg-gray-700 animate-pulse" />
+    <div className="w-2/3 h-8 mb-4 rounded bg-gray-200 dark:bg-gray-700 animate-pulse" />
+    <div className="w-1/2 h-6 mb-4 rounded bg-gray-200 dark:bg-gray-700 animate-pulse" />
+    <div className="w-3/4 h-12 mb-4 rounded bg-gray-200 dark:bg-gray-700 animate-pulse" />
+    <div className="w-1/2 h-6 mb-4 rounded bg-gray-200 dark:bg-gray-700 animate-pulse" />
+    <div className="w-2/3 h-8 mb-4 rounded bg-gray-200 dark:bg-gray-700 animate-pulse" />
+    <div className="flex flex-col items-center mt-8">
+      <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-emerald-500 mb-4" />
+      <span className="text-gray-400 dark:text-gray-500">
+        Fetching latest rates...
+      </span>
+    </div>
+  </div>
+);
+
 export default function CurrencyCard() {
   const token = useAtomValue(tokenAtom);
   const user = useAtomValue(userAtom);
@@ -40,19 +58,23 @@ export default function CurrencyCard() {
 
   const router = useRouter();
 
+  const [fetchError, setFetchError] = useState("");
+
   useEffect(() => {
     if (effectRun.current) return;
     effectRun.current = true;
     const getCountryData = async () => {
       try {
-        const { data } = await supabase
+        const { data, error } = await supabase
           .from("countries")
           .select("*")
           .order("name", { ascending: true });
-        console.log(data);
+        if (error) throw error;
         setCountryData(data);
+        setFetchError("");
       } catch (error) {
-        console.error(error);
+        setFetchError("Failed to load currency data. Please try again.");
+        setCountryData([]);
       }
     };
 
@@ -179,176 +201,46 @@ export default function CurrencyCard() {
   };
 
   return (
-    <>
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="w-full max-w-md mx-auto"
-      >
-        <Card className="border border-gray-100 dark:border-gray-700 rounded-2xl bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl shadow-xl dark:shadow-gray-900/20">
-          <CardContent className="p-6 space-y-5">
-            {/* Country Selection */}
-            <div className="space-y-2">
-              <Label className="text-base font-semibold text-gray-700 dark:text-gray-200">
-                Send to
-              </Label>
-              <div className="relative" ref={dropdownRef}>
-                <button
-                  onClick={() => {
-                    setIsOpen(!isOpen);
-                    if (!isOpen) {
-                      setTimeout(() => searchInputRef.current?.focus(), 0);
-                    }
-                  }}
-                  className="w-full h-12 bg-white/50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700 rounded-xl hover:border-emerald-500/50 transition-all duration-300 flex items-center justify-between px-4"
-                >
-                  <div className="flex items-center gap-3">
-                    <Image
-                      src={selectedCountryData?.flag}
-                      alt={selectedCountryData?.name}
-                      width={32}
-                      height={32}
-                      className="object-cover"
-                    />
-                    <p className="text-lg font-semibold text-gray-800 dark:text-gray-100">
-                      {selectedCountryData?.name}
-                    </p>
-                  </div>
-                  <ChevronDown
-                    className={`w-5 h-5 text-gray-400 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
-                  />
-                </button>
-
-                <AnimatePresence>
-                  {isOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.2 }}
-                      className="absolute z-50 w-full mt-2 bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl border border-gray-100 dark:border-gray-700 rounded-xl shadow-xl"
-                      onKeyDown={handleKeyDown}
-                    >
-                      <div className="p-2 border-b border-gray-100 dark:border-gray-700">
-                        <div className="relative">
-                          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                          <Input
-                            ref={searchInputRef}
-                            type="text"
-                            placeholder="Search countries..."
-                            value={searchQuery}
-                            onChange={handleSearchChange}
-                            className="pl-9 h-9 bg-white/50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700 rounded-lg focus-visible:ring-emerald-500"
-                          />
-                        </div>
-                      </div>
-                      <div className="max-h-[300px] overflow-y-auto">
-                        {filteredCountries.map((country, index) => (
-                          <button
-                            key={country.name}
-                            onClick={() => handleCountrySelect(country.name)}
-                            className={`w-full h-12 px-4 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-colors duration-200 flex items-center gap-3 ${
-                              index === focusedIndex
-                                ? "bg-emerald-50 dark:bg-emerald-900/20"
-                                : ""
-                            }`}
-                            onMouseEnter={() => setFocusedIndex(index)}
-                          >
-                            <Image
-                              src={`${country.flag}`}
-                              alt={country.name}
-                              width={32}
-                              height={32}
-                              className="object-cover"
-                            />
-                            <p className="text-lg font-semibold text-gray-800 dark:text-gray-100">
-                              {country.name}
-                            </p>
-                          </button>
-                        ))}
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            </div>
-
-            {/* USD Amount Input */}
-            <div className="space-y-2">
-              <Label className="text-base font-semibold text-gray-700 dark:text-gray-200">
-                You send
-              </Label>
-              <Card className="bg-white/50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700 rounded-xl hover:border-emerald-500/50 transition-all duration-300">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex-1">
-                      <Input
-                        type="text"
-                        value={usdAmount}
-                        onChange={handleAmountChange}
-                        className="text-2xl font-bold border-0 bg-transparent p-0 h-auto focus-visible:ring-0 focus:outline-none shadow-none text-gray-800 dark:text-gray-100"
-                        placeholder="0.00"
-                      />
-                    </div>
-                    <div className="flex items-center gap-3 ml-4">
-                      <Image
-                        src="https://flagcdn.com/w320/us.png"
-                        alt="US"
-                        width={32}
-                        height={32}
-                        className="object-cover"
-                      />
-                      <span className="text-lg font-bold text-gray-800 dark:text-gray-100">
-                        USD
-                      </span>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* Promotional Exchange Rate */}
-            {selectedCountryData?.rate && (
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3 }}
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5 }}
+      className="w-full max-w-md mx-auto"
+    >
+      <Card className="border border-gray-100 dark:border-gray-700 rounded-2xl bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl shadow-xl dark:shadow-gray-900/20 relative">
+        <CardContent className="p-6 space-y-5">
+          {/* Loading/Error State */}
+          {fetchError ? (
+            <div className="flex flex-col items-center justify-center h-80">
+              <div className="text-red-500 text-lg mb-4">{fetchError}</div>
+              <Button
+                onClick={() => window.location.reload()}
+                variant="outline"
               >
-                <Card className="bg-gradient-to-r from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 border border-emerald-100 dark:border-emerald-800 rounded-xl">
-                  <CardContent className="p-4">
-                    <div className="flex items-center gap-2 mb-2">
-                      <Tag className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                      <span className="text-sm font-semibold text-emerald-800 dark:text-emerald-200">
-                        Special rate for your first transfer!
-                      </span>
-                      <TrendingUp className="h-4 w-4 text-emerald-600 dark:text-emerald-400 ml-auto" />
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-lg font-bold text-emerald-800 dark:text-emerald-200">
-                        1 USD = {selectedCountryData.rate.toFixed(5)}{" "}
-                        {selectedCountry}
-                      </span>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            )}
-
-            {/* Recipient Receives */}
-            <div className="space-y-2">
-              <Label className="text-base font-semibold text-gray-700 dark:text-gray-200">
-                Recipient receives
-              </Label>
-              <Card className="bg-white/50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700 rounded-xl hover:border-emerald-500/50 transition-all duration-300">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex-1">
-                      <div className="text-2xl font-bold text-gray-800 dark:text-gray-100">
-                        {convertedAmount}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-3 ml-4">
+                Retry
+              </Button>
+            </div>
+          ) : countryData.length === 0 ? (
+            <SkeletonCard />
+          ) : (
+            <>
+              {/* Country Selection */}
+              <div className="space-y-2">
+                <Label className="text-base font-semibold text-gray-700 dark:text-gray-200">
+                  Send to
+                </Label>
+                <div className="relative" ref={dropdownRef}>
+                  <button
+                    onClick={() => {
+                      setIsOpen(!isOpen);
+                      if (!isOpen) {
+                        setTimeout(() => searchInputRef.current?.focus(), 0);
+                      }
+                    }}
+                    className="w-full h-12 bg-white/50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700 rounded-xl hover:border-emerald-500/50 transition-all duration-300 flex items-center justify-between px-4"
+                    disabled={isLoading}
+                  >
+                    <div className="flex items-center gap-3">
                       <Image
                         src={selectedCountryData?.flag}
                         alt={selectedCountryData?.name}
@@ -356,61 +248,208 @@ export default function CurrencyCard() {
                         height={32}
                         className="object-cover"
                       />
-                      <span className="text-lg font-bold text-gray-800 dark:text-gray-100">
-                        {selectedCountryData?.currencies}
-                      </span>
+                      <p className="text-lg font-semibold text-gray-800 dark:text-gray-100">
+                        {selectedCountryData?.name}
+                      </p>
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
+                    <ChevronDown
+                      className={`w-5 h-5 text-gray-400 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+                    />
+                  </button>
 
-            {/* Action Button */}
-            <Button
-              onClick={getStarted}
-              disabled={isLoading}
-              className="w-full h-12 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white text-lg font-bold rounded-xl transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg hover:shadow-xl flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
-            >
-              Get started
-              {isLoading ? (
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin-slow" />
-              ) : (
-                <ArrowRight className="w-4 h-4" />
-              )}
-            </Button>
-
-            {/* Trust Indicators */}
-            <div className="pt-4 border-t border-gray-100 dark:border-gray-700">
-              <div className="flex items-center justify-center gap-6">
-                <div className="flex items-center gap-1.5">
-                  <div className="w-2 h-2 bg-emerald-500 rounded-full"></div>
-                  <p className="text-sm font-medium text-gray-600 dark:text-gray-300">
-                    Secure
-                  </p>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                  <p className="text-sm font-medium text-gray-600 dark:text-gray-300">
-                    Fast
-                  </p>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
-                  <p className="text-sm font-medium text-gray-600 dark:text-gray-300">
-                    Trusted
-                  </p>
+                  <AnimatePresence>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: -10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -10 }}
+                        transition={{ duration: 0.2 }}
+                        className="absolute z-50 w-full mt-2 bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl border border-gray-100 dark:border-gray-700 rounded-xl shadow-xl"
+                        onKeyDown={handleKeyDown}
+                      >
+                        <div className="p-2 border-b border-gray-100 dark:border-gray-700">
+                          <div className="relative">
+                            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                            <Input
+                              ref={searchInputRef}
+                              type="text"
+                              placeholder="Search countries..."
+                              value={searchQuery}
+                              onChange={handleSearchChange}
+                              className="pl-9 h-9 bg-white/50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700 rounded-lg focus-visible:ring-emerald-500"
+                            />
+                          </div>
+                        </div>
+                        <div className="max-h-[300px] overflow-y-auto">
+                          {filteredCountries.map((country, index) => (
+                            <button
+                              key={country.name}
+                              onClick={() => handleCountrySelect(country.name)}
+                              className={`w-full h-12 px-4 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-colors duration-200 flex items-center gap-3 ${
+                                index === focusedIndex
+                                  ? "bg-emerald-50 dark:bg-emerald-900/20"
+                                  : ""
+                              }`}
+                              onMouseEnter={() => setFocusedIndex(index)}
+                            >
+                              <Image
+                                src={`${country.flag}`}
+                                alt={country.name}
+                                width={32}
+                                height={32}
+                                className="object-cover"
+                              />
+                              <p className="text-lg font-semibold text-gray-800 dark:text-gray-100">
+                                {country.name}
+                              </p>
+                            </button>
+                          ))}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               </div>
-            </div>
-          </CardContent>
-        </Card>
-      </motion.div>
+
+              {/* USD Amount Input */}
+              <div className="space-y-2">
+                <Label className="text-base font-semibold text-gray-700 dark:text-gray-200">
+                  You send
+                </Label>
+                <Card className="bg-white/50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700 rounded-xl hover:border-emerald-500/50 transition-all duration-300">
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex-1">
+                        <Input
+                          type="text"
+                          value={usdAmount}
+                          onChange={handleAmountChange}
+                          className="text-2xl font-bold border-0 bg-transparent p-0 h-auto focus-visible:ring-0 focus:outline-none shadow-none text-gray-800 dark:text-gray-100"
+                          placeholder="0.00"
+                          disabled={isLoading}
+                        />
+                      </div>
+                      <div className="flex items-center gap-3 ml-4">
+                        <Image
+                          src="https://flagcdn.com/w320/us.png"
+                          alt="US"
+                          width={32}
+                          height={32}
+                          className="object-cover"
+                        />
+                        <span className="text-lg font-bold text-gray-800 dark:text-gray-100">
+                          USD
+                        </span>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Promotional Exchange Rate */}
+              {selectedCountryData?.rate && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  <Card className="bg-gradient-to-r from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 border border-emerald-100 dark:border-emerald-800 rounded-xl">
+                    <CardContent className="p-4">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Tag className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                        <span className="text-sm font-semibold text-emerald-800 dark:text-emerald-200">
+                          Special rate for your first transfer!
+                        </span>
+                        <TrendingUp className="h-4 w-4 text-emerald-600 dark:text-emerald-400 ml-auto" />
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-lg font-bold text-emerald-800 dark:text-emerald-200">
+                          1 USD = {selectedCountryData.rate.toFixed(5)}{" "}
+                          {selectedCountry}
+                        </span>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              )}
+
+              {/* Recipient Receives */}
+              <div className="space-y-2">
+                <Label className="text-base font-semibold text-gray-700 dark:text-gray-200">
+                  Recipient receives
+                </Label>
+                <Card className="bg-white/50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700 rounded-xl hover:border-emerald-500/50 transition-all duration-300">
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex-1">
+                        <div className="text-2xl font-bold text-gray-800 dark:text-gray-100">
+                          {convertedAmount}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3 ml-4">
+                        <Image
+                          src={selectedCountryData?.flag}
+                          alt={selectedCountryData?.name}
+                          width={32}
+                          height={32}
+                          className="object-cover"
+                        />
+                        <span className="text-lg font-bold text-gray-800 dark:text-gray-100">
+                          {selectedCountryData?.currencies}
+                        </span>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Action Button */}
+              <Button
+                onClick={getStarted}
+                disabled={isLoading}
+                className="w-full h-12 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white text-lg font-bold rounded-xl transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg hover:shadow-xl flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+              >
+                Get started
+                {isLoading ? (
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin-slow" />
+                ) : (
+                  <ArrowRight className="w-4 h-4" />
+                )}
+              </Button>
+
+              {/* Trust Indicators */}
+              <div className="pt-4 border-t border-gray-100 dark:border-gray-700">
+                <div className="flex items-center justify-center gap-6">
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-2 h-2 bg-emerald-500 rounded-full"></div>
+                    <p className="text-sm font-medium text-gray-600 dark:text-gray-300">
+                      Secure
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                    <p className="text-sm font-medium text-gray-600 dark:text-gray-300">
+                      Fast
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                    <p className="text-sm font-medium text-gray-600 dark:text-gray-300">
+                      Trusted
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
+        </CardContent>
+      </Card>
       <KYCStatusModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         handleModal={handleModal}
         kycStatus={userData?.kyc_status || "unverified"}
       />
-    </>
+    </motion.div>
   );
 }
