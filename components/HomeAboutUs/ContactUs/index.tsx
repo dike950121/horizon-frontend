@@ -12,19 +12,19 @@ const ContactUsPage = () => {
         <div className="absolute -top-40 -right-40 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl" />
         <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl" />
       </div> */}
-      <div className="container mx-auto px-4 py-12">
+      <div className="container mx-auto px-2 sm:px-4 py-6 sm:py-12">
         <div className="max-w-7xl mx-auto">
           {/* Title and subtitle */}
-          <div className="text-center mb-16">
-            <h1 className="mb-4 font-extrabold leading-tight text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-emerald-500 to-emerald-400 text-4xl md:text-5xl lg:text-6xl">
+          <div className="text-center mb-8 sm:mb-16">
+            <h1 className="mb-4 font-extrabold leading-tight text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-emerald-500 to-emerald-400 text-3xl sm:text-4xl md:text-5xl lg:text-6xl">
               Contact Us
             </h1>
-            <p className="text-lg font-medium leading-relaxed text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+            <p className="text-base sm:text-lg font-medium leading-relaxed text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
               We&apos;re here to help. Fill out the form and our team will get
               back to you soon!
             </p>
           </div>
-          <div className="grid lg:grid-cols-3 gap-8">
+          <div className="grid gap-4 sm:gap-8 lg:grid-cols-3">
             <div className="lg:col-span-2">
               <ContactUsForm />
             </div>

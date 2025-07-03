@@ -74,12 +74,12 @@ const ContactUsForm = () => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.7, ease: "easeOut" }}
     >
-      <Card className="relative bg-white/95 dark:bg-gray-800/95 backdrop-blur-xl border border-gray-100/50 dark:border-gray-700/50 shadow-2xl rounded-2xl overflow-hidden">
+      <Card className="relative bg-white/95 dark:bg-gray-800/95 backdrop-blur-xl border border-gray-100/50 dark:border-gray-700/50 shadow-2xl rounded-2xl overflow-hidden max-w-full">
         {/* Colored accent bar */}
         <div className="absolute left-0 top-0 h-full w-2 bg-gradient-to-b from-emerald-500 to-emerald-400" />
-        <CardContent className="p-8 md:p-12">
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <CardContent className="p-4 sm:p-8 md:p-12">
+          <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
               {(
                 [
                   ["firstName", "First Name"],
@@ -95,7 +95,7 @@ const ContactUsForm = () => {
                 <div key={field} className="relative">
                   <Label
                     htmlFor={field}
-                    className="text-base md:text-lg font-medium"
+                    className="text-sm sm:text-base md:text-lg font-medium"
                   >
                     {label}
                     {(field === "email" || field === "phone") && (
@@ -141,7 +141,7 @@ const ContactUsForm = () => {
                                         : undefined
                       }
                       required={field === "email" || field === "phone"}
-                      className="pl-10 border border-input bg-background focus:ring-2 focus:ring-emerald-400 transition-all text-base md:text-lg"
+                      className="pl-10 border border-input bg-background focus:ring-2 focus:ring-emerald-400 transition-all text-sm sm:text-base md:text-lg"
                     />
                   </div>
                 </div>
@@ -149,7 +149,7 @@ const ContactUsForm = () => {
               <div className="md:col-span-2">
                 <Label
                   htmlFor="zip"
-                  className="text-base md:text-lg font-medium"
+                  className="text-sm sm:text-base md:text-lg font-medium"
                 >
                   ZIP
                 </Label>
@@ -164,14 +164,14 @@ const ContactUsForm = () => {
                     onChange={(e) => handleInputChange("zip", e.target.value)}
                     placeholder="ZIP"
                     autoComplete="postal-code"
-                    className="pl-10 border border-input bg-background focus:ring-2 focus:ring-emerald-400 transition-all text-base md:text-lg"
+                    className="pl-10 border border-input bg-background focus:ring-2 focus:ring-emerald-400 transition-all text-sm sm:text-base md:text-lg"
                   />
                 </div>
               </div>
               <div className="md:col-span-2">
                 <Label
                   htmlFor="interested"
-                  className="text-base md:text-lg font-medium"
+                  className="text-sm sm:text-base md:text-lg font-medium"
                 >
                   I am Interested in
                 </Label>
@@ -191,7 +191,7 @@ const ContactUsForm = () => {
                       <SelectItem
                         key={option}
                         value={option}
-                        className="text-base md:text-lg"
+                        className="text-sm sm:text-base md:text-lg"
                       >
                         {option}
                       </SelectItem>
@@ -207,7 +207,7 @@ const ContactUsForm = () => {
             >
               <Button
                 type="submit"
-                className="w-full mt-6 text-lg font-bold py-4 bg-gradient-to-r from-emerald-500 to-emerald-400 hover:from-emerald-600 hover:to-emerald-500 transition-all duration-200 shadow-lg rounded-xl"
+                className="w-full mt-4 sm:mt-6 text-base sm:text-lg font-bold py-3 sm:py-4 bg-gradient-to-r from-emerald-500 to-emerald-400 hover:from-emerald-600 hover:to-emerald-500 transition-all duration-200 shadow-lg rounded-xl"
                 size="lg"
               >
                 Submit
