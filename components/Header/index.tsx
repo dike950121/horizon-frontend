@@ -4,16 +4,18 @@ import { useEffect, useState, useRef } from "react";
 import ThemeToggler from "./ThemeToggler";
 import { menuData, menuData1 } from "./menuData";
 import { useAtom, useAtomValue } from "jotai";
-import { tokenAtom, userAtom } from "@/utils/atom";
+import { tokenAtom, userAtom, userDataAtom } from "@/utils/atom";
 
 import { ChevronDown, LogOut, UserCheck2, User } from "lucide-react";
 import MobileMenu from "./MobileMenu";
 import { motion, AnimatePresence } from "framer-motion";
 import { onSignOut } from "@/lib/auth";
+import AdminHeader from "./AdminHeader";
 
 const Header = () => {
   const [token, setToken] = useAtom(tokenAtom);
   const user = useAtomValue(userAtom);
+  const [userData, setUserData] = useAtom(userDataAtom);
 
   // Add ref for header
   const headerRef = useRef(null);
@@ -72,6 +74,12 @@ const Header = () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
+
+  // If user is admin, render admin header (after all hooks are called)
+  if (token && userData && userData.role === "admin") {
+    console.log("admin!!!!!!!!!!!!!!!!!!!");
+    return <AdminHeader />;
+  }
 
   return (
     <>

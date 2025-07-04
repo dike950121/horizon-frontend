@@ -13,7 +13,6 @@ import { getUser } from "@/lib/user";
 
 const CallbackContent = () => {
   const [token, setToken] = useAtom(tokenAtom);
-  const setUser = useSetAtom(userAtom);
   const setUserData = useSetAtom(userDataAtom);
 
   const router = useRouter();
@@ -33,12 +32,19 @@ const CallbackContent = () => {
         }
 
         setToken(data?.session?.access_token);
-        setUser(data?.session?.user?.email);
         const userData = await getUser(data?.session?.user?.email);
         setUserData(userData);
         setStatus("success");
 
-        router.push("/");
+        // Check if user is admin and redirect accordingly
+        console.log("User data after callback:", userData);
+        if (userData?.role === "admin") {
+          console.log("Admin user detected in callback, redirecting to /admin");
+          router.push("/admin");
+        } else {
+          console.log("Regular user in callback, redirecting to /");
+          router.push("/");
+        }
       } catch (error) {
         console.error("Authentication error:", error);
         return setStatus("error");
@@ -46,7 +52,7 @@ const CallbackContent = () => {
     };
 
     handleCallback();
-  }, [searchParams, router, setToken, setUser, setUserData]);
+  }, [searchParams, router, setToken, setUserData]);
 
   return (
     <section className="relative z-10 overflow-hidden pt-36 pb-16 md:pb-20 lg:pt-[180px] lg:pb-28">

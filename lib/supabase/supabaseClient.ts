@@ -1,9 +1,12 @@
 import { createClient } from "@supabase/supabase-js";
 
 import { onSignOut } from "../auth";
+import { API_PORT } from "@/utils/config";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const supabaseServiceRoleKey =
+  process.env.NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY;
 
 if (!supabaseUrl || !supabaseAnonKey) {
   throw new Error("Missing Supabase environment variables");
@@ -14,6 +17,14 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: true,
+  },
+});
+
+export const supabaseAdmin = createClient(supabaseUrl, supabaseServiceRoleKey, {
+  auth: {
+    autoRefreshToken: false,
+    persistSession: false,
+    detectSessionInUrl: false,
   },
 });
 
@@ -41,4 +52,16 @@ export async function refreshToken(): Promise<any> {
     onSignOut();
   }
   return session?.access_token || "";
+}
+
+export async function ensureDefaultAdminOnServer() {
+  console.log("Ensuring default admin on server");
+  try {
+    await fetch(`${API_PORT}/admin-init`, {
+      method: "POST",
+    });
+  } catch (e) {
+    // Optionally log error
+    console.error("Error ensuring default admin:", e);
+  }
 }

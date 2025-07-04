@@ -25,6 +25,7 @@ import { userDataAtom } from "@/utils/atom";
 import { supabase } from "@/lib/supabase/supabaseClient";
 import { onToast } from "@/components/Toast";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 
 interface Transaction {
   id: number;
@@ -219,9 +220,11 @@ export default function AmountPage() {
                       onClick={() => setSelectedCurrency(balance.currency)}
                     >
                       <div className="flex items-center gap-4">
-                        <img
+                        <Image
                           src={balance.flag}
                           alt={balance.currency}
+                          width={32}
+                          height={32}
                           className="w-8 h-8 rounded-full"
                         />
                         <div>

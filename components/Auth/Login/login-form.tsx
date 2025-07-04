@@ -40,7 +40,6 @@ export default function LoginForm({
   redirectPath = "/",
 }: LoginFormProps) {
   const [token, setToken] = useAtom(tokenAtom);
-  const [user, setUser] = useAtom(userAtom);
   const [userData, setUserData] = useAtom(userDataAtom);
 
   const router = useRouter();
@@ -192,7 +191,6 @@ export default function LoginForm({
 
       if (data) {
         setToken(data?.session?.access_token || "");
-        setUser(data?.user.email || "");
         const userData = await getUser(data?.user.email || "");
         setUserData(userData);
 
@@ -201,7 +199,16 @@ export default function LoginForm({
           message: "Login successful",
         });
         onLoginSuccess?.();
-        router.push(redirectPath);
+
+        // Check if user is admin and redirect accordingly
+        console.log("User data after login:", userData);
+        if (userData?.role === "admin") {
+          console.log("Admin user detected, redirecting to /admin");
+          router.push("/admin");
+        } else {
+          console.log("Regular user, redirecting to:", redirectPath);
+          router.push(redirectPath);
+        }
       }
     } catch (error) {
       onToast({

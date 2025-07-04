@@ -5,16 +5,22 @@ import Header from "@/components/Header";
 import ScrollToTop from "@/components/ScrollToTop";
 import "node_modules/react-modal-video/css/modal-video.css";
 import "../styles/globals.css";
-import { supabase } from "@/lib/supabase/supabaseClient";
+import {
+  supabase,
+  ensureDefaultAdminOnServer,
+} from "@/lib/supabase/supabaseClient";
 import { useEffect, useRef } from "react";
 import { useAtom } from "jotai";
-import { tokenAtom, userAtom, userDataAtom } from "@/utils/atom";
+import { tokenAtom, userDataAtom } from "@/utils/atom";
 import { Providers } from "./providers";
 import { ToastContainer } from "react-toastify";
 import { getUser } from "@/lib/user";
 import countries from "../json/countries.json";
 import { CURRENCYLAYER_ACCESS_KEY } from "@/utils/config";
-// import { Toaster } from "sonner";
+import { useRouter } from "next/navigation";
+
+// Add this block for server-side admin-init
+ensureDefaultAdminOnServer();
 
 export default function RootLayout({
   children,
@@ -22,8 +28,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const [token, setToken] = useAtom(tokenAtom);
-  const [user, setUser] = useAtom(userAtom);
   const [userData, setUserData] = useAtom(userDataAtom);
+
+  const router = useRouter();
+
   const effectRun = useRef(false);
 
   useEffect(() => {
@@ -36,7 +44,6 @@ export default function RootLayout({
       } = await supabase.auth.getSession();
       if (session) {
         setToken(session.access_token);
-        setUser(session.user.email);
         const userData = await getUser(session.user.email);
         setUserData(userData);
       }
@@ -84,6 +91,16 @@ export default function RootLayout({
 
     checkSession();
   }, []);
+
+  useEffect(() => {
+    console.log(userData);
+    if (userData && window.location.pathname === "/") {
+      if (userData.role == "admin") {
+        console.log("to admin!!!");
+        router.push("/admin");
+      }
+    }
+  }, [userData]);
 
   return (
     <html suppressHydrationWarning lang="en">
