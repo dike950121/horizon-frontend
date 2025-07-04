@@ -11,6 +11,7 @@ import {
   FileText,
   User,
 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 const KYCApproval = () => {
   const [kycApplications, setKycApplications] = useState([
@@ -145,93 +146,121 @@ const KYCApproval = () => {
     );
   };
 
+  const statCardVariants = {
+    hidden: { opacity: 0, y: 40 },
+    visible: (i) => ({
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.7, delay: 0.2 + i * 0.15, ease: "easeOut" },
+    }),
+  };
+
+  const cardVariants = {
+    hidden: { opacity: 0, y: 40 },
+    visible: (i) => ({
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.7, delay: 0.8 + i * 0.15, ease: "easeOut" },
+    }),
+  };
+
   return (
     <div className="container mx-auto px-4 py-8 text-lg md:text-xl">
       {/* Header */}
-      <div className="mb-8 text-center">
-        <h1 className="text-4xl font-bold text-emerald-600 dark:text-emerald-400 mb-2">
+      <motion.div
+        className="mb-8 text-center"
+        initial={{ opacity: 0, y: 40 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, ease: "easeOut" }}
+      >
+        <motion.h1
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.3 }}
+          className="text-4xl font-bold text-emerald-600 dark:text-emerald-400 mb-2"
+        >
           Manual KYC Approval
-        </h1>
-        <p className="text-xl text-gray-600 dark:text-gray-300">
+        </motion.h1>
+        <motion.p
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.4 }}
+          className="text-xl text-gray-600 dark:text-gray-300"
+        >
           Review and approve Know Your Customer applications
-        </p>
-      </div>
+        </motion.p>
+      </motion.div>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-lg font-medium text-gray-600 dark:text-gray-400">
-                Total Applications
-              </p>
-              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-1">
-                {kycApplications.length}
-              </p>
-            </div>
-            <div className="p-3 rounded-lg bg-blue-100 dark:bg-blue-900/30">
+        {[
+          {
+            title: "Total Applications",
+            value: kycApplications.length,
+            icon: (
               <FileText className="w-6 h-6 text-blue-600 dark:text-blue-400" />
-            </div>
-          </div>
-        </div>
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-lg font-medium text-gray-600 dark:text-gray-400">
-                Pending Review
-              </p>
-              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-1">
-                {
-                  kycApplications.filter((app) => app.status === "pending")
-                    .length
-                }
-              </p>
-            </div>
-            <div className="p-3 rounded-lg bg-yellow-100 dark:bg-yellow-900/30">
+            ),
+            color: "bg-blue-100 dark:bg-blue-900/30",
+          },
+          {
+            title: "Pending Review",
+            value: kycApplications.filter((app) => app.status === "pending")
+              .length,
+            icon: (
               <Clock className="w-6 h-6 text-yellow-600 dark:text-yellow-400" />
-            </div>
-          </div>
-        </div>
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-lg font-medium text-gray-600 dark:text-gray-400">
-                Approved
-              </p>
-              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-1">
-                {
-                  kycApplications.filter((app) => app.status === "approved")
-                    .length
-                }
-              </p>
-            </div>
-            <div className="p-3 rounded-lg bg-green-100 dark:bg-green-900/30">
+            ),
+            color: "bg-yellow-100 dark:bg-yellow-900/30",
+          },
+          {
+            title: "Approved",
+            value: kycApplications.filter((app) => app.status === "approved")
+              .length,
+            icon: (
               <CheckCircle className="w-6 h-6 text-green-600 dark:text-green-400" />
-            </div>
-          </div>
-        </div>
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-lg font-medium text-gray-600 dark:text-gray-400">
-                Rejected
-              </p>
-              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-1">
-                {
-                  kycApplications.filter((app) => app.status === "rejected")
-                    .length
-                }
-              </p>
-            </div>
-            <div className="p-3 rounded-lg bg-red-100 dark:bg-red-900/30">
+            ),
+            color: "bg-green-100 dark:bg-green-900/30",
+          },
+          {
+            title: "Rejected",
+            value: kycApplications.filter((app) => app.status === "rejected")
+              .length,
+            icon: (
               <XCircle className="w-6 h-6 text-red-600 dark:text-red-400" />
+            ),
+            color: "bg-red-100 dark:bg-red-900/30",
+          },
+        ].map((card, i) => (
+          <motion.div
+            key={card.title}
+            className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700 cursor-pointer hover:scale-105 hover:shadow-2xl transition-transform duration-200"
+            custom={i}
+            initial="hidden"
+            animate="visible"
+            variants={statCardVariants}
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-lg font-medium text-gray-600 dark:text-gray-400">
+                  {card.title}
+                </p>
+                <p className="text-3xl font-bold text-gray-900 dark:text-white mt-1">
+                  {card.value}
+                </p>
+              </div>
+              <div className={`p-3 rounded-lg ${card.color}`}>{card.icon}</div>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        ))}
       </div>
 
       {/* Filter */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700 mb-6">
+      <motion.div
+        className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700 mb-6"
+        initial="hidden"
+        animate="visible"
+        variants={cardVariants}
+        custom={0}
+      >
         <div className="flex items-center gap-4">
           <span className="text-lg font-medium text-gray-600 dark:text-gray-400">
             Filter by status:
@@ -247,10 +276,16 @@ const KYCApproval = () => {
             <option value="rejected">Rejected</option>
           </select>
         </div>
-      </div>
+      </motion.div>
 
       {/* Applications Table */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 overflow-hidden">
+      <motion.div
+        className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 overflow-hidden"
+        initial="hidden"
+        animate="visible"
+        variants={cardVariants}
+        custom={1}
+      >
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead className="bg-gray-50 dark:bg-gray-700">
@@ -344,7 +379,7 @@ const KYCApproval = () => {
             </tbody>
           </table>
         </div>
-      </div>
+      </motion.div>
 
       {/* Application Details Modal */}
       {selectedApplication && (

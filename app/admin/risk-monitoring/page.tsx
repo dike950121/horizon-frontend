@@ -15,6 +15,7 @@ import {
   DollarSign,
   Users,
 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 const RiskMonitoring = () => {
   const [riskAlerts, setRiskAlerts] = useState([
@@ -200,86 +201,129 @@ const RiskMonitoring = () => {
     );
   };
 
+  const statCardVariants = {
+    hidden: { opacity: 0, y: 40 },
+    visible: (i) => ({
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.7, delay: 0.2 + i * 0.15, ease: "easeOut" },
+    }),
+  };
+
+  const cardVariants = {
+    hidden: { opacity: 0, y: 40 },
+    visible: (i) => ({
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.7, delay: 0.8 + i * 0.15, ease: "easeOut" },
+    }),
+  };
+
+  const alertVariants = {
+    hidden: { opacity: 0, y: 40 },
+    visible: (i) => ({
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.7, delay: 1.2 + i * 0.1, ease: "easeOut" },
+    }),
+  };
+
   return (
     <div className="container mx-auto px-4 py-8 text-lg md:text-xl">
       {/* Header */}
-      <div className="mb-8 text-center">
-        <h1 className="text-4xl font-bold text-emerald-600 dark:text-emerald-400 mb-2">
+      <motion.div
+        className="mb-8 text-center"
+        initial={{ opacity: 0, y: 40 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, ease: "easeOut" }}
+      >
+        <motion.h1
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.3 }}
+          className="text-4xl font-bold text-emerald-600 dark:text-emerald-400 mb-2"
+        >
           Risk Monitoring
-        </h1>
-        <p className="text-xl text-gray-600 dark:text-gray-300">
+        </motion.h1>
+        <motion.p
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.4 }}
+          className="text-xl text-gray-600 dark:text-gray-300"
+        >
           Monitor and manage risk alerts, fraud detection, and security threats
-        </p>
-      </div>
+        </motion.p>
+      </motion.div>
 
       {/* Risk Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-8">
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-lg font-medium text-gray-600 dark:text-gray-400">
-                Total Alerts
-              </p>
-              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-1">
-                {riskStats.totalAlerts}
-              </p>
-            </div>
-            <div className="p-3 rounded-lg bg-red-100 dark:bg-red-900/30">
+        {[
+          {
+            title: "Total Alerts",
+            value: riskStats.totalAlerts,
+            icon: (
               <AlertTriangle className="w-6 h-6 text-red-600 dark:text-red-400" />
-            </div>
-          </div>
-        </div>
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-lg font-medium text-gray-600 dark:text-gray-400">
-                High Risk
-              </p>
-              <p className="text-3xl font-bold text-red-600 dark:text-red-400 mt-1">
-                {riskStats.highRiskAlerts}
-              </p>
-            </div>
-            <div className="p-3 rounded-lg bg-red-100 dark:bg-red-900/30">
-              <Shield className="w-6 h-6 text-red-600 dark:text-red-400" />
-            </div>
-          </div>
-        </div>
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-lg font-medium text-gray-600 dark:text-gray-400">
-                Amount at Risk
-              </p>
-              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-1">
-                ${riskStats.totalAmountAtRisk.toLocaleString()}
-              </p>
-            </div>
-            <div className="p-3 rounded-lg bg-yellow-100 dark:bg-yellow-900/30">
+            ),
+            color: "bg-red-100 dark:bg-red-900/30",
+            valueColor: "text-gray-900 dark:text-white",
+          },
+          {
+            title: "High Risk",
+            value: riskStats.highRiskAlerts,
+            icon: <Shield className="w-6 h-6 text-red-600 dark:text-red-400" />,
+            color: "bg-red-100 dark:bg-red-900/30",
+            valueColor: "text-red-600 dark:text-red-400",
+          },
+          {
+            title: "Amount at Risk",
+            value: `$${riskStats.totalAmountAtRisk.toLocaleString()}`,
+            icon: (
               <DollarSign className="w-6 h-6 text-yellow-600 dark:text-yellow-400" />
-            </div>
-          </div>
-        </div>
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-lg font-medium text-gray-600 dark:text-gray-400">
-                Avg Risk Score
-              </p>
-              <p
-                className={`text-3xl font-bold mt-1 ${getRiskScoreColor(riskStats.averageRiskScore)}`}
-              >
-                {riskStats.averageRiskScore}
-              </p>
-            </div>
-            <div className="p-3 rounded-lg bg-blue-100 dark:bg-blue-900/30">
+            ),
+            color: "bg-yellow-100 dark:bg-yellow-900/30",
+            valueColor: "text-gray-900 dark:text-white",
+          },
+          {
+            title: "Avg Risk Score",
+            value: riskStats.averageRiskScore,
+            icon: (
               <Activity className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+            ),
+            color: "bg-blue-100 dark:bg-blue-900/30",
+            valueColor: getRiskScoreColor(riskStats.averageRiskScore),
+          },
+        ].map((card, i) => (
+          <motion.div
+            key={card.title}
+            className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700 cursor-pointer hover:scale-105 hover:shadow-2xl transition-transform duration-200"
+            custom={i}
+            initial="hidden"
+            animate="visible"
+            variants={statCardVariants}
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-lg font-medium text-gray-600 dark:text-gray-400">
+                  {card.title}
+                </p>
+                <p className={`text-3xl font-bold mt-1 ${card.valueColor}`}>
+                  {card.value}
+                </p>
+              </div>
+              <div className={`p-3 rounded-lg ${card.color}`}>{card.icon}</div>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        ))}
       </div>
 
       {/* Risk Trend Chart Placeholder */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700 mb-8">
+      <motion.div
+        className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700 mb-8"
+        initial="hidden"
+        animate="visible"
+        variants={cardVariants}
+        custom={0}
+      >
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
             Risk Trend (Last 7 Days)
@@ -296,10 +340,16 @@ const RiskMonitoring = () => {
             Risk trend chart would be displayed here
           </p>
         </div>
-      </div>
+      </motion.div>
 
       {/* Filters */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700 mb-6">
+      <motion.div
+        className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700 mb-6"
+        initial="hidden"
+        animate="visible"
+        variants={cardVariants}
+        custom={1}
+      >
         <div className="flex flex-col md:flex-row gap-4">
           <div className="flex items-center gap-2">
             <span className="text-lg font-medium text-gray-600 dark:text-gray-400">
@@ -332,14 +382,18 @@ const RiskMonitoring = () => {
             </select>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Risk Alerts */}
       <div className="space-y-4">
-        {filteredAlerts.map((alert) => (
-          <div
+        {filteredAlerts.map((alert, i) => (
+          <motion.div
             key={alert.id}
-            className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700"
+            className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700 cursor-pointer hover:scale-105 hover:shadow-2xl transition-transform duration-200"
+            custom={i}
+            initial="hidden"
+            animate="visible"
+            variants={alertVariants}
           >
             <div className="flex items-start justify-between">
               <div className="flex-1">
@@ -401,7 +455,7 @@ const RiskMonitoring = () => {
                 )}
               </div>
             </div>
-          </div>
+          </motion.div>
         ))}
       </div>
 

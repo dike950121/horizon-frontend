@@ -13,6 +13,7 @@ import {
   XCircle,
   AlertTriangle,
 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 const UserManagement = () => {
   const [users, setUsers] = useState([
@@ -118,84 +119,118 @@ const UserManagement = () => {
     }
   };
 
+  const statCardVariants = {
+    hidden: { opacity: 0, y: 40 },
+    visible: (i) => ({
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.7, delay: 0.2 + i * 0.15, ease: "easeOut" },
+    }),
+  };
+
+  const cardVariants = {
+    hidden: { opacity: 0, y: 40 },
+    visible: (i) => ({
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.7, delay: 0.8 + i * 0.15, ease: "easeOut" },
+    }),
+  };
+
   return (
     <div className="container mx-auto px-4 py-8 text-lg md:text-xl">
       {/* Header */}
-      <div className="mb-8 text-center">
-        <h1 className="text-4xl font-bold text-emerald-600 dark:text-emerald-400 mb-2">
+      <motion.div
+        className="mb-8 text-center"
+        initial={{ opacity: 0, y: 40 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, ease: "easeOut" }}
+      >
+        <motion.h1
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.3 }}
+          className="text-4xl font-bold text-emerald-600 dark:text-emerald-400 mb-2"
+        >
           User Management
-        </h1>
-        <p className="text-xl text-gray-600 dark:text-gray-300">
+        </motion.h1>
+        <motion.p
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.4 }}
+          className="text-xl text-gray-600 dark:text-gray-300"
+        >
           Manage user accounts, view profiles, and control access
-        </p>
-      </div>
+        </motion.p>
+      </motion.div>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-lg font-medium text-gray-600 dark:text-gray-400">
-                Total Users
-              </p>
-              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-1">
-                {users.length}
-              </p>
-            </div>
-            <div className="p-3 rounded-lg bg-blue-100 dark:bg-blue-900/30">
+        {[
+          {
+            title: "Total Users",
+            value: users.length,
+            icon: (
               <Users className="w-6 h-6 text-blue-600 dark:text-blue-400" />
-            </div>
-          </div>
-        </div>
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-lg font-medium text-gray-600 dark:text-gray-400">
-                Active Users
-              </p>
-              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-1">
-                {users.filter((u) => u.status === "active").length}
-              </p>
-            </div>
-            <div className="p-3 rounded-lg bg-green-100 dark:bg-green-900/30">
+            ),
+            color: "bg-blue-100 dark:bg-blue-900/30",
+          },
+          {
+            title: "Active Users",
+            value: users.filter((u) => u.status === "active").length,
+            icon: (
               <CheckCircle className="w-6 h-6 text-green-600 dark:text-green-400" />
-            </div>
-          </div>
-        </div>
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-lg font-medium text-gray-600 dark:text-gray-400">
-                Pending KYC
-              </p>
-              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-1">
-                {users.filter((u) => u.kycStatus === "pending").length}
-              </p>
-            </div>
-            <div className="p-3 rounded-lg bg-yellow-100 dark:bg-yellow-900/30">
+            ),
+            color: "bg-green-100 dark:bg-green-900/30",
+          },
+          {
+            title: "Pending KYC",
+            value: users.filter((u) => u.kycStatus === "pending").length,
+            icon: (
               <AlertTriangle className="w-6 h-6 text-yellow-600 dark:text-yellow-400" />
-            </div>
-          </div>
-        </div>
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-lg font-medium text-gray-600 dark:text-gray-400">
-                Suspended
-              </p>
-              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-1">
-                {users.filter((u) => u.status === "suspended").length}
-              </p>
-            </div>
-            <div className="p-3 rounded-lg bg-red-100 dark:bg-red-900/30">
+            ),
+            color: "bg-yellow-100 dark:bg-yellow-900/30",
+          },
+          {
+            title: "Suspended",
+            value: users.filter((u) => u.status === "suspended").length,
+            icon: (
               <XCircle className="w-6 h-6 text-red-600 dark:text-red-400" />
+            ),
+            color: "bg-red-100 dark:bg-red-900/30",
+          },
+        ].map((card, i) => (
+          <motion.div
+            key={card.title}
+            className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700 cursor-pointer hover:scale-105 hover:shadow-2xl transition-transform duration-200"
+            custom={i}
+            initial="hidden"
+            animate="visible"
+            variants={statCardVariants}
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-lg font-medium text-gray-600 dark:text-gray-400">
+                  {card.title}
+                </p>
+                <p className="text-3xl font-bold text-gray-900 dark:text-white mt-1">
+                  {card.value}
+                </p>
+              </div>
+              <div className={`p-3 rounded-lg ${card.color}`}>{card.icon}</div>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        ))}
       </div>
 
       {/* Filters and Search */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700 mb-6">
+      <motion.div
+        className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700 mb-6"
+        initial="hidden"
+        animate="visible"
+        variants={cardVariants}
+        custom={0}
+      >
         <div className="flex flex-col md:flex-row gap-4">
           <div className="flex-1">
             <div className="relative">
@@ -223,10 +258,16 @@ const UserManagement = () => {
             </select>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Users Table */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 overflow-hidden">
+      <motion.div
+        className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 overflow-hidden"
+        initial="hidden"
+        animate="visible"
+        variants={cardVariants}
+        custom={1}
+      >
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead className="bg-gray-50 dark:bg-gray-700">
@@ -311,7 +352,7 @@ const UserManagement = () => {
             </tbody>
           </table>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 };
