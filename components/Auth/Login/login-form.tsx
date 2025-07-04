@@ -13,7 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
 import { Progress } from "@/components/ui/progress";
 import { useAtom } from "jotai";
-import { tokenAtom, userAtom, userDataAtom } from "@/utils/atom";
+import { tokenAtom, userDataAtom } from "@/utils/atom";
 import { signInWithPassword } from "@/lib/auth";
 import { onToast } from "@/components/Toast";
 import { getUser } from "@/lib/user";

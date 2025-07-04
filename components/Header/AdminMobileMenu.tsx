@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { onSignOut } from "@/lib/auth";
 import { useAtomValue } from "jotai";
-import { userAtom } from "@/utils/atom";
+import { userDataAtom } from "@/utils/atom";
 
 interface AdminMobileMenuProps {
   isOpen: boolean;
@@ -15,7 +15,7 @@ interface AdminMobileMenuProps {
 }
 
 const AdminMobileMenu = ({ isOpen, onClose, token }: AdminMobileMenuProps) => {
-  const user = useAtomValue(userAtom);
+  const userData = useAtomValue(userDataAtom);
 
   useEffect(() => {
     if (isOpen) {
@@ -140,7 +140,7 @@ const AdminMobileMenu = ({ isOpen, onClose, token }: AdminMobileMenuProps) => {
                     </div>
                     <div>
                       <p className="font-medium text-gray-900 dark:text-white">
-                        {user}
+                        {userData.email}
                       </p>
                       <p className="text-sm text-emerald-600 dark:text-emerald-400">
                         Administrator

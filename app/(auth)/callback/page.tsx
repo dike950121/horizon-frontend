@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { setStorage } from "@/utils/storage";
 import EmailConfirmationDemo from "@/components/Callback/emailConfirmation";
 import { useAtom, useSetAtom } from "jotai";
-import { tokenAtom, userAtom, userDataAtom } from "@/utils/atom";
+import { tokenAtom, userDataAtom } from "@/utils/atom";
 import { handleSignupCallback } from "@/utils/api";
 import { getSession } from "@/lib/auth";
 import { getUser } from "@/lib/user";

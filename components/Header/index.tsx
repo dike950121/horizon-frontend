@@ -3,8 +3,8 @@ import Link from "next/link";
 import { useEffect, useState, useRef } from "react";
 import ThemeToggler from "./ThemeToggler";
 import { menuData, menuData1 } from "./menuData";
-import { useAtom, useAtomValue } from "jotai";
-import { tokenAtom, userAtom, userDataAtom } from "@/utils/atom";
+import { useAtom } from "jotai";
+import { tokenAtom, userDataAtom } from "@/utils/atom";
 
 import { ChevronDown, LogOut, UserCheck2, User } from "lucide-react";
 import MobileMenu from "./MobileMenu";
@@ -14,7 +14,6 @@ import AdminHeader from "./AdminHeader";
 
 const Header = () => {
   const [token, setToken] = useAtom(tokenAtom);
-  const user = useAtomValue(userAtom);
   const [userData, setUserData] = useAtom(userDataAtom);
 
   // Add ref for header
@@ -207,7 +206,7 @@ const Header = () => {
                           <User className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                         </div>
                         <span className="text-lg font-medium text-gray-700 dark:text-gray-200">
-                          {user}
+                          {userData && userData.email}
                         </span>
                       </div>
                       <div

@@ -5,7 +5,7 @@ import { useEffect, useState, useRef } from "react";
 import ThemeToggler from "./ThemeToggler";
 import { adminMenuData } from "./adminMenuData";
 import { useAtom, useAtomValue } from "jotai";
-import { tokenAtom, userAtom, userDataAtom } from "@/utils/atom";
+import { tokenAtom, userDataAtom } from "@/utils/atom";
 
 import { ChevronDown, LogOut, Shield, User, Crown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -14,7 +14,7 @@ import AdminMobileMenu from "./AdminMobileMenu";
 
 const AdminHeader = () => {
   const [token, setToken] = useAtom(tokenAtom);
-  const user = useAtomValue(userAtom);
+  const userData = useAtomValue(userDataAtom);
 
   // Add ref for header
   const headerRef = useRef(null);
@@ -124,7 +124,7 @@ const AdminHeader = () => {
                         </div>
                         <div className="flex flex-col">
                           <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
-                            {user}
+                            {userData.email}
                           </span>
                           <span className="text-xs text-emerald-600 dark:text-emerald-400">
                             Administrator
