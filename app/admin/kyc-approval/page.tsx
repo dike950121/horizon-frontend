@@ -79,25 +79,25 @@ const KYCApproval = () => {
     switch (status) {
       case "pending":
         return (
-          <span className="px-2 py-1 text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400 rounded-full">
+          <span className="px-2 py-1 text-lg font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400 rounded-full">
             Pending
           </span>
         );
       case "approved":
         return (
-          <span className="px-2 py-1 text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 rounded-full">
+          <span className="px-2 py-1 text-lg font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 rounded-full">
             Approved
           </span>
         );
       case "rejected":
         return (
-          <span className="px-2 py-1 text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400 rounded-full">
+          <span className="px-2 py-1 text-lg font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400 rounded-full">
             Rejected
           </span>
         );
       default:
         return (
-          <span className="px-2 py-1 text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400 rounded-full">
+          <span className="px-2 py-1 text-lg font-medium bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400 rounded-full">
             {status}
           </span>
         );
@@ -108,25 +108,25 @@ const KYCApproval = () => {
     switch (score) {
       case "low":
         return (
-          <span className="px-2 py-1 text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 rounded-full">
+          <span className="px-2 py-1 text-lg font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 rounded-full">
             Low
           </span>
         );
       case "medium":
         return (
-          <span className="px-2 py-1 text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400 rounded-full">
+          <span className="px-2 py-1 text-lg font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400 rounded-full">
             Medium
           </span>
         );
       case "high":
         return (
-          <span className="px-2 py-1 text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400 rounded-full">
+          <span className="px-2 py-1 text-lg font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400 rounded-full">
             High
           </span>
         );
       default:
         return (
-          <span className="px-2 py-1 text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400 rounded-full">
+          <span className="px-2 py-1 text-lg font-medium bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400 rounded-full">
             {score}
           </span>
         );
@@ -146,13 +146,13 @@ const KYCApproval = () => {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8 text-base md:text-lg">
+    <div className="container mx-auto px-4 py-8 text-lg md:text-xl">
       {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+      <div className="mb-8 text-center">
+        <h1 className="text-4xl font-bold text-emerald-600 dark:text-emerald-400 mb-2">
           Manual KYC Approval
         </h1>
-        <p className="text-gray-600 dark:text-gray-300">
+        <p className="text-xl text-gray-600 dark:text-gray-300">
           Review and approve Know Your Customer applications
         </p>
       </div>
@@ -162,10 +162,10 @@ const KYCApproval = () => {
         <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+              <p className="text-lg font-medium text-gray-600 dark:text-gray-400">
                 Total Applications
               </p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">
+              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-1">
                 {kycApplications.length}
               </p>
             </div>
@@ -177,10 +177,10 @@ const KYCApproval = () => {
         <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+              <p className="text-lg font-medium text-gray-600 dark:text-gray-400">
                 Pending Review
               </p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">
+              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-1">
                 {
                   kycApplications.filter((app) => app.status === "pending")
                     .length
@@ -195,10 +195,10 @@ const KYCApproval = () => {
         <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+              <p className="text-lg font-medium text-gray-600 dark:text-gray-400">
                 Approved
               </p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">
+              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-1">
                 {
                   kycApplications.filter((app) => app.status === "approved")
                     .length
@@ -213,10 +213,10 @@ const KYCApproval = () => {
         <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+              <p className="text-lg font-medium text-gray-600 dark:text-gray-400">
                 Rejected
               </p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">
+              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-1">
                 {
                   kycApplications.filter((app) => app.status === "rejected")
                     .length
@@ -233,7 +233,7 @@ const KYCApproval = () => {
       {/* Filter */}
       <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700 mb-6">
         <div className="flex items-center gap-4">
-          <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
+          <span className="text-lg font-medium text-gray-600 dark:text-gray-400">
             Filter by status:
           </span>
           <select
@@ -255,22 +255,22 @@ const KYCApproval = () => {
           <table className="w-full">
             <thead className="bg-gray-50 dark:bg-gray-700">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-lg font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                   Applicant
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-lg font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                   Document
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-lg font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                   Status
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-lg font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                   Risk Score
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-lg font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                   Submitted
                 </th>
-                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                <th className="px-6 py-3 text-right text-lg font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                   Actions
                 </th>
               </tr>
@@ -283,23 +283,23 @@ const KYCApproval = () => {
                 >
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div>
-                      <div className="text-sm font-medium text-gray-900 dark:text-white">
+                      <div className="text-lg font-medium text-gray-900 dark:text-white">
                         {application.userName}
                       </div>
-                      <div className="text-sm text-gray-500 dark:text-gray-400">
+                      <div className="text-lg text-gray-500 dark:text-gray-400">
                         {application.userEmail}
                       </div>
-                      <div className="text-xs text-gray-400 dark:text-gray-500">
+                      <div className="text-base text-gray-400 dark:text-gray-500">
                         {application.country}
                       </div>
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div>
-                      <div className="text-sm font-medium text-gray-900 dark:text-white capitalize">
+                      <div className="text-lg font-medium text-gray-900 dark:text-white capitalize">
                         {application.documentType.replace("_", " ")}
                       </div>
-                      <div className="text-sm text-gray-500 dark:text-gray-400">
+                      <div className="text-lg text-gray-500 dark:text-gray-400">
                         {application.documentNumber}
                       </div>
                     </div>
@@ -310,10 +310,10 @@ const KYCApproval = () => {
                   <td className="px-6 py-4 whitespace-nowrap">
                     {getRiskScoreBadge(application.riskScore)}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                  <td className="px-6 py-4 whitespace-nowrap text-lg text-gray-500 dark:text-gray-400">
                     {application.submittedAt}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                  <td className="px-6 py-4 whitespace-nowrap text-right text-lg font-medium">
                     <div className="flex items-center justify-end space-x-2">
                       <button
                         className="p-1 text-gray-400 hover:text-blue-600 dark:hover:text-blue-400"
@@ -352,7 +352,7 @@ const KYCApproval = () => {
           <div className="bg-white dark:bg-gray-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
             <div className="p-6">
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                <h3 className="text-2xl font-semibold text-gray-900 dark:text-white">
                   KYC Application Details
                 </h3>
                 <button
@@ -365,37 +365,37 @@ const KYCApproval = () => {
 
               <div className="space-y-6">
                 <div>
-                  <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">
+                  <h4 className="text-lg font-medium text-gray-500 dark:text-gray-400 mb-2">
                     Applicant Information
                   </h4>
                   <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                        <p className="text-lg text-gray-600 dark:text-gray-400">
                           Name
                         </p>
-                        <p className="font-medium text-gray-900 dark:text-white">
+                        <p className="text-lg font-medium text-gray-900 dark:text-white">
                           {selectedApplication.userName}
                         </p>
                       </div>
                       <div>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                        <p className="text-lg text-gray-600 dark:text-gray-400">
                           Email
                         </p>
-                        <p className="font-medium text-gray-900 dark:text-white">
+                        <p className="text-lg font-medium text-gray-900 dark:text-white">
                           {selectedApplication.userEmail}
                         </p>
                       </div>
                       <div>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                        <p className="text-lg text-gray-600 dark:text-gray-400">
                           Country
                         </p>
-                        <p className="font-medium text-gray-900 dark:text-white">
+                        <p className="text-lg font-medium text-gray-900 dark:text-white">
                           {selectedApplication.country}
                         </p>
                       </div>
                       <div>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                        <p className="text-lg text-gray-600 dark:text-gray-400">
                           Risk Score
                         </p>
                         <div className="mt-1">
@@ -407,24 +407,24 @@ const KYCApproval = () => {
                 </div>
 
                 <div>
-                  <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">
+                  <h4 className="text-lg font-medium text-gray-500 dark:text-gray-400 mb-2">
                     Document Information
                   </h4>
                   <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                        <p className="text-lg text-gray-600 dark:text-gray-400">
                           Document Type
                         </p>
-                        <p className="font-medium text-gray-900 dark:text-white capitalize">
+                        <p className="text-lg font-medium text-gray-900 dark:text-white capitalize">
                           {selectedApplication.documentType.replace("_", " ")}
                         </p>
                       </div>
                       <div>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                        <p className="text-lg text-gray-600 dark:text-gray-400">
                           Document Number
                         </p>
-                        <p className="font-medium text-gray-900 dark:text-white">
+                        <p className="text-lg font-medium text-gray-900 dark:text-white">
                           {selectedApplication.documentNumber}
                         </p>
                       </div>
@@ -433,11 +433,11 @@ const KYCApproval = () => {
                 </div>
 
                 <div>
-                  <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">
+                  <h4 className="text-lg font-medium text-gray-500 dark:text-gray-400 mb-2">
                     Notes
                   </h4>
                   <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
-                    <p className="text-gray-900 dark:text-white">
+                    <p className="text-lg text-gray-900 dark:text-white">
                       {selectedApplication.notes}
                     </p>
                   </div>

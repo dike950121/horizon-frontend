@@ -201,13 +201,13 @@ const RiskMonitoring = () => {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8 text-base md:text-lg">
+    <div className="container mx-auto px-4 py-8 text-lg md:text-xl">
       {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+      <div className="mb-8 text-center">
+        <h1 className="text-4xl font-bold text-emerald-600 dark:text-emerald-400 mb-2">
           Risk Monitoring
         </h1>
-        <p className="text-gray-600 dark:text-gray-300">
+        <p className="text-xl text-gray-600 dark:text-gray-300">
           Monitor and manage risk alerts, fraud detection, and security threats
         </p>
       </div>
@@ -217,10 +217,10 @@ const RiskMonitoring = () => {
         <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+              <p className="text-lg font-medium text-gray-600 dark:text-gray-400">
                 Total Alerts
               </p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">
+              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-1">
                 {riskStats.totalAlerts}
               </p>
             </div>
@@ -232,10 +232,10 @@ const RiskMonitoring = () => {
         <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+              <p className="text-lg font-medium text-gray-600 dark:text-gray-400">
                 High Risk
               </p>
-              <p className="text-2xl font-bold text-red-600 dark:text-red-400 mt-1">
+              <p className="text-3xl font-bold text-red-600 dark:text-red-400 mt-1">
                 {riskStats.highRiskAlerts}
               </p>
             </div>
@@ -247,10 +247,10 @@ const RiskMonitoring = () => {
         <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+              <p className="text-lg font-medium text-gray-600 dark:text-gray-400">
                 Amount at Risk
               </p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">
+              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-1">
                 ${riskStats.totalAmountAtRisk.toLocaleString()}
               </p>
             </div>
@@ -262,11 +262,11 @@ const RiskMonitoring = () => {
         <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+              <p className="text-lg font-medium text-gray-600 dark:text-gray-400">
                 Avg Risk Score
               </p>
               <p
-                className={`text-2xl font-bold mt-1 ${getRiskScoreColor(riskStats.averageRiskScore)}`}
+                className={`text-3xl font-bold mt-1 ${getRiskScoreColor(riskStats.averageRiskScore)}`}
               >
                 {riskStats.averageRiskScore}
               </p>
@@ -302,7 +302,7 @@ const RiskMonitoring = () => {
       <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700 mb-6">
         <div className="flex flex-col md:flex-row gap-4">
           <div className="flex items-center gap-2">
-            <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
+            <span className="text-lg font-medium text-gray-600 dark:text-gray-400">
               Severity:
             </span>
             <select
@@ -317,7 +317,7 @@ const RiskMonitoring = () => {
             </select>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
+            <span className="text-lg font-medium text-gray-600 dark:text-gray-400">
               Status:
             </span>
             <select
