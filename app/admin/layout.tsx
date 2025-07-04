@@ -18,7 +18,7 @@ export default function AdminLayout({
   return (
     <div className="min-h-screen bg-gradient-to-b from-white to-gray-50/50 dark:from-gray-900 dark:to-gray-800/50 antialiased">
       <div className="relative flex min-h-screen flex-col">
-        <main className="flex-1 pt-32">{children}</main>
+        <main className="flex-1 pt-24">{children}</main>
       </div>
     </div>
   );

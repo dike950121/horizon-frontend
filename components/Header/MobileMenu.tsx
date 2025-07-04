@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { onSignOut } from "@/lib/auth";
 import { useAtomValue } from "jotai";
-import { userAtom } from "@/utils/atom";
+import { userAtom, userDataAtom } from "@/utils/atom";
 
 interface MobileMenuProps {
   isOpen: boolean;
@@ -15,7 +15,7 @@ interface MobileMenuProps {
 }
 
 const MobileMenu = ({ isOpen, onClose, token }: MobileMenuProps) => {
-  const user = useAtomValue(userAtom);
+  const userData = useAtomValue(userDataAtom);
 
   const [openDropdowns, setOpenDropdowns] = useState<{
     [key: string]: boolean;
@@ -283,12 +283,17 @@ const MobileMenu = ({ isOpen, onClose, token }: MobileMenuProps) => {
               ) : (
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-full bg-emerald-100 dark:bg-emerald-900/30">
+                    <div className="p-2 rounded-xl bg-gradient-to-br from-emerald-100 to-emerald-50 dark:from-emerald-900/30 dark:to-emerald-800/30">
                       <UserCheck2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                     </div>
-                    <p className="text-base font-semibold text-gray-700 dark:text-white">
-                      {user}
-                    </p>
+                    <div>
+                      <p className="font-medium text-gray-900 dark:text-white">
+                        {userData.email}
+                      </p>
+                      <p className="text-sm text-emerald-600 dark:text-emerald-400">
+                        Customer
+                      </p>
+                    </div>
                   </div>
                   <button
                     onClick={() => {

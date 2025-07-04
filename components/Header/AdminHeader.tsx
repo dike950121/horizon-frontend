@@ -131,12 +131,12 @@ const AdminHeader = () => {
                           </span>
                         </div>
                       </div>
-                      <Link
+                      {/* <Link
                         href="/"
                         className="text-sm text-gray-600 dark:text-gray-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all duration-200"
                       >
                         Switch to User
-                      </Link>
+                      </Link> */}
                       <div
                         onClick={() => {
                           onSignOut();

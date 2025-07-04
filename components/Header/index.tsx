@@ -205,9 +205,14 @@ const Header = () => {
                         <div className="p-2.5 rounded-xl bg-gradient-to-br from-emerald-100 to-emerald-50 dark:from-emerald-900/30 dark:to-emerald-800/30 shadow-sm">
                           <User className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                         </div>
-                        <span className="text-lg font-medium text-gray-700 dark:text-gray-200">
-                          {userData && userData.email}
-                        </span>
+                        <div className="flex flex-col">
+                          <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
+                            {userData && userData.email}
+                          </span>
+                          <span className="text-xs text-emerald-600 dark:text-emerald-400">
+                            Customer
+                          </span>
+                        </div>
                       </div>
                       <div
                         onClick={() => {

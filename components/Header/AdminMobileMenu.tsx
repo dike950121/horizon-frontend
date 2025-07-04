@@ -42,7 +42,7 @@ const AdminMobileMenu = ({ isOpen, onClose, token }: AdminMobileMenuProps) => {
             {/* Header */}
             <div className="flex items-center justify-between p-6 border-b border-gray-100 dark:border-gray-800">
               <h1 className="text-3xl font-bold bg-gradient-to-r from-emerald-600 to-emerald-400 bg-clip-text text-transparent">
-                HZ Admin
+                HZ
               </h1>
               <button
                 onClick={onClose}
@@ -93,7 +93,9 @@ const AdminMobileMenu = ({ isOpen, onClose, token }: AdminMobileMenuProps) => {
                               {menuItem.title}
                             </span>
                           </div>
-                          <ChevronRight className="w-5 h-5 text-gray-400" />
+                          {menuItem.submenu && menuItem.submenu.length > 0 && (
+                            <ChevronRight className="w-5 h-5 text-gray-400" />
+                          )}
                         </Link>
                       </motion.li>
                     ))}
@@ -101,7 +103,7 @@ const AdminMobileMenu = ({ isOpen, onClose, token }: AdminMobileMenuProps) => {
                 </div>
 
                 {/* Admin Actions */}
-                <div className="space-y-6">
+                {/* <div className="space-y-6">
                   <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                     Actions
                   </h2>
@@ -126,7 +128,7 @@ const AdminMobileMenu = ({ isOpen, onClose, token }: AdminMobileMenuProps) => {
                       </Link>
                     </motion.li>
                   </ul>
-                </div>
+                </div> */}
               </div>
             </div>
 
