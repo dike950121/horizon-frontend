@@ -15,11 +15,13 @@ import { Card, CardContent } from "@/components/ui/card";
 interface EmailConfirmationProps {
   status?: "success" | "error" | "expired" | "invalid" | "verifying";
   email?: string;
+  message?: string;
 }
 
 export default function EmailConfirmation({
   status = "error",
   email = "user@example.com",
+  message,
 }: EmailConfirmationProps) {
   const [isResending, setIsResending] = useState(false);
 
@@ -105,7 +107,7 @@ export default function EmailConfirmation({
 
           {/* Message */}
           <p className="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
-            {config.message}
+            {message || config.message}
           </p>
         </CardContent>
       </Card>

@@ -103,6 +103,37 @@ export const signInWithPassword = async ({ email, password }: any) => {
     });
     return null;
   }
+
+  // Check if user is blocked after successful authentication
+  if (data.user) {
+    const { data: userData, error: userError } = await supabase
+      .from("users")
+      .select("status")
+      .eq("email", email)
+      .single();
+
+    if (userError) {
+      console.log("Error fetching user status:", userError.message);
+      onToast({
+        type: "error",
+        message: "Error checking user status",
+      });
+      return null;
+    }
+
+    if (userData.status === "blocked") {
+      // Sign out the user immediately
+      await supabase.auth.signOut();
+
+      onToast({
+        type: "error",
+        message:
+          "Your account has been blocked. Please contact support for assistance.",
+      });
+      return null;
+    }
+  }
+
   return data;
 };
 
@@ -113,6 +144,21 @@ export const getSession = async () => {
     if (error) {
       console.error(error.message);
       return { data: null, errorType: error.code };
+    }
+
+    // Check if user is blocked during session validation
+    if (data.session?.user?.email) {
+      const { data: userData, error: userError } = await supabase
+        .from("users")
+        .select("status")
+        .eq("email", data.session.user.email)
+        .single();
+
+      if (!userError && userData?.status === "blocked") {
+        // Sign out the blocked user
+        await supabase.auth.signOut();
+        return { data: null, errorType: "blocked" };
+      }
     }
 
     return { data, errorType: null };

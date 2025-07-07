@@ -14,52 +14,105 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { getUsers, User, updateUserStatus, deleteUser } from "@/lib/user";
 
 const UserManagement = () => {
-  const [users, setUsers] = useState([
-    {
-      id: 1,
-      name: "John Doe",
-      email: "john.doe@example.com",
-      status: "active",
-      role: "user",
-      joinDate: "2024-01-15",
-      lastLogin: "2024-01-20",
-      kycStatus: "verified",
-    },
-    {
-      id: 2,
-      name: "Jane Smith",
-      email: "jane.smith@example.com",
-      status: "pending",
-      role: "user",
-      joinDate: "2024-01-18",
-      lastLogin: "2024-01-19",
-      kycStatus: "pending",
-    },
-    {
-      id: 3,
-      name: "Admin User",
-      email: "admin@horizon.com",
-      status: "active",
-      role: "admin",
-      joinDate: "2024-01-01",
-      lastLogin: "2024-01-20",
-      kycStatus: "verified",
-    },
-  ]);
-
+  const [users, setUsers] = useState<User[]>([]);
+  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [showModal, setShowModal] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [actionType, setActionType] = useState<"block" | "unblock" | "delete">(
+    "block",
+  );
+
+  useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        setLoading(true);
+        const usersData = await getUsers();
+        setUsers(usersData);
+      } catch (error) {
+        console.error("Error fetching users:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUsers();
+  }, []);
 
   const filteredUsers = users.filter((user) => {
-    const matchesSearch =
-      user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.email.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = user.email
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase());
     const matchesStatus =
       statusFilter === "all" || user.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
+  };
+
+  const handleActionClick = (
+    user: User,
+    action: "block" | "unblock" | "delete",
+  ) => {
+    setSelectedUser(user);
+    setActionType(action);
+    setShowModal(true);
+  };
+
+  const handleConfirmAction = async () => {
+    if (!selectedUser) return;
+
+    try {
+      let success = false;
+
+      if (actionType === "delete") {
+        success = await deleteUser(selectedUser.id);
+      } else if (actionType === "block") {
+        success = await updateUserStatus(selectedUser.id, "blocked");
+      } else if (actionType === "unblock") {
+        success = await updateUserStatus(selectedUser.id, "active");
+      }
+
+      if (success) {
+        // Update the local state to reflect the changes
+        if (actionType === "delete") {
+          setUsers(users.filter((user) => user.id !== selectedUser.id));
+        } else {
+          setUsers(
+            users.map((user) =>
+              user.id === selectedUser.id
+                ? {
+                    ...user,
+                    status: actionType === "block" ? "blocked" : "active",
+                  }
+                : user,
+            ),
+          );
+        }
+      }
+
+      // Close the modal
+      setShowModal(false);
+      setSelectedUser(null);
+    } catch (error) {
+      console.error(`Error ${actionType}ing user:`, error);
+    }
+  };
+
+  const handleCancelAction = () => {
+    setShowModal(false);
+    setSelectedUser(null);
+  };
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -69,16 +122,10 @@ const UserManagement = () => {
             Active
           </span>
         );
-      case "pending":
-        return (
-          <span className="px-2 py-1 text-lg font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400 rounded-full">
-            Pending
-          </span>
-        );
-      case "suspended":
+      case "blocked":
         return (
           <span className="px-2 py-1 text-lg font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400 rounded-full">
-            Suspended
+            Blocked
           </span>
         );
       default:
@@ -110,10 +157,16 @@ const UserManagement = () => {
             Rejected
           </span>
         );
+      case "unverified":
+        return (
+          <span className="px-2 py-1 text-lg font-medium bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400 rounded-full">
+            Unverified
+          </span>
+        );
       default:
         return (
           <span className="px-2 py-1 text-lg font-medium bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400 rounded-full">
-            Not Started
+            {status}
           </span>
         );
     }
@@ -136,6 +189,16 @@ const UserManagement = () => {
       transition: { duration: 0.7, delay: 0.8 + i * 0.15, ease: "easeOut" },
     }),
   };
+
+  if (loading) {
+    return (
+      <div className="container mx-auto px-4 py-8 text-lg md:text-xl">
+        <div className="flex items-center justify-center min-h-[400px]">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-600"></div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="container mx-auto px-4 py-8 text-lg md:text-xl">
@@ -185,15 +248,15 @@ const UserManagement = () => {
           },
           {
             title: "Pending KYC",
-            value: users.filter((u) => u.kycStatus === "pending").length,
+            value: users.filter((u) => u.kyc_status === "pending").length,
             icon: (
               <AlertTriangle className="w-6 h-6 text-yellow-600 dark:text-yellow-400" />
             ),
             color: "bg-yellow-100 dark:bg-yellow-900/30",
           },
           {
-            title: "Suspended",
-            value: users.filter((u) => u.status === "suspended").length,
+            title: "Blocked Users",
+            value: users.filter((u) => u.status === "blocked").length,
             icon: (
               <XCircle className="w-6 h-6 text-red-600 dark:text-red-400" />
             ),
@@ -237,7 +300,7 @@ const UserManagement = () => {
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
               <input
                 type="text"
-                placeholder="Search users by name or email..."
+                placeholder="Search users by email..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
@@ -253,8 +316,7 @@ const UserManagement = () => {
             >
               <option value="all">All Status</option>
               <option value="active">Active</option>
-              <option value="pending">Pending</option>
-              <option value="suspended">Suspended</option>
+              <option value="blocked">Blocked</option>
             </select>
           </div>
         </div>
@@ -272,87 +334,176 @@ const UserManagement = () => {
           <table className="w-full">
             <thead className="bg-gray-50 dark:bg-gray-700">
               <tr>
-                <th className="px-6 py-3 text-left text-lg font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                <th className="px-6 py-3 text-center text-lg font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                   User
                 </th>
-                <th className="px-6 py-3 text-left text-lg font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                <th className="px-6 py-3 text-center text-lg font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                   Status
                 </th>
-                <th className="px-6 py-3 text-left text-lg font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                <th className="px-6 py-3 text-center text-lg font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                   KYC Status
                 </th>
-                <th className="px-6 py-3 text-left text-lg font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                <th className="px-6 py-3 text-center text-lg font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                   Role
                 </th>
-                <th className="px-6 py-3 text-left text-lg font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                <th className="px-6 py-3 text-center text-lg font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                   Join Date
                 </th>
-                <th className="px-6 py-3 text-left text-lg font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                <th className="px-6 py-3 text-center text-lg font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                   Last Login
                 </th>
-                <th className="px-6 py-3 text-right text-lg font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                <th className="px-6 py-3 text-center text-lg font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                   Actions
                 </th>
               </tr>
             </thead>
             <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-              {filteredUsers.map((user) => (
-                <tr
-                  key={user.id}
-                  className="hover:bg-gray-50 dark:hover:bg-gray-700"
-                >
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div>
-                      <div className="text-lg font-medium text-gray-900 dark:text-white">
-                        {user.name}
-                      </div>
-                      <div className="text-lg text-gray-500 dark:text-gray-400">
-                        {user.email}
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    {getStatusBadge(user.status)}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    {getKYCStatusBadge(user.kycStatus)}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <span
-                      className={`px-2 py-1 text-lg font-medium rounded-full ${
-                        user.role === "admin"
-                          ? "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400"
-                          : "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400"
-                      }`}
-                    >
-                      {user.role}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-lg text-gray-500 dark:text-gray-400">
-                    {user.joinDate}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-lg text-gray-500 dark:text-gray-400">
-                    {user.lastLogin}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-right text-lg font-medium">
-                    <div className="flex items-center justify-end space-x-2">
-                      <button className="p-1 text-gray-400 hover:text-blue-600 dark:hover:text-blue-400">
-                        <Eye className="w-4 h-4" />
-                      </button>
-                      <button className="p-1 text-gray-400 hover:text-emerald-600 dark:hover:text-emerald-400">
-                        <Edit className="w-4 h-4" />
-                      </button>
-                      <button className="p-1 text-gray-400 hover:text-red-600 dark:hover:text-red-400">
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
+              {filteredUsers.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={7}
+                    className="px-6 py-8 text-center text-gray-500 dark:text-gray-400"
+                  >
+                    {searchTerm || statusFilter !== "all"
+                      ? "No users found matching your criteria"
+                      : "No users found"}
                   </td>
                 </tr>
-              ))}
+              ) : (
+                filteredUsers.map((user) => (
+                  <tr
+                    key={user.id}
+                    className="hover:bg-gray-50 dark:hover:bg-gray-700"
+                  >
+                    <td className="px-6 py-4 whitespace-nowrap text-center">
+                      <div>
+                        <div className="text-lg font-medium text-gray-900 dark:text-white">
+                          {user.email.split("@")[0]}
+                        </div>
+                        <div className="text-lg text-gray-500 dark:text-gray-400">
+                          {user.email}
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-center">
+                      {getStatusBadge(user.status)}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-center">
+                      {getKYCStatusBadge(user.kyc_status)}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-center">
+                      <span className="px-2 py-1 text-lg font-medium bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400 rounded-full">
+                        {user.role}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-center text-lg text-gray-500 dark:text-gray-400">
+                      {formatDate(user.created_at)}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-center text-lg text-gray-500 dark:text-gray-400">
+                      {formatDate(new Date().toISOString())}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-center text-lg font-medium">
+                      <div className="flex items-center justify-center space-x-2">
+                        {user.status === "active" ? (
+                          <button
+                            className="p-1 text-gray-400 hover:text-red-600 dark:hover:text-red-400"
+                            onClick={() => handleActionClick(user, "block")}
+                          >
+                            <XCircle className="w-4 h-4" />
+                          </button>
+                        ) : (
+                          <button
+                            className="p-1 text-gray-400 hover:text-green-600 dark:hover:text-green-400"
+                            onClick={() => handleActionClick(user, "unblock")}
+                          >
+                            <CheckCircle className="w-4 h-4" />
+                          </button>
+                        )}
+                        <button
+                          className="p-1 text-gray-400 hover:text-red-600 dark:hover:text-red-400"
+                          onClick={() => handleActionClick(user, "delete")}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
       </motion.div>
+
+      {/* Confirmation Modal */}
+      <AnimatePresence>
+        {showModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+            onClick={handleCancelAction}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-2xl max-w-md w-full mx-4"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="text-center">
+                <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 dark:bg-red-900/30 mb-4">
+                  {actionType === "delete" ? (
+                    <Trash2 className="h-6 w-6 text-red-600 dark:text-red-400" />
+                  ) : actionType === "block" ? (
+                    <XCircle className="h-6 w-6 text-red-600 dark:text-red-400" />
+                  ) : (
+                    <CheckCircle className="h-6 w-6 text-green-600 dark:text-green-400" />
+                  )}
+                </div>
+                <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+                  Confirm{" "}
+                  {actionType === "delete"
+                    ? "Deletion"
+                    : actionType === "block"
+                      ? "Block"
+                      : "Unblock"}
+                </h3>
+                <p className="text-lg text-gray-600 dark:text-gray-300 mb-6">
+                  Are you sure you want to {actionType} user{" "}
+                  <span className="font-semibold text-gray-900 dark:text-white">
+                    {selectedUser?.email.split("@")[0]}
+                  </span>
+                  ? This action cannot be undone.
+                </p>
+                <div className="flex space-x-3">
+                  <button
+                    onClick={handleCancelAction}
+                    className="flex-1 px-4 py-2 text-lg font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg transition-colors duration-200"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={handleConfirmAction}
+                    className={`flex-1 px-4 py-2 text-lg font-medium text-white rounded-lg transition-colors duration-200 ${
+                      actionType === "delete" || actionType === "block"
+                        ? "bg-red-600 hover:bg-red-700"
+                        : "bg-green-600 hover:bg-green-700"
+                    }`}
+                  >
+                    {actionType === "delete"
+                      ? "Delete"
+                      : actionType === "block"
+                        ? "Block"
+                        : "Unblock"}
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

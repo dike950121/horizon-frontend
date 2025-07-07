@@ -27,12 +27,32 @@ const CallbackContent = () => {
       try {
         const { data, errorType } = await getSession();
 
+        if (errorType === "blocked") {
+          setStatus("error");
+          setMessage(
+            "Your account has been blocked. Please contact support for assistance.",
+          );
+          return;
+        }
+
         if (errorType) {
           return setStatus("error");
         }
 
         setToken(data?.session?.access_token);
         const userData = await getUser(data?.session?.user?.email);
+
+        // Check if user is blocked
+        if (userData?.status === "blocked") {
+          // Sign out the user immediately
+          await supabase.auth.signOut();
+          setStatus("error");
+          setMessage(
+            "Your account has been blocked. Please contact support for assistance.",
+          );
+          return;
+        }
+
         setUserData(userData);
         setStatus("success");
 
@@ -58,7 +78,11 @@ const CallbackContent = () => {
     <section className="relative z-10 overflow-hidden pt-36 pb-16 md:pb-20 lg:pt-[180px] lg:pb-28">
       <div className="container">
         <div className="-mx-4 flex flex-wrap justify-center">
-          <EmailConfirmationDemo status={status} email={"test@test.com"} />
+          <EmailConfirmationDemo
+            status={status}
+            email={"test@test.com"}
+            message={message}
+          />
           {/* <LoginForm /> */}
         </div>
       </div>
