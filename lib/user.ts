@@ -67,3 +67,34 @@ export const deleteUser = async (userId: string): Promise<boolean> => {
 
   return true;
 };
+
+export type KYCStatus = "unverified" | "pending" | "verified" | "rejected";
+
+export const getKYCUsers = async (): Promise<User[]> => {
+  const { data, error } = await supabase
+    .from("users")
+    .select("id, email, status, kyc_status, role, created_at")
+    .eq("role", "user");
+
+  if (error) {
+    console.error("Error fetching KYC users:", error);
+    return [];
+  }
+  return data || [];
+};
+
+export const updateUserKYCStatus = async (
+  userId: string,
+  kyc_status: KYCStatus,
+): Promise<boolean> => {
+  const { error } = await supabase
+    .from("users")
+    .update({ kyc_status })
+    .eq("id", userId);
+
+  if (error) {
+    console.error("Error updating user KYC status:", error);
+    return false;
+  }
+  return true;
+};

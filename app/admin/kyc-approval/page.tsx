@@ -9,68 +9,64 @@ import {
   Clock,
   AlertTriangle,
   FileText,
-  User,
+  User as UserIcon,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { getKYCUsers, updateUserKYCStatus, KYCStatus, User } from "@/lib/user";
+
+const randomFromArray = (arr: string[]) =>
+  arr[Math.floor(Math.random() * arr.length)];
+const randomDateThisMonth = () => {
+  const now = new Date();
+  const day = Math.floor(Math.random() * now.getDate()) + 1;
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(day).padStart(2, "0")} ${String(Math.floor(Math.random() * 24)).padStart(2, "0")}:${String(Math.floor(Math.random() * 60)).padStart(2, "0")}:00`;
+};
+
+const DOCUMENT_TYPES = ["passport", "driver_license", "national_id"];
+const RISK_SCORES = ["low", "medium", "high"];
 
 const KYCApproval = () => {
-  const [kycApplications, setKycApplications] = useState([
-    {
-      id: 1,
-      userId: "user_001",
-      userName: "John Doe",
-      userEmail: "john.doe@example.com",
-      status: "pending",
-      submittedAt: "2024-01-20 10:30:00",
-      documentType: "passport",
-      documentNumber: "AB123456",
-      country: "United States",
-      riskScore: "low",
-      notes: "Documents appear to be valid",
-    },
-    {
-      id: 2,
-      userId: "user_002",
-      userName: "Jane Smith",
-      userEmail: "jane.smith@example.com",
-      status: "pending",
-      submittedAt: "2024-01-20 09:15:00",
-      documentType: "driver_license",
-      documentNumber: "DL789012",
-      country: "Canada",
-      riskScore: "medium",
-      notes: "Address verification needed",
-    },
-    {
-      id: 3,
-      userId: "user_003",
-      userName: "Mike Johnson",
-      userEmail: "mike.johnson@example.com",
-      status: "approved",
-      submittedAt: "2024-01-19 14:20:00",
-      documentType: "national_id",
-      documentNumber: "NI345678",
-      country: "United Kingdom",
-      riskScore: "low",
-      notes: "Approved - all documents verified",
-    },
-    {
-      id: 4,
-      userId: "user_004",
-      userName: "Sarah Wilson",
-      userEmail: "sarah.wilson@example.com",
-      status: "rejected",
-      submittedAt: "2024-01-19 11:45:00",
-      documentType: "passport",
-      documentNumber: "PP901234",
-      country: "Australia",
-      riskScore: "high",
-      notes: "Document appears to be expired",
-    },
-  ]);
-
+  const [kycApplications, setKycApplications] = useState<any[]>([]);
   const [filterStatus, setFilterStatus] = useState("all");
-  const [selectedApplication, setSelectedApplication] = useState(null);
+  const [selectedApplication, setSelectedApplication] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [showModal, setShowModal] = useState(false);
+  const [modalAction, setModalAction] = useState<"approve" | "reject" | null>(
+    null,
+  );
+
+  useEffect(() => {
+    const fetchUsers = async () => {
+      setLoading(true);
+      const users = await getKYCUsers();
+      // Generate mock data for each user
+      const applications = users.map((user) => {
+        const documentType = randomFromArray(DOCUMENT_TYPES);
+        const documentNumber =
+          documentType === "passport"
+            ? `P${Math.floor(100000 + Math.random() * 900000)}`
+            : documentType === "driver_license"
+              ? `DL${Math.floor(100000 + Math.random() * 900000)}`
+              : `NID${Math.floor(100000 + Math.random() * 900000)}`;
+        return {
+          id: user.id,
+          userId: user.id,
+          userName: user.email.split("@")[0],
+          userEmail: user.email,
+          status: user.kyc_status,
+          submittedAt: randomDateThisMonth(),
+          documentType,
+          documentNumber,
+          country: "United States",
+          riskScore: randomFromArray(RISK_SCORES),
+          notes: "-",
+        };
+      });
+      setKycApplications(applications);
+      setLoading(false);
+    };
+    fetchUsers();
+  }, []);
 
   const filteredApplications = kycApplications.filter(
     (app) => filterStatus === "all" || app.status === filterStatus,
@@ -84,16 +80,22 @@ const KYCApproval = () => {
             Pending
           </span>
         );
-      case "approved":
+      case "verified":
         return (
           <span className="px-2 py-1 text-lg font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 rounded-full">
-            Approved
+            Verified
           </span>
         );
       case "rejected":
         return (
           <span className="px-2 py-1 text-lg font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400 rounded-full">
             Rejected
+          </span>
+        );
+      case "unverified":
+        return (
+          <span className="px-2 py-1 text-lg font-medium bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400 rounded-full">
+            Unverified
           </span>
         );
       default:
@@ -134,16 +136,49 @@ const KYCApproval = () => {
     }
   };
 
-  const handleApprove = (id: number) => {
-    setKycApplications((prev) =>
-      prev.map((app) => (app.id === id ? { ...app, status: "approved" } : app)),
-    );
+  const handleApprove = async (id: string) => {
+    setSelectedApplication(kycApplications.find((app) => app.id === id));
+    setModalAction("approve");
+    setShowModal(true);
   };
 
-  const handleReject = (id: number) => {
-    setKycApplications((prev) =>
-      prev.map((app) => (app.id === id ? { ...app, status: "rejected" } : app)),
-    );
+  const handleReject = async (id: string) => {
+    setSelectedApplication(kycApplications.find((app) => app.id === id));
+    setModalAction("reject");
+    setShowModal(true);
+  };
+
+  const handleConfirmAction = async () => {
+    if (!selectedApplication || !modalAction) return;
+    const id = selectedApplication.id;
+    if (modalAction === "approve") {
+      const success = await updateUserKYCStatus(id, "verified");
+      if (success) {
+        setKycApplications((prev) =>
+          prev.map((app) =>
+            app.id === id ? { ...app, status: "verified" } : app,
+          ),
+        );
+      }
+    } else if (modalAction === "reject") {
+      const success = await updateUserKYCStatus(id, "rejected");
+      if (success) {
+        setKycApplications((prev) =>
+          prev.map((app) =>
+            app.id === id ? { ...app, status: "rejected" } : app,
+          ),
+        );
+      }
+    }
+    setShowModal(false);
+    setSelectedApplication(null);
+    setModalAction(null);
+  };
+
+  const handleCancelAction = () => {
+    setShowModal(false);
+    setSelectedApplication(null);
+    setModalAction(null);
   };
 
   const statCardVariants = {
@@ -163,6 +198,16 @@ const KYCApproval = () => {
       transition: { duration: 0.7, delay: 0.8 + i * 0.15, ease: "easeOut" },
     }),
   };
+
+  if (loading) {
+    return (
+      <div className="container mx-auto px-4 py-8 text-lg md:text-xl">
+        <div className="flex items-center justify-center min-h-[400px]">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-600"></div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="container mx-auto px-4 py-8 text-lg md:text-xl">
@@ -213,7 +258,7 @@ const KYCApproval = () => {
           },
           {
             title: "Approved",
-            value: kycApplications.filter((app) => app.status === "approved")
+            value: kycApplications.filter((app) => app.status === "verified")
               .length,
             icon: (
               <CheckCircle className="w-6 h-6 text-green-600 dark:text-green-400" />
@@ -272,7 +317,7 @@ const KYCApproval = () => {
           >
             <option value="all">All Applications</option>
             <option value="pending">Pending</option>
-            <option value="approved">Approved</option>
+            <option value="verified">Verified</option>
             <option value="rejected">Rejected</option>
           </select>
         </div>
@@ -319,13 +364,10 @@ const KYCApproval = () => {
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div>
                       <div className="text-lg font-medium text-gray-900 dark:text-white">
-                        {application.userName}
-                      </div>
-                      <div className="text-lg text-gray-500 dark:text-gray-400">
                         {application.userEmail}
                       </div>
-                      <div className="text-base text-gray-400 dark:text-gray-500">
-                        {application.country}
+                      <div className="text-lg text-gray-500 dark:text-gray-400">
+                        US
                       </div>
                     </div>
                   </td>
@@ -352,26 +394,35 @@ const KYCApproval = () => {
                     <div className="flex items-center justify-end space-x-2">
                       <button
                         className="p-1 text-gray-400 hover:text-blue-600 dark:hover:text-blue-400"
-                        onClick={() => setSelectedApplication(application)}
+                        onClick={() => {
+                          setSelectedApplication(application);
+                          setModalAction(null); // Ensure no modal action is set
+                          setShowModal(false); // Ensure modal is closed
+                        }}
                       >
                         <Eye className="w-4 h-4" />
                       </button>
-                      {application.status === "pending" && (
-                        <>
-                          <button
-                            className="p-1 text-gray-400 hover:text-green-600 dark:hover:text-green-400"
-                            onClick={() => handleApprove(application.id)}
-                          >
-                            <CheckCircle className="w-4 h-4" />
-                          </button>
-                          <button
-                            className="p-1 text-gray-400 hover:text-red-600 dark:hover:text-red-400"
-                            onClick={() => handleReject(application.id)}
-                          >
-                            <XCircle className="w-4 h-4" />
-                          </button>
-                        </>
-                      )}
+                      {/* Always show approve/reject buttons */}
+                      <button
+                        className="p-1 text-gray-400 hover:text-green-600 dark:hover:text-green-400"
+                        onClick={() => {
+                          setSelectedApplication(application);
+                          setModalAction("approve");
+                          setShowModal(true);
+                        }}
+                      >
+                        <CheckCircle className="w-4 h-4" />
+                      </button>
+                      <button
+                        className="p-1 text-gray-400 hover:text-red-600 dark:hover:text-red-400"
+                        onClick={() => {
+                          setSelectedApplication(application);
+                          setModalAction("reject");
+                          setShowModal(true);
+                        }}
+                      >
+                        <XCircle className="w-4 h-4" />
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -382,7 +433,7 @@ const KYCApproval = () => {
       </motion.div>
 
       {/* Application Details Modal */}
-      {selectedApplication && (
+      {selectedApplication && !showModal && !modalAction && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white dark:bg-gray-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
             <div className="p-6">
@@ -505,6 +556,64 @@ const KYCApproval = () => {
           </div>
         </div>
       )}
+      {/* Confirmation Modal */}
+      <AnimatePresence>
+        {showModal && selectedApplication && modalAction && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+            onClick={handleCancelAction}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-2xl max-w-md w-full mx-4"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="text-center">
+                <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 dark:bg-red-900/30 mb-4">
+                  {modalAction === "reject" ? (
+                    <XCircle className="h-6 w-6 text-red-600 dark:text-red-400" />
+                  ) : (
+                    <CheckCircle className="h-6 w-6 text-green-600 dark:text-green-400" />
+                  )}
+                </div>
+                <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+                  Confirm {modalAction === "reject" ? "Rejection" : "Approval"}
+                </h3>
+                <p className="text-lg text-gray-600 dark:text-gray-300 mb-6">
+                  Are you sure you want to {modalAction} KYC for user{" "}
+                  <span className="font-semibold text-gray-900 dark:text-white">
+                    {selectedApplication.userEmail}
+                  </span>
+                  ? This action cannot be undone.
+                </p>
+                <div className="flex space-x-3">
+                  <button
+                    onClick={handleCancelAction}
+                    className="flex-1 px-4 py-2 text-lg font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg transition-colors duration-200"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={handleConfirmAction}
+                    className={`flex-1 px-4 py-2 text-lg font-medium text-white rounded-lg transition-colors duration-200 ${
+                      modalAction === "reject"
+                        ? "bg-red-600 hover:bg-red-700"
+                        : "bg-green-600 hover:bg-green-700"
+                    }`}
+                  >
+                    {modalAction === "reject" ? "Reject" : "Approve"}
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
