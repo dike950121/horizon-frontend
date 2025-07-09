@@ -396,33 +396,38 @@ const KYCApproval = () => {
                         className="p-1 text-gray-400 hover:text-blue-600 dark:hover:text-blue-400"
                         onClick={() => {
                           setSelectedApplication(application);
-                          setModalAction(null); // Ensure no modal action is set
-                          setShowModal(false); // Ensure modal is closed
+                          setModalAction(null);
+                          setShowModal(false);
                         }}
                       >
                         <Eye className="w-4 h-4" />
                       </button>
-                      {/* Always show approve/reject buttons */}
-                      <button
-                        className="p-1 text-gray-400 hover:text-green-600 dark:hover:text-green-400"
-                        onClick={() => {
-                          setSelectedApplication(application);
-                          setModalAction("approve");
-                          setShowModal(true);
-                        }}
-                      >
-                        <CheckCircle className="w-4 h-4" />
-                      </button>
-                      <button
-                        className="p-1 text-gray-400 hover:text-red-600 dark:hover:text-red-400"
-                        onClick={() => {
-                          setSelectedApplication(application);
-                          setModalAction("reject");
-                          setShowModal(true);
-                        }}
-                      >
-                        <XCircle className="w-4 h-4" />
-                      </button>
+                      {/* Conditionally show approve/reject buttons based on kyc_status */}
+                      {(application.status === "pending" ||
+                        application.status === "unverified") && (
+                        <button
+                          className="p-1 text-gray-400 hover:text-green-600 dark:hover:text-green-400"
+                          onClick={() => {
+                            setSelectedApplication(application);
+                            setModalAction("approve");
+                            setShowModal(true);
+                          }}
+                        >
+                          <CheckCircle className="w-4 h-4" />
+                        </button>
+                      )}
+                      {application.status === "pending" && (
+                        <button
+                          className="p-1 text-gray-400 hover:text-red-600 dark:hover:text-red-400"
+                          onClick={() => {
+                            setSelectedApplication(application);
+                            setModalAction("reject");
+                            setShowModal(true);
+                          }}
+                        >
+                          <XCircle className="w-4 h-4" />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>
