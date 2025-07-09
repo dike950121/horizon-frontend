@@ -1,30 +1,14 @@
 import { Menu } from "@/types/menu";
-import {
-  AlertCircle,
-  Briefcase,
-  Calculator,
-  DollarSign,
-  Handshake,
-  Home,
-  Lightbulb,
-  MapPin,
-  Newspaper,
-  Send,
-  User,
-  UserCheck,
-} from "lucide-react";
 
 export const menuData: Menu[] = [
   {
     id: 1,
-    icon: <AlertCircle />,
     title: "Fraud Alert",
     path: "/fraud-alert",
     newTab: false,
   },
   {
     id: 2,
-    icon: <Send />,
     title: "Send money",
     // path: "/",
     newTab: true,
@@ -57,14 +41,12 @@ export const menuData: Menu[] = [
   },
   {
     id: 3,
-    icon: <DollarSign />,
     title: "Receive Money",
     path: "/receive-money",
     newTab: false,
   },
   {
     id: 4,
-    icon: <Calculator />,
     title: "Rate Calculation",
     path: "/rate-calculation",
     newTab: false,
@@ -74,7 +56,6 @@ export const menuData: Menu[] = [
 export const menuData1: Menu[] = [
   {
     id: 5,
-    icon: <Home />,
     title: "Home About Us",
     // path: "/home",
     newTab: true,
@@ -125,7 +106,6 @@ export const menuData1: Menu[] = [
   },
   {
     id: 6,
-    icon: <Briefcase />,
     title: "Our Service",
     // path: "/our-service",
     newTab: true,
@@ -188,7 +168,6 @@ export const menuData1: Menu[] = [
   },
   {
     id: 7,
-    icon: <Lightbulb />,
     title: "Solutions",
     // path: "/solutions",
     newTab: true,
@@ -201,8 +180,8 @@ export const menuData1: Menu[] = [
       },
       {
         id: 72,
-        title: "Get Rewarded",
-        path: "/solutions/get-rewarded",
+        title: "Pay Groceries",
+        path: "/solutions/pay-groceries",
         newTab: false,
       },
       {
@@ -219,91 +198,56 @@ export const menuData1: Menu[] = [
       },
       {
         id: 75,
-        title: "Pay Groceries",
-        path: "/solutions/pay-groceries",
+        title: "Get Rewarded",
+        path: "/solutions/get-rewarded",
         newTab: false,
       },
       {
         id: 76,
-        title: "Compliance and Anti-Fraud",
-        path: "/solutions/compliance-and-anti-fraud",
-        newTab: false,
-      },
-      {
-        id: 77,
-        title: "Chat",
-        path: "/solutions/chat",
-        newTab: false,
-      },
-      {
-        id: 78,
         title: "Request a Call",
         path: "/solutions/request-a-call",
         newTab: false,
       },
       {
-        id: 79,
+        id: 77,
         title: "File a Complaint",
         path: "/solutions/file-a-complaint",
+        newTab: false,
+      },
+      {
+        id: 78,
+        title: "Compliance and Anti-Fraud",
+        path: "/solutions/compliance-and-anti-fraud",
+        newTab: false,
+      },
+      {
+        id: 79,
+        title: "Chat",
+        path: "/solutions/chat",
         newTab: false,
       },
     ],
   },
   {
     id: 8,
-    icon: <MapPin />,
-    title: "Locations",
-    newTab: false,
-    path: "/locations",
-  },
-  {
-    id: 9,
-    icon: <Handshake />,
-    title: "Community Connect",
-    // path: "/community-connect",
-    newTab: true,
-    submenu: [
-      {
-        id: 91,
-        title: "Business Partnership",
-        path: "/business-partnership",
-        newTab: false,
-      },
-      {
-        id: 92,
-        title: "Individual",
-        path: "/individual",
-        newTab: false,
-      },
-      {
-        id: 93,
-        title: "Agent",
-        path: "/agent",
-        newTab: false,
-      },
-    ],
-  },
-  {
-    id: 10,
-    icon: <UserCheck />,
-    title: "Work with Us",
+    title: "Work With Us",
     // path: "/work-with-us",
     newTab: true,
     submenu: [
       {
-        id: 101,
-        title: "Businesses",
-        path: "/businesses",
-        newTab: false,
-      },
-      {
-        id: 102,
+        id: 81,
         title: "Personal",
         path: "/personal",
         newTab: false,
       },
       {
-        id: 103,
+        id: 82,
+        title: "Businesses",
+        path: "/businesses",
+        newTab: false,
+      },
+      {
+        id: 83,
         title: "Become an Agent",
         path: "/become-an-agent",
         newTab: false,
@@ -311,10 +255,15 @@ export const menuData1: Menu[] = [
     ],
   },
   {
-    id: 11,
-    icon: <Newspaper />,
+    id: 9,
     title: "Media",
     path: "/media",
+    newTab: false,
+  },
+  {
+    id: 10,
+    title: "Transfer",
+    path: "/transfer",
     newTab: false,
   },
 ];

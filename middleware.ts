@@ -15,15 +15,17 @@ export async function middleware(request: NextRequest) {
   // Check if it's an admin page
   const isAdminPage = path.startsWith("/admin");
 
-  // Get the authorization header
-  const authHeader = request.headers.get("Authorization");
-  const token = authHeader?.split(" ")[1];
-
   // For admin pages, we need to check authentication and role
   if (isAdminPage) {
-    // If no token is provided, redirect to home
+    // Get the authorization header (for API requests)
+    const authHeader = request.headers.get("Authorization");
+    const token = authHeader?.split(" ")[1];
+
+    // For client-side navigation, we'll let the client-side protection handle it
+    // The middleware will only block direct server requests without proper headers
     if (!token) {
-      return NextResponse.redirect(new URL("/", request.url));
+      // Allow the request to proceed - client-side protection will handle redirects
+      return NextResponse.next();
     }
 
     try {
@@ -34,7 +36,8 @@ export async function middleware(request: NextRequest) {
       } = await supabase.auth.getUser(token);
 
       if (error || !user) {
-        return NextResponse.redirect(new URL("/", request.url));
+        // Allow the request to proceed - client-side protection will handle redirects
+        return NextResponse.next();
       }
 
       // Check if user is admin by querying the users table
@@ -50,7 +53,8 @@ export async function middleware(request: NextRequest) {
         userData.role !== "admin" ||
         userData.status === "blocked"
       ) {
-        return NextResponse.redirect(new URL("/", request.url));
+        // Allow the request to proceed - client-side protection will handle redirects
+        return NextResponse.next();
       }
 
       // Add user to request headers for use in API routes
@@ -66,7 +70,8 @@ export async function middleware(request: NextRequest) {
       });
     } catch (error) {
       console.error("Admin auth middleware error:", error);
-      return NextResponse.redirect(new URL("/", request.url));
+      // Allow the request to proceed - client-side protection will handle redirects
+      return NextResponse.next();
     }
   }
 

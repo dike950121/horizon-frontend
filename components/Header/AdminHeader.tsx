@@ -84,12 +84,9 @@ const AdminHeader = () => {
                     <div key={menuItem.id} className="relative group">
                       <Link
                         href={menuItem.path}
-                        className="flex items-center space-x-2.5 text-lg text-gray-700 dark:text-gray-200 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all duration-200 py-4 relative"
+                        className="text-lg text-gray-700 dark:text-gray-200 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all duration-200 py-4 relative"
                       >
-                        <span className="text-lg text-emerald-600 dark:text-emerald-400 transition-transform duration-200 group-hover:scale-110">
-                          {menuItem.icon}
-                        </span>
-                        <span className="font-medium relative">
+                        <span className="font-bold uppercase relative">
                           {menuItem.title}
                           <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-emerald-600 dark:bg-emerald-400 transition-all duration-200 group-hover:w-full"></span>
                         </span>

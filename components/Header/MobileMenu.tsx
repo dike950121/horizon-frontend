@@ -103,7 +103,7 @@ const MobileMenu = ({ isOpen, onClose, token }: MobileMenuProps) => {
                               <span className="text-xl text-emerald-600 dark:text-emerald-400">
                                 {menuItem.icon}
                               </span>
-                              <span className="font-medium">
+                              <span className="font-bold uppercase">
                                 {menuItem.title}
                               </span>
                             </div>
@@ -120,7 +120,7 @@ const MobileMenu = ({ isOpen, onClose, token }: MobileMenuProps) => {
                                 <span className="text-xl text-emerald-600 dark:text-emerald-400">
                                   {menuItem.icon}
                                 </span>
-                                <span className="font-medium">
+                                <span className="font-bold uppercase">
                                   {menuItem.title}
                                 </span>
                               </div>
@@ -190,14 +190,9 @@ const MobileMenu = ({ isOpen, onClose, token }: MobileMenuProps) => {
                             className="flex items-center justify-between p-3 rounded-xl text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors duration-200"
                             onClick={onClose}
                           >
-                            <div className="flex items-center gap-3">
-                              <span className="text-xl text-emerald-600 dark:text-emerald-400">
-                                {menuItem.icon}
-                              </span>
-                              <span className="font-medium">
-                                {menuItem.title}
-                              </span>
-                            </div>
+                            <span className="font-bold uppercase">
+                              {menuItem.title}
+                            </span>
                           </Link>
                         ) : (
                           <div className="space-y-2">
@@ -207,14 +202,9 @@ const MobileMenu = ({ isOpen, onClose, token }: MobileMenuProps) => {
                               }
                               className="w-full flex items-center justify-between p-3 rounded-xl text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors duration-200"
                             >
-                              <div className="flex items-center gap-3">
-                                <span className="text-xl text-emerald-600 dark:text-emerald-400">
-                                  {menuItem.icon}
-                                </span>
-                                <span className="font-medium">
-                                  {menuItem.title}
-                                </span>
-                              </div>
+                              <span className="font-bold uppercase">
+                                {menuItem.title}
+                              </span>
                               {menuItem.submenu &&
                                 menuItem.submenu.length > 0 && (
                                   <ChevronDown

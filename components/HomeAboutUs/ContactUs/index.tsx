@@ -24,11 +24,11 @@ const ContactUsPage = () => {
               back to you soon!
             </p>
           </div>
-          <div className="grid gap-4 sm:gap-8 lg:grid-cols-3">
-            <div className="lg:col-span-2">
+          <div className="flex flex-col lg:flex-row gap-4 sm:gap-8 items-center justify-center">
+            <div className="w-full lg:w-auto">
               <ContactUsForm />
             </div>
-            <div className="lg:col-span-1">
+            <div className="w-full lg:w-auto">
               <ContactInformation />
             </div>
           </div>

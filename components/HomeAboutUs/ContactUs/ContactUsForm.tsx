@@ -74,7 +74,7 @@ const ContactUsForm = () => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.7, ease: "easeOut" }}
     >
-      <Card className="relative bg-white/95 dark:bg-gray-800/95 backdrop-blur-xl border border-gray-100/50 dark:border-gray-700/50 shadow-2xl rounded-2xl overflow-hidden max-w-full">
+      <Card className="relative bg-white/95 dark:bg-gray-800/95 backdrop-blur-xl border border-gray-100/50 dark:border-gray-700/50 shadow-2xl rounded-2xl overflow-hidden max-w-2xl mx-auto">
         {/* Colored accent bar */}
         <div className="absolute left-0 top-0 h-full w-2 bg-gradient-to-b from-emerald-500 to-emerald-400" />
         <CardContent className="p-4 sm:p-8 md:p-12">
