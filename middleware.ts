@@ -7,6 +7,10 @@ export async function middleware(request: NextRequest) {
   // Get the pathname of the request
   const path = request.nextUrl.pathname;
 
+  // Get the authorization header (for API requests)
+  const authHeader = request.headers.get("Authorization");
+  const token = authHeader?.split(" ")[1];
+
   // If it's a public path, allow the request
   if (publicPaths.includes(path)) {
     return NextResponse.next();
@@ -17,10 +21,6 @@ export async function middleware(request: NextRequest) {
 
   // For admin pages, we need to check authentication and role
   if (isAdminPage) {
-    // Get the authorization header (for API requests)
-    const authHeader = request.headers.get("Authorization");
-    const token = authHeader?.split(" ")[1];
-
     // For client-side navigation, we'll let the client-side protection handle it
     // The middleware will only block direct server requests without proper headers
     if (!token) {
