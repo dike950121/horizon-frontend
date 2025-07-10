@@ -162,7 +162,7 @@ export default function CurrencyCard() {
       router.push("/login");
     } else {
       setIsLoading(true);
-      const userData = await getUser(user);
+      // const userData = await getUser(user);
       setUserData(userData);
       setIsModalOpen(true);
       setIsLoading(false);
@@ -170,6 +170,7 @@ export default function CurrencyCard() {
   };
 
   const handleModal = async () => {
+    console.log(userData.kyc_status);
     if (userData.kyc_status === "verified") {
       router.push("/transfer");
       setIsModalOpen(false);
