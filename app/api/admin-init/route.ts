@@ -5,6 +5,14 @@ const DEFAULT_ADMIN_EMAIL = "admin@admin.com";
 const DEFAULT_ADMIN_PASSWORD = "123456";
 
 export async function POST() {
+  // Check if supabaseAdmin is available
+  if (!supabaseAdmin) {
+    return NextResponse.json(
+      { error: "Admin operations not available. Missing service role key." },
+      { status: 503 }
+    );
+  }
+
   // 1. Check if user exists in Auth
   console.log("Ensuring default admin...");
 

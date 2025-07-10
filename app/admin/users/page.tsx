@@ -12,9 +12,10 @@ import {
   CheckCircle,
   XCircle,
   AlertTriangle,
+  Plus,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
-import { getUsers, User, updateUserStatus, deleteUser } from "@/lib/user";
+import { motion, AnimatePresence, easeOut } from "framer-motion";
+import { getUsers, User, updateUserStatus, deleteUser, createUser, CreateUserData } from "@/lib/user";
 
 const UserManagement = () => {
   const [users, setUsers] = useState<User[]>([]);
@@ -26,6 +27,12 @@ const UserManagement = () => {
   const [actionType, setActionType] = useState<"block" | "unblock" | "delete">(
     "block",
   );
+  const [showAddUserModal, setShowAddUserModal] = useState(false);
+  const [newUserData, setNewUserData] = useState<CreateUserData>({
+    email: "",
+    password: "",
+  });
+  const [isCreatingUser, setIsCreatingUser] = useState(false);
 
   useEffect(() => {
     const fetchUsers = async () => {
@@ -114,6 +121,47 @@ const UserManagement = () => {
     setSelectedUser(null);
   };
 
+  const handleAddUser = () => {
+    setShowAddUserModal(true);
+  };
+
+  const handleCreateUser = async () => {
+    if (!newUserData.email || !newUserData.password) {
+      alert("Please fill in all fields");
+      return;
+    }
+
+    setIsCreatingUser(true);
+    try {
+      const result = await createUser(newUserData);
+      
+      if (result.success) {
+        // Refresh the users list
+        const usersData = await getUsers();
+        setUsers(usersData);
+        
+        // Reset form and close modal
+        setNewUserData({ email: "", password: "" });
+        setShowAddUserModal(false);
+        
+        // Show success message (you could use a toast here)
+        alert("User created successfully!");
+      } else {
+        alert(`Error creating user: ${result.error}`);
+      }
+    } catch (error) {
+      console.error("Error creating user:", error);
+      alert("An unexpected error occurred");
+    } finally {
+      setIsCreatingUser(false);
+    }
+  };
+
+  const handleCancelAddUser = () => {
+    setShowAddUserModal(false);
+    setNewUserData({ email: "", password: "" });
+  };
+
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "active":
@@ -177,7 +225,7 @@ const UserManagement = () => {
     visible: (i) => ({
       opacity: 1,
       y: 0,
-      transition: { duration: 0.7, delay: 0.2 + i * 0.15, ease: "easeOut" },
+      transition: { duration: 0.7, delay: 0.2 + i * 0.15, ease: easeOut },
     }),
   };
 
@@ -186,7 +234,7 @@ const UserManagement = () => {
     visible: (i) => ({
       opacity: 1,
       y: 0,
-      transition: { duration: 0.7, delay: 0.8 + i * 0.15, ease: "easeOut" },
+      transition: { duration: 0.7, delay: 0.8 + i * 0.15, ease: easeOut },
     }),
   };
 
@@ -207,7 +255,7 @@ const UserManagement = () => {
         className="mb-8 text-center"
         initial={{ opacity: 0, y: 40 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, ease: "easeOut" }}
+        transition={{ duration: 0.8, ease: easeOut }}
       >
         <motion.h1
           initial={{ opacity: 0, y: 20 }}
@@ -318,6 +366,13 @@ const UserManagement = () => {
               <option value="active">Active</option>
               <option value="blocked">Blocked</option>
             </select>
+            <button
+              onClick={handleAddUser}
+              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg transition-colors duration-200 flex items-center gap-2"
+            >
+              <Plus className="w-4 h-4" />
+              Add User
+            </button>
           </div>
         </div>
       </motion.div>
@@ -497,6 +552,81 @@ const UserManagement = () => {
                       : actionType === "block"
                         ? "Block"
                         : "Unblock"}
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Add User Modal */}
+      <AnimatePresence>
+        {showAddUserModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+            onClick={handleCancelAddUser}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-2xl max-w-md w-full mx-4"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="text-center">
+                <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-emerald-100 dark:bg-emerald-900/30 mb-4">
+                  <Users className="h-6 w-6 text-emerald-600 dark:text-emerald-400" />
+                </div>
+                <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+                  Add New User
+                </h3>
+                
+                <div className="space-y-4 text-left">
+                  <div>
+                    <label className="block text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      Email
+                    </label>
+                    <input
+                      type="email"
+                      value={newUserData.email}
+                      onChange={(e) => setNewUserData({ ...newUserData, email: e.target.value })}
+                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
+                      placeholder="user@example.com"
+                    />
+                  </div>
+                  
+                  <div>
+                    <label className="block text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      Password
+                    </label>
+                    <input
+                      type="password"
+                      value={newUserData.password}
+                      onChange={(e) => setNewUserData({ ...newUserData, password: e.target.value })}
+                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
+                      placeholder="Enter password"
+                    />
+                  </div>
+                </div>
+                
+                <div className="flex space-x-3 mt-6">
+                  <button
+                    onClick={handleCancelAddUser}
+                    disabled={isCreatingUser}
+                    className="flex-1 px-4 py-2 text-lg font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg transition-colors duration-200 disabled:opacity-50"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={handleCreateUser}
+                    disabled={isCreatingUser || !newUserData.email || !newUserData.password}
+                    className="flex-1 px-4 py-2 text-lg font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {isCreatingUser ? "Creating..." : "Create User"}
                   </button>
                 </div>
               </div>

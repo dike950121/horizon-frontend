@@ -13,6 +13,22 @@ If you're looking for a high-quality and visually appealing, feature-rich Next.j
 - TypeScript Support
 and Much More ...
 
+### 👥 User Management Features
+- **Admin Dashboard**: Complete user management interface
+- **User Creation**: Add new users with email and password
+- **User Status Management**: Block/unblock users
+- **KYC Management**: Handle Know Your Customer verification
+- **Risk Monitoring**: Monitor and manage security alerts
+- **Supabase Integration**: Full authentication and database integration
+
+### Environment Variables
+Make sure to set up the following environment variables for full functionality:
+```env
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
+```
+
 ### [🚀 View Demo](https://startup.nextjstemplates.com/)
 
 ### [📦 Download](https://nextjstemplates.com/templates/startup)

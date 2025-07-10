@@ -1,4 +1,4 @@
-import { supabase } from "./supabase/supabaseClient";
+import { supabase, supabaseAdmin } from "./supabase/supabaseClient";
 
 export const getUser = async (email: string) => {
   const { data, error } = await supabase
@@ -97,4 +97,61 @@ export const updateUserKYCStatus = async (
     return false;
   }
   return true;
+};
+
+export interface CreateUserData {
+  email: string;
+  password: string;
+}
+
+export const createUser = async (userData: CreateUserData): Promise<{ success: boolean; error?: string; user?: any }> => {
+  try {
+    // Check if supabaseAdmin is available
+    if (!supabaseAdmin) {
+      return { success: false, error: "Admin operations not available. Missing service role key." };
+    }
+
+    // First, create the user in Supabase Auth
+    const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
+      email: userData.email,
+      password: userData.password,
+      email_confirm: true, // Auto-confirm email
+    });
+
+    if (authError) {
+      console.error("Error creating user in auth:", authError);
+      return { success: false, error: authError.message };
+    }
+
+    if (!authData.user) {
+      return { success: false, error: "Failed to create user" };
+    }
+
+    // Then, insert the user into the users table
+    const { data: dbUserData, error: userError } = await supabase
+      .from("users")
+      .insert([
+        {
+          id: authData.user.id,
+          email: userData.email,
+          status: "active",
+          kyc_status: "unverified",
+          role: "user",
+        },
+      ])
+      .select()
+      .single();
+
+    if (userError) {
+      console.error("Error inserting user into users table:", userError);
+      // If user table insertion fails, we should clean up the auth user
+      await supabaseAdmin.auth.admin.deleteUser(authData.user.id);
+      return { success: false, error: userError.message };
+    }
+
+    return { success: true, user: dbUserData };
+  } catch (error) {
+    console.error("Error creating user:", error);
+    return { success: false, error: "An unexpected error occurred" };
+  }
 };

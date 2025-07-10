@@ -14,7 +14,7 @@ import {
   CheckCircle,
   XCircle,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, easeOut } from "framer-motion";
 
 const AdminDashboard = () => {
   const [stats, setStats] = useState({
@@ -67,7 +67,7 @@ const AdminDashboard = () => {
     visible: (i) => ({
       opacity: 1,
       y: 0,
-      transition: { duration: 0.7, delay: 0.2 + i * 0.15, ease: "easeOut" },
+      transition: { duration: 0.7, delay: 0.2 + i * 0.15, ease: easeOut },
     }),
   };
 
@@ -106,7 +106,7 @@ const AdminDashboard = () => {
     visible: (i) => ({
       opacity: 1,
       y: 0,
-      transition: { duration: 0.7, delay: 0.8 + i * 0.15, ease: "easeOut" },
+      transition: { duration: 0.7, delay: 0.8 + i * 0.15, ease: easeOut },
     }),
   };
 
@@ -153,7 +153,7 @@ const AdminDashboard = () => {
         className="mb-8 text-center"
         initial={{ opacity: 0, y: 40 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, ease: "easeOut" }}
+        transition={{ duration: 0.8, ease: easeOut }}
       >
         <motion.h1
           initial={{ opacity: 0, y: 20 }}
