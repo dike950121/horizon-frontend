@@ -3,8 +3,8 @@ import { Menu } from "@/types/menu";
 export const menuData: Menu[] = [
   {
     id: 1,
-    title: "Fraud Alert",
-    path: "/fraud-alert",
+    title: "Rate Calculation",
+    path: "/rate-calculation",
     newTab: false,
   },
   {
@@ -47,8 +47,8 @@ export const menuData: Menu[] = [
   },
   {
     id: 4,
-    title: "Rate Calculation",
-    path: "/rate-calculation",
+    title: "Fraud Alert",
+    path: "/fraud-alert",
     newTab: false,
   },
 ];

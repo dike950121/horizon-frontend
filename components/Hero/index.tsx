@@ -8,6 +8,8 @@ import { tokenAtom } from "@/utils/atom";
 import { motion } from "framer-motion";
 import { ArrowRight, Shield, Zap, Globe } from "lucide-react";
 import ContactUsPage from "../HomeAboutUs/ContactUs";
+import OurServicesPage from "../HomeAboutUs/OurServices";
+import CashPickupPage from "../OurService/CashPickup";
 
 const Hero = () => {
   const token = useAtomValue(tokenAtom);
@@ -121,6 +123,8 @@ const Hero = () => {
               </div>
             </div>
           </div>
+          <OurServicesPage />
+          <CashPickupPage />
           <ContactUsPage />
         </div>
       </div>
