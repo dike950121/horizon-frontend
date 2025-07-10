@@ -11,6 +11,7 @@ import MobileMenu from "./MobileMenu";
 import { motion, AnimatePresence } from "framer-motion";
 import { onSignOut } from "@/lib/auth";
 import AdminHeader from "./AdminHeader";
+import Image from "next/image";
 
 const Header = () => {
   const [token, setToken] = useAtom(tokenAtom);

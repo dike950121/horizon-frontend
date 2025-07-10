@@ -262,7 +262,7 @@ export const menuData1: Menu[] = [
   },
   {
     id: 10,
-    title: "Transfer",
+    title: "Track Transfers",
     path: "/transfer",
     newTab: false,
   },
