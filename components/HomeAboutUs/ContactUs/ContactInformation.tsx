@@ -42,12 +42,18 @@ const ContactInformation = () => {
               206 Lynnwood WA 98036
             </span>
           </div>
-          <Button
-            className="w-full mt-4 sm:mt-8 text-base sm:text-lg md:text-xl font-bold py-3 sm:py-4 bg-gradient-to-r from-emerald-500 to-emerald-400 hover:from-emerald-600 hover:to-emerald-500 transition-all duration-200 shadow-lg rounded-xl"
-            size="lg"
+          <motion.div
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 300 }}
           >
-            Get Started
-          </Button>
+            <Button
+              className="w-full mt-4 sm:mt-8 text-base sm:text-lg md:text-xl font-bold py-3 sm:py-4 bg-gradient-to-r from-emerald-500 to-emerald-400 hover:from-emerald-600 hover:to-emerald-500 transition-all duration-200 shadow-lg rounded-xl"
+              size="lg"
+            >
+              Get Started
+            </Button>
+          </motion.div>
         </CardContent>
       </Card>
     </motion.div>
