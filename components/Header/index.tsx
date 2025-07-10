@@ -101,13 +101,13 @@ const Header = () => {
                   href="/"
                   className="py-4 flex items-center gap-2 transition-all duration-300 hover:scale-105 hover:opacity-90"
                 >
-                  {/* <Image
+                  <Image
                     src="/images/logo/logo.png"
                     alt="Logo"
                     priority
                     width={40}
                     height={40}
-                  /> */}
+                  />
                   <h1 className="text-2xl md:text-3xl font-bold bg-gradient-to-r from-emerald-600 via-emerald-500 to-emerald-400 bg-clip-text text-transparent">
                     HZ
                   </h1>

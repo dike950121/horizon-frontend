@@ -8,14 +8,14 @@ const ServicesHero = () => (
     transition={{ duration: 0.8, ease: "easeOut" }}
     className="text-center mb-16"
   >
-    <motion.div
+    {/* <motion.div
       initial={{ opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.8, delay: 0.2 }}
       className="inline-flex items-center justify-center w-24 h-24 bg-gradient-to-r from-emerald-500 via-emerald-400 to-emerald-600 rounded-3xl mb-8 shadow-2xl"
     >
       <Briefcase className="w-12 h-12 text-white" />
-    </motion.div>
+    </motion.div> */}
     <motion.h1
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}

@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { onSignOut } from "@/lib/auth";
 import { useAtomValue } from "jotai";
 import { userAtom, userDataAtom } from "@/utils/atom";
+import Image from "next/image";
 
 interface MobileMenuProps {
   isOpen: boolean;
@@ -53,10 +54,23 @@ const MobileMenu = ({ isOpen, onClose, token }: MobileMenuProps) => {
         >
           <div className="flex flex-col h-full">
             {/* Header */}
-            <div className="flex items-center justify-between p-6 border-b border-gray-100 dark:border-gray-800">
-              <h1 className="text-3xl font-bold bg-gradient-to-r from-emerald-600 to-emerald-400 bg-clip-text text-transparent">
-                HZ
-              </h1>
+            <div className="flex items-center justify-between p-4 border-b border-gray-100 dark:border-gray-800">
+              <Link
+                href="/"
+                onClick={onClose}
+                className="flex items-center gap-2 transition-all duration-300 hover:scale-105 hover:opacity-90"
+              >
+                <Image
+                  src="/images/logo/logo.png"
+                  alt="Logo"
+                  priority
+                  width={40}
+                  height={40}
+                />
+                <h1 className="text-3xl font-bold bg-gradient-to-r from-emerald-600 to-emerald-400 bg-clip-text text-transparent">
+                  HZ
+                </h1>
+              </Link>
               <button
                 onClick={onClose}
                 className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-200"
