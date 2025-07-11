@@ -4,9 +4,10 @@ import { useEffect, useState, useRef } from "react";
 import ThemeToggler from "./ThemeToggler";
 import { menuData, menuData1 } from "./menuData";
 import { useAtom } from "jotai";
-import { tokenAtom, userDataAtom } from "@/utils/atom";
+import { tokenAtom, userDataAtom, viewModeAtom } from "@/utils/atom";
+import { useRouter } from "next/navigation";
 
-import { ChevronDown, LogOut, UserCheck2, User } from "lucide-react";
+import { ChevronDown, LogOut, UserCheck2, User, Shield } from "lucide-react";
 import MobileMenu from "./MobileMenu";
 import { motion, AnimatePresence } from "framer-motion";
 import { onSignOut } from "@/lib/auth";
@@ -14,8 +15,10 @@ import AdminHeader from "./AdminHeader";
 import Image from "next/image";
 
 const Header = () => {
+  const router = useRouter();
   const [token, setToken] = useAtom(tokenAtom);
   const [userData, setUserData] = useAtom(userDataAtom);
+  const [viewMode, setViewMode] = useAtom(viewModeAtom);
 
   // Add ref for header
   const headerRef = useRef(null);
@@ -75,8 +78,8 @@ const Header = () => {
     };
   }, []);
 
-  // If user is admin, render admin header (after all hooks are called)
-  if (token && userData && userData.role === "admin") {
+  // If user is admin and in admin view, render admin header (after all hooks are called)
+  if (token && userData && userData.role === "admin" && viewMode === "admin") {
     console.log("admin!!!!!!!!!!!!!!!!!!!");
     return <AdminHeader />;
   }
@@ -205,10 +208,22 @@ const Header = () => {
                             {userData && userData.email}
                           </span>
                           <span className="text-xs text-emerald-600 dark:text-emerald-400">
-                            Customer
+                            {userData && userData.role === "admin" ? "Admin" : "Customer"}
                           </span>
                         </div>
                       </div>
+                      {userData && userData.role === "admin" && (
+                        <button
+                          onClick={() => {
+                            setViewMode("admin");
+                            router.push("/admin");
+                          }}
+                          title="Switch to Admin View"
+                          className="p-2.5 cursor-pointer rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200"
+                        >
+                          <Shield className="w-5 h-5 text-gray-700 dark:text-gray-200" />
+                        </button>
+                      )}
                       <div
                         onClick={() => {
                           onSignOut();

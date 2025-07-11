@@ -1,13 +1,14 @@
 "use client";
 import Link from "next/link";
 import { adminMenuData } from "./adminMenuData";
-import { UserCheck2, LogOut, ChevronRight, Shield } from "lucide-react";
+import { UserCheck2, LogOut, ChevronRight, Shield, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { onSignOut } from "@/lib/auth";
-import { useAtomValue } from "jotai";
-import { userDataAtom } from "@/utils/atom";
+import { useAtomValue, useAtom } from "jotai";
+import { userDataAtom, viewModeAtom } from "@/utils/atom";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 
 interface AdminMobileMenuProps {
   isOpen: boolean;
@@ -17,6 +18,8 @@ interface AdminMobileMenuProps {
 
 const AdminMobileMenu = ({ isOpen, onClose, token }: AdminMobileMenuProps) => {
   const userData = useAtomValue(userDataAtom);
+  const [viewMode, setViewMode] = useAtom(viewModeAtom);
+  const router = useRouter();
 
   useEffect(() => {
     if (isOpen) {
@@ -117,7 +120,7 @@ const AdminMobileMenu = ({ isOpen, onClose, token }: AdminMobileMenuProps) => {
                 </div>
 
                 {/* Admin Actions */}
-                {/* <div className="space-y-6">
+                <div className="space-y-6">
                   <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                     Actions
                   </h2>
@@ -127,22 +130,25 @@ const AdminMobileMenu = ({ isOpen, onClose, token }: AdminMobileMenuProps) => {
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ duration: 0.3, delay: 0.4 }}
                     >
-                      <Link
-                        href="/"
-                        className="flex items-center justify-between p-3 rounded-xl text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors duration-200"
-                        onClick={onClose}
+                      <button
+                        onClick={() => {
+                          setViewMode("user");
+                          router.push("/");
+                          onClose();
+                        }}
+                        className="flex items-center justify-between p-3 rounded-xl text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors duration-200 w-full"
                       >
                         <div className="flex items-center gap-3">
                           <span className="text-xl text-blue-600 dark:text-blue-400">
-                            <UserCheck2 />
+                            <Users />
                           </span>
                           <span className="font-medium">Switch to User</span>
                         </div>
                         <ChevronRight className="w-5 h-5 text-gray-400" />
-                      </Link>
+                      </button>
                     </motion.li>
                   </ul>
-                </div> */}
+                </div>
               </div>
             </div>
 

@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { menuData, menuData1 } from "./menuData";
-import { UserCheck2, LogOut, ChevronRight, ChevronDown } from "lucide-react";
+import { UserCheck2, LogOut, ChevronRight, ChevronDown, Shield } from "lucide-react";
 import { getStorage } from "@/utils/storage";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { onSignOut } from "@/lib/auth";
-import { useAtomValue } from "jotai";
-import { userAtom, userDataAtom } from "@/utils/atom";
+import { useAtomValue, useAtom } from "jotai";
+import { userAtom, userDataAtom, viewModeAtom } from "@/utils/atom";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 
 interface MobileMenuProps {
   isOpen: boolean;
@@ -17,6 +18,8 @@ interface MobileMenuProps {
 
 const MobileMenu = ({ isOpen, onClose, token }: MobileMenuProps) => {
   const userData = useAtomValue(userDataAtom);
+  const [viewMode, setViewMode] = useAtom(viewModeAtom);
+  const router = useRouter();
 
   const [openDropdowns, setOpenDropdowns] = useState<{
     [key: string]: boolean;
@@ -295,19 +298,34 @@ const MobileMenu = ({ isOpen, onClose, token }: MobileMenuProps) => {
                         {userData.email}
                       </p>
                       <p className="text-sm text-emerald-600 dark:text-emerald-400">
-                        Customer
+                        {userData && userData.role === "admin" ? "Admin" : "Customer"}
                       </p>
                     </div>
                   </div>
-                  <button
-                    onClick={() => {
-                      onSignOut();
-                      onClose();
-                    }}
-                    className="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-200"
-                  >
-                    <LogOut className="w-5 h-5 text-gray-600 dark:text-gray-300" />
-                  </button>
+                  <div className="flex items-center gap-2">
+                    {userData && userData.role === "admin" && (
+                      <button
+                        onClick={() => {
+                          setViewMode("admin");
+                          router.push("/admin");
+                          onClose();
+                        }}
+                        title="Switch to Admin View"
+                        className="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-200"
+                      >
+                        <Shield className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                      </button>
+                    )}
+                    <button
+                      onClick={() => {
+                        onSignOut();
+                        onClose();
+                      }}
+                      className="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-200"
+                    >
+                      <LogOut className="w-5 h-5 text-gray-600 dark:text-gray-300" />
+                    </button>
+                  </div>
                 </div>
               )}
             </div>

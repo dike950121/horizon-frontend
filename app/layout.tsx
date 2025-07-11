@@ -11,7 +11,7 @@ import {
 } from "@/lib/supabase/supabaseClient";
 import { useEffect, useRef } from "react";
 import { useAtom } from "jotai";
-import { tokenAtom, userDataAtom } from "@/utils/atom";
+import { tokenAtom, userDataAtom, viewModeAtom } from "@/utils/atom";
 import { Providers } from "./providers";
 import { ToastContainer } from "react-toastify";
 import { getUser } from "@/lib/user";
@@ -29,6 +29,7 @@ export default function RootLayout({
 }) {
   const [token, setToken] = useAtom(tokenAtom);
   const [userData, setUserData] = useAtom(userDataAtom);
+  const [viewMode, setViewMode] = useAtom(viewModeAtom);
 
   const router = useRouter();
 
@@ -97,6 +98,7 @@ export default function RootLayout({
     if (userData && window.location.pathname === "/") {
       if (userData.role == "admin") {
         console.log("to admin!!!");
+        setViewMode("admin");
         router.push("/admin");
       }
     }

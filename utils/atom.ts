@@ -24,3 +24,4 @@ export const documentPreviewAtom = atom<string>("");
 export const fileStateItemsAtom = atom<FileStateItemProps[]>([]);
 export const uploadSpeedAtom = atom<number>(0);
 export const fileListAtom = atom<CustomFileProps[]>([]);
+export const viewModeAtom = atom<"admin" | "user">("user");

@@ -5,9 +5,10 @@ import { useEffect, useState, useRef } from "react";
 import ThemeToggler from "./ThemeToggler";
 import { adminMenuData } from "./adminMenuData";
 import { useAtom, useAtomValue } from "jotai";
-import { tokenAtom, userDataAtom } from "@/utils/atom";
+import { tokenAtom, userDataAtom, viewModeAtom } from "@/utils/atom";
+import { useRouter } from "next/navigation";
 
-import { ChevronDown, LogOut, Shield, User, Crown } from "lucide-react";
+import { ChevronDown, LogOut, Shield, User, Crown, Users } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { onSignOut } from "@/lib/auth";
 import AdminMobileMenu from "./AdminMobileMenu";
@@ -16,6 +17,8 @@ import Image from "next/image";
 const AdminHeader = () => {
   const [token, setToken] = useAtom(tokenAtom);
   const userData = useAtomValue(userDataAtom);
+  const [viewMode, setViewMode] = useAtom(viewModeAtom);
+  const router = useRouter();
 
   // Add ref for header
   const headerRef = useRef(null);
@@ -136,12 +139,16 @@ const AdminHeader = () => {
                           </span>
                         </div>
                       </div>
-                      {/* <Link
-                        href="/"
-                        className="text-sm text-gray-600 dark:text-gray-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all duration-200"
+                      <button
+                        onClick={() => {
+                          setViewMode("user");
+                          router.push("/");
+                        }}
+                        title="Switch to User View"
+                        className="p-2.5 cursor-pointer rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200"
                       >
-                        Switch to User
-                      </Link> */}
+                        <Users className="w-5 h-5 text-gray-700 dark:text-gray-200" />
+                      </button>
                       <div
                         onClick={() => {
                           onSignOut();
