@@ -95,10 +95,12 @@ export default function RootLayout({
 
   useEffect(() => {
     console.log(userData);
-    if (userData && window.location.pathname === "/") {
-      if (userData.role == "admin") {
-        console.log("to admin!!!");
-        setViewMode("admin");
+    if (userData && userData.role === "admin") {
+      console.log("Setting admin view mode for admin user");
+      setViewMode("admin");
+      // Only redirect to admin page if they're on the home page
+      if (window.location.pathname === "/") {
+        console.log("Redirecting admin to admin dashboard");
         router.push("/admin");
       }
     }
