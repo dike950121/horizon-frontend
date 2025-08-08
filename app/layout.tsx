@@ -54,7 +54,7 @@ export default function RootLayout({
       const { data: existCountryData } = await supabase
         .from("countries")
         .select("*");
-      if (existCountryData.length != 0) {
+      if (existCountryData && existCountryData.length !== 0) {
         return;
       }
       const countryData = await Promise.all(
