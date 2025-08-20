@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { CREATE_WEBSDK_URL, SUMSUB_APP_TOKEN } from "@/utils/config";
 import { generateAccessSig } from "@/utils/signature";
 
+// ✅ Add this line to fix Edge Runtime compatibility
+export const runtime = 'nodejs';
+
 export async function POST(request: Request) {
   try {
     const { userId } = await request.json();

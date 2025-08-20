@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/supabaseClient";
 
+// ✅ Add this line to fix Edge Runtime compatibility
+export const runtime = 'nodejs';
+
 const DEFAULT_ADMIN_EMAIL = "admin@admin.com";
 const DEFAULT_ADMIN_PASSWORD = "123456";
 

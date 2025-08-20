@@ -4,7 +4,6 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import ScrollToTop from "@/components/ScrollToTop";
 import "node_modules/react-modal-video/css/modal-video.css";
-import "../styles/globals.css";
 import {
   supabase,
   ensureDefaultAdminOnServer,
@@ -18,9 +17,9 @@ import { getUser } from "@/lib/user";
 import countries from "../json/countries.json";
 import { CURRENCYLAYER_ACCESS_KEY } from "@/utils/config";
 import { useRouter } from "next/navigation";
-
-// Add this block for server-side admin-init
-ensureDefaultAdminOnServer();
+import "../styles/globals.css";
+// Remove the top-level call that was breaking the UI
+// ensureDefaultAdminOnServer();
 
 export default function RootLayout({
   children,
@@ -91,7 +90,7 @@ export default function RootLayout({
     getCountryData();
 
     checkSession();
-  }, []);
+  }, [setToken, setUserData]);
 
   useEffect(() => {
     console.log(userData);
@@ -103,6 +102,14 @@ export default function RootLayout({
         console.log("Redirecting admin to admin dashboard");
         router.push("/admin");
       }
+    }
+  }, [userData, setViewMode, router]);
+
+  // Add admin initialization in a separate useEffect to prevent UI blocking
+  useEffect(() => {
+    // Only run admin initialization once and only if we have admin access
+    if (userData?.role === "admin") {
+      ensureDefaultAdminOnServer();
     }
   }, [userData]);
 

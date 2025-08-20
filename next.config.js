@@ -19,6 +19,16 @@ const nextConfig = {
       },
     ],
   },
+
+  // ✅ Add this to reduce webpack warnings
+  webpack: (config, { isServer }) => {
+    // Ignore critical dependency warnings for Supabase
+    config.ignoreWarnings = [
+      /Critical dependency: the request of a dependency is an expression/,
+    ];
+    
+    return config;
+  },
 };
 
 export default nextConfig;

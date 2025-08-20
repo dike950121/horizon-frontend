@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase/supabaseClient";
 
+// ✅ Add this line to fix Edge Runtime compatibility
+export const runtime = 'nodejs';
+
 export async function POST(request: Request) {
   try {
     const requestData = await request.json();

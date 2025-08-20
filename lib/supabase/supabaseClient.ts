@@ -60,14 +60,49 @@ export async function refreshToken(): Promise<any> {
   return session?.access_token || "";
 }
 
+let adminInitRunning = false; // ✅ Add flag to prevent multiple calls
+
+interface SupabaseUser {
+  id: string;
+  email?: string;
+  role?: string;
+  status?: string;
+}
+
 export async function ensureDefaultAdminOnServer() {
+  if (adminInitRunning) {
+    console.log("Admin initialization already running, skipping...");
+    return;
+  }
+  
+  adminInitRunning = true;
   console.log("Ensuring default admin on server");
+  
   try {
-    await fetch(`${API_PORT}/admin-init`, {
-      method: "POST",
-    });
+    if (!supabaseAdmin) {
+      console.warn("Admin client not available");
+      return;
+    }
+    
+    // Check if admin exists
+    const { data: users, error } = await supabaseAdmin.auth.admin.listUsers();
+    if (error) throw error;
+    
+    // ✅ Quick fix: Use 'any' type to resolve the error
+    const adminExists = users?.users.find((u: any) => u.email === 'admin@admin.com');
+    if (!adminExists) {
+      await supabaseAdmin.auth.admin.createUser({
+        email: 'admin@admin.com',
+        password: '123456',
+        email_confirm: true,
+      });
+      console.log("✅ Default admin created successfully");
+    } else {
+      console.log("✅ Admin already exists");
+    }
   } catch (e) {
-    // Optionally log error
-    console.error("Error ensuring default admin:", e);
+    console.error("❌ Admin init error:", e);
+  } finally {
+    adminInitRunning = false;
   }
 }
