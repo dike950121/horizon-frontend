@@ -115,24 +115,60 @@ export const login = async (credentials: LoginCredentials) => {
 };
 
 export const register = async (credentials: RegisterCredentials) => {
+  console.log("🚀 [REGISTRATION] Starting registration process...");
+  console.log("📝 [REGISTRATION] Credentials received:", { 
+    email: credentials.email, 
+    passwordLength: credentials.password?.length || 0 
+  });
+
   try {
-    const response = await fetch("/api/auth/register", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(credentials),
+    console.log("🔗 [REGISTRATION] Attempting to create Supabase user...");
+    
+    // Use Supabase directly instead of non-existent API route
+    const { data, error } = await supabase.auth.signUp({
+      email: credentials.email,
+      password: credentials.password,
+      options: {
+        emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback`
+      }
     });
 
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error?.error || "Registration failed");
+    if (error) {
+      console.error("❌ [REGISTRATION] Supabase signup error:", error);
+      throw new Error(error.message || "Registration failed");
     }
 
-    const data = await response.json();
-    return data;
+    if (data.user) {
+      console.log("✅ [REGISTRATION] User created successfully:", {
+        userId: data.user.id,
+        email: data.user.email,
+        emailConfirmed: data.user.email_confirmed_at
+      });
+    }
+
+    if (data.session) {
+      console.log("🔑 [REGISTRATION] Session created:", {
+        accessToken: data.session.access_token ? "Present" : "Missing",
+        refreshToken: data.session.refresh_token ? "Present" : "Missing"
+      });
+    }
+
+    console.log("📧 [REGISTRATION] Email confirmation sent to:", credentials.email);
+    
+    return {
+      success: true,
+      user: data.user,
+      session: data.session,
+      message: "Registration successful! Please check your email to confirm your account."
+    };
+
   } catch (error) {
-    console.error("Registration error:", error);
+    console.error("💥 [REGISTRATION] Critical error:", error);
+    console.error("📚 [REGISTRATION] Error details:", {
+      name: error.name,
+      message: error.message,
+      stack: error.stack?.split('\n').slice(0, 3).join('\n')
+    });
     throw error;
   }
 };

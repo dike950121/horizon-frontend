@@ -8,7 +8,7 @@ export const googleSignIn = async () => {
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
-      redirectTo: `${SITE_URL}/callback`,
+      redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/callback`,
       queryParams: {
         access_type: "offline",
         prompt: "consent",
@@ -64,7 +64,7 @@ export const signUpNewUser = async ({ email, password }: any) => {
       email: email,
       password: password,
       options: {
-        emailRedirectTo: `${SITE_URL}/callback`,
+        emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback`,
       },
     });
 

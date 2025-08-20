@@ -25,6 +25,32 @@ const CallbackContent = () => {
   useEffect(() => {
     const handleCallback = async () => {
       try {
+        // Get URL parameters for email confirmation
+        const token = searchParams.get('token');
+        const type = searchParams.get('type');
+        
+        console.log("🔍 [CALLBACK] URL params:", { token, type });
+
+        if (token && type === 'signup') {
+          console.log("📧 [CALLBACK] Processing email confirmation...");
+          
+          // Handle email confirmation
+          const { data, error } = await supabase.auth.verifyOtp({
+            token_hash: token,
+            type: 'signup'
+          });
+
+          if (error) {
+            console.error("❌ [CALLBACK] Email confirmation failed:", error);
+            setStatus("error");
+            setMessage("Email confirmation failed. Please try again.");
+            return;
+          }
+
+          console.log("✅ [CALLBACK] Email confirmed successfully");
+        }
+
+        // Continue with existing session handling
         const { data, errorType } = await getSession();
 
         if (errorType === "blocked") {
@@ -66,8 +92,9 @@ const CallbackContent = () => {
           router.push("/");
         }
       } catch (error) {
-        console.error("Authentication error:", error);
-        return setStatus("error");
+        console.error("💥 [CALLBACK] Error:", error);
+        setStatus("error");
+        setMessage("An error occurred during verification.");
       }
     };
 

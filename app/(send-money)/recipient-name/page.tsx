@@ -67,7 +67,8 @@ export default function RecipientNamePage() {
     }
   }, [userData, router]);
 
-  console.log(userData?.id);
+  // Remove unnecessary console.log
+  // console.log(userData?.id);
 
   const [recipients, setRecipients] = useState<Recipient[]>([]);
   const [loading, setLoading] = useState(true);

@@ -80,7 +80,6 @@ const Header = () => {
 
   // If user is admin and in admin view, render admin header (after all hooks are called)
   if (token && userData && userData.role === "admin" && viewMode === "admin") {
-    console.log("admin!!!!!!!!!!!!!!!!!!!");
     return <AdminHeader />;
   }
 

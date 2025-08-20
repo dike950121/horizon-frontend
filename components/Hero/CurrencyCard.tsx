@@ -16,7 +16,7 @@ import { tokenAtom, userAtom, userDataAtom } from "@/utils/atom";
 import { KYCStatusModal } from "./KYCStatusModal";
 import { getUser } from "@/lib/user";
 import { getKycUrl } from "@/lib/kyc";
-import { supabase } from "@/lib/supabase/supabaseClient";
+import { getCountriesData, type Country } from "@/utils/countries";
 
 // Skeleton Loader Component
 const SkeletonCard = () => (
@@ -46,9 +46,9 @@ export default function CurrencyCard() {
   const [convertedAmount, setConvertedAmount] = useState("0.00");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [countryData, setCountryData] = useState([]);
+  const [countryData, setCountryData] = useState<Country[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [filteredCountries, setFilteredCountries] = useState([]);
+  const [filteredCountries, setFilteredCountries] = useState<Country[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState(-1);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -65,30 +65,33 @@ export default function CurrencyCard() {
     effectRun.current = true;
     const getCountryData = async () => {
       try {
-        const { data, error } = await supabase
-          .from("countries")
-          .select("*")
-          .order("name", { ascending: true });
-        if (error) throw error;
+        const data = await getCountriesData();
         setCountryData(data);
         setFetchError("");
+        
+        // Set default selected country if data is available
+        if (data.length > 0 && !data.find(c => c.name === selectedCountry)) {
+          setSelectedCountry(data[0].name);
+        }
       } catch (error) {
+        console.error("Error fetching country data:", error);
         setFetchError("Failed to load currency data. Please try again.");
         setCountryData([]);
       }
     };
 
     getCountryData();
-  }, []);
+  }, [selectedCountry]);
 
   useEffect(() => {
-    if (selectedCountry && usdAmount && countryData.length != 0) {
-      // const rate = exchangeRates[selectedCountry]?.promoRate || 1;
-      const rate = countryData.find((c) => c.name === selectedCountry).rate;
-      console.log(rate);
-      const amount = Number.parseFloat(usdAmount) || 0;
-      const converted = (amount * rate).toFixed(2);
-      setConvertedAmount(converted);
+    if (selectedCountry && usdAmount && countryData.length > 0) {
+      const selectedCountryData = countryData.find((c) => c.name === selectedCountry);
+      if (selectedCountryData) {
+        const rate = selectedCountryData.rate;
+        const amount = Number.parseFloat(usdAmount) || 0;
+        const converted = (amount * rate).toFixed(2);
+        setConvertedAmount(converted);
+      }
     }
   }, [selectedCountry, usdAmount, countryData]);
 
@@ -98,6 +101,8 @@ export default function CurrencyCard() {
         country.name.toLowerCase().includes(searchQuery.toLowerCase()),
       );
       setFilteredCountries(filtered);
+    } else {
+      setFilteredCountries([]);
     }
   }, [searchQuery, countryData]);
 
@@ -170,7 +175,8 @@ export default function CurrencyCard() {
   };
 
   const handleModal = async () => {
-    console.log(userData.kyc_status);
+    // Remove console.log statements
+    // console.log(userData.kyc_status);
     if (userData.kyc_status === "verified") {
       router.push("/transfer");
       setIsModalOpen(false);
@@ -199,6 +205,39 @@ export default function CurrencyCard() {
     setIsOpen(false);
     setFocusedIndex(-1);
     setSearchQuery(""); // Clear search input
+  };
+
+  const getCurrencyFromCountry = (countryName: string) => {
+    // Map country names to currencies since the currencies column doesn't exist in the database
+    const currencyMap: { [key: string]: string } = {
+      'United States': 'USD',
+      'Canada': 'CAD',
+      'United Kingdom': 'GBP',
+      'Eurozone': 'EUR',
+      'Japan': 'JPY',
+      'Afghanistan': 'AFN',
+      'Albania': 'ALL',
+      'Algeria': 'DZD',
+      'Argentina': 'ARS',
+      'Australia': 'AUD',
+      'Brazil': 'BRL',
+      'China': 'CNY',
+      'France': 'EUR',
+      'Germany': 'EUR',
+      'India': 'INR',
+      'Italy': 'EUR',
+      'Mexico': 'MXN',
+      'Netherlands': 'EUR',
+      'Russia': 'RUB',
+      'South Africa': 'ZAR',
+      'South Korea': 'KRW',
+      'Spain': 'EUR',
+      'Sweden': 'SEK',
+      'Switzerland': 'CHF',
+      'Turkey': 'TRY'
+    };
+    
+    return currencyMap[countryName] || 'N/A';
   };
 
   return (
@@ -366,7 +405,7 @@ export default function CurrencyCard() {
                       <div className="flex items-center justify-between">
                         <span className="text-lg font-bold text-emerald-800 dark:text-emerald-200">
                           1 USD = {selectedCountryData.rate.toFixed(5)}{" "}
-                          {selectedCountry}
+                          {selectedCountryData.name}
                         </span>
                       </div>
                     </CardContent>
@@ -396,7 +435,8 @@ export default function CurrencyCard() {
                           className="object-cover"
                         />
                         <span className="text-lg font-bold text-gray-800 dark:text-gray-100">
-                          {selectedCountryData?.currencies}
+                          {/* Use a fallback currency since currencies column doesn't exist */}
+                          {getCurrencyFromCountry(selectedCountryData?.name || '')}
                         </span>
                       </div>
                     </div>

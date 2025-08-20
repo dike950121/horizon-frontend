@@ -1,108 +1,71 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient } from '@supabase/supabase-js'
 
-import { onSignOut } from "../auth";
-import { API_PORT } from "@/utils/config";
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-const supabaseServiceRoleKey =
-  process.env.NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY;
+// Create a single instance for client-side use
+export const supabase = createClient(supabaseUrl, supabaseAnonKey)
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error("Missing Supabase environment variables");
-}
-
-if (!supabaseServiceRoleKey) {
-  console.warn("Missing Supabase service role key. Admin operations may not work.");
-}
-
-export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-  auth: {
-    autoRefreshToken: true,
-    persistSession: true,
-    detectSessionInUrl: true,
-  },
-});
-
-export const supabaseAdmin = supabaseServiceRoleKey 
-  ? createClient(supabaseUrl, supabaseServiceRoleKey, {
-  auth: {
-    autoRefreshToken: false,
-    persistSession: false,
-    detectSessionInUrl: false,
-  },
+// Create admin instance for server-side operations (only if service key exists)
+export const supabaseAdmin = supabaseServiceKey 
+  ? createClient(supabaseUrl, supabaseServiceKey, {
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false
+      }
     })
-  : null;
+  : null
 
-/**
- * Refreshes the access token using the refresh token stored in local storage.
- *
- * @returns {Promise<any>}
- */
-export async function refreshToken(): Promise<any> {
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
+// Export the client instance
+export default supabase
 
-  if (session) {
-    const { data, error } = await supabase.auth.refreshSession({
-      refresh_token: session.refresh_token,
-    });
-
-    if (error) {
-      console.error("Error refreshing token:", error);
-      onSignOut();
-    }
-  } else {
-    console.error("No refresh token found");
-    onSignOut();
-  }
-  return session?.access_token || "";
-}
-
-let adminInitRunning = false; // ✅ Add flag to prevent multiple calls
-
-interface SupabaseUser {
-  id: string;
-  email?: string;
-  role?: string;
-  status?: string;
-}
-
-export async function ensureDefaultAdminOnServer() {
-  if (adminInitRunning) {
-    console.log("Admin initialization already running, skipping...");
-    return;
-  }
-  
-  adminInitRunning = true;
-  console.log("Ensuring default admin on server");
-  
+// Token refresh function
+export const refreshToken = async () => {
   try {
-    if (!supabaseAdmin) {
-      console.warn("Admin client not available");
-      return;
-    }
-    
-    // Check if admin exists
-    const { data: users, error } = await supabaseAdmin.auth.admin.listUsers();
-    if (error) throw error;
-    
-    // ✅ Quick fix: Use 'any' type to resolve the error
-    const adminExists = users?.users.find((u: any) => u.email === 'admin@admin.com');
-    if (!adminExists) {
-      await supabaseAdmin.auth.admin.createUser({
-        email: 'admin@admin.com',
-        password: '123456',
+    const { data: { session }, error } = await supabase.auth.refreshSession()
+    if (error) throw error
+    return session
+  } catch (error) {
+    console.error('Error refreshing token:', error)
+    return null
+  }
+}
+
+// Function to ensure default admin user exists (only if admin client exists)
+export const ensureDefaultAdminOnServer = async () => {
+  if (!supabaseAdmin) {
+    console.warn('Admin client not available - service role key missing')
+    return
+  }
+
+  try {
+    // Check if admin user exists
+    const { data: existingAdmin } = await supabaseAdmin
+      .from('users')
+      .select('*')
+      .eq('role', 'admin')
+      .limit(1)
+
+    if (!existingAdmin || existingAdmin.length === 0) {
+      // Create default admin user if none exists
+      const { error } = await supabaseAdmin.auth.admin.createUser({
+        email: 'admin@horizon.com',
+        password: 'admin123456',
         email_confirm: true,
-      });
-      console.log("✅ Default admin created successfully");
-    } else {
-      console.log("✅ Admin already exists");
+        user_metadata: {
+          role: 'admin',
+          name: 'Default Admin'
+        }
+      })
+
+      if (error) {
+        console.error('Error creating default admin:', error)
+      } else {
+        console.log('Default admin user created successfully')
+      }
     }
-  } catch (e) {
-    console.error("❌ Admin init error:", e);
-  } finally {
-    adminInitRunning = false;
+  } catch (error) {
+    console.error('Error ensuring default admin:', error)
   }
 }

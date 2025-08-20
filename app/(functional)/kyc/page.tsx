@@ -205,7 +205,6 @@ const KYCUpload = () => {
             <div
               onClick={() => {
                 window.location.href = "/transfer";
-                console.log("hello");
               }}
               className="p-2.5 cursor-pointer rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200"
             >

@@ -174,31 +174,64 @@ export default function RegistrationForm({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    console.log("🎯 [FORM] Registration form submitted");
+    console.log("📋 [FORM] Form data:", {
+      email: formData.username,
+      passwordLength: formData.password?.length || 0,
+      confirmPasswordLength: formData.password?.length || 0,
+      termsAccepted: true // Assuming terms are always accepted for now
+    });
 
-    if (!validateForm()) {
+    // Validation logging
+    if (!formData.username || !formData.password) {
+      console.warn("⚠️ [FORM] Missing required fields");
       return;
     }
 
+    if (formData.password.length < 6) {
+      console.warn("⚠️ [FORM] Password too short");
+      setErrors((prev) => ({ ...prev, password: "Password must be at least 6 characters" }));
+      return;
+    }
+
+    console.log("✅ [FORM] Validation passed, proceeding with registration...");
+    
     setIsLoading(true);
     setErrors({});
 
-    const data = await signUpNewUser({
-      email: formData.username,
-      password: formData.password,
-    });
+    try {
+      console.log("🔄 [FORM] Calling registration API...");
+      
+      const result = await register({ email: formData.username, password: formData.password });
+      
+      console.log("🎉 [FORM] Registration successful:", result);
+      
+      // Handle success (redirect, show message, etc.)
+      if (result.success) {
+        onToast({
+          type: "success",
+          message:
+            "Registration successful. Please check your email for verification.",
+        });
 
-    if (data) {
-      onToast({
-        type: "success",
-        message:
-          "Registration successful. Please check your email for verification.",
+        onRegistrationSuccess?.();
+        router.push(redirectPath);
+      }
+      
+    } catch (error) {
+      console.error("💥 [FORM] Registration failed:", error);
+      console.error("📚 [FORM] Error details:", {
+        name: error.name,
+        message: error.message,
+        stack: error.stack?.split('\n').slice(0, 3).join('\n')
       });
-
-      onRegistrationSuccess?.();
-      router.push(redirectPath);
+      
+      setErrors((prev) => ({ ...prev, general: error.message || "Registration failed. Please try again." }));
+    } finally {
+      console.log("🏁 [FORM] Registration process completed");
+      setIsLoading(false);
     }
-
-    setIsLoading(false);
   };
 
   return (
