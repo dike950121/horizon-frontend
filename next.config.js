@@ -1,33 +1,50 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  reactStrictMode: true,
-  // Your other Next.js config options here
-  // For example:
   images: {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "upload.wikimedia.org",
-      },
-      {
-        protocol: "https",
         hostname: "flagcdn.com",
+        port: "",
+        pathname: "/**",
       },
       {
         protocol: "https",
-        hostname: "example.com",
+        hostname: "restcountries.com",
+        port: "",
+        pathname: "/**",
       },
     ],
   },
-
-  // ✅ Add this to reduce webpack warnings
-  webpack: (config, { isServer }) => {
-    // Ignore critical dependency warnings for Supabase
-    config.ignoreWarnings = [
-      /Critical dependency: the request of a dependency is an expression/,
+  async headers() {
+    return [
+      {
+        source: "/(.*)",
+        headers: [
+          {
+            key: "X-Frame-Options",
+            value: "DENY",
+          },
+          {
+            key: "X-Content-Type-Options",
+            value: "nosniff",
+          },
+          {
+            key: "Referrer-Policy",
+            value: "origin-when-cross-origin",
+          },
+        ],
+      },
     ];
-    
-    return config;
+  },
+  // Add timeout configuration for external API calls
+  async rewrites() {
+    return [
+      {
+        source: "/api/external/:path*",
+        destination: "/api/proxy/:path*",
+      },
+    ];
   },
 };
 

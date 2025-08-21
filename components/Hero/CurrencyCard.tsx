@@ -15,8 +15,8 @@ import { useAtomValue, useAtom } from "jotai";
 import { tokenAtom, userAtom, userDataAtom } from "@/utils/atom";
 import { KYCStatusModal } from "./KYCStatusModal";
 import { getUser } from "@/lib/user";
-import { getKycUrl } from "@/lib/kyc";
-import { getCountriesData, type Country } from "@/utils/countries";
+
+import { getCountriesData, type Country, getFlagImageProps } from "@/utils/countries";
 
 // Skeleton Loader Component
 const SkeletonCard = () => (
@@ -175,22 +175,18 @@ export default function CurrencyCard() {
   };
 
   const handleModal = async () => {
-    // Remove console.log statements
-    // console.log(userData.kyc_status);
+    // Handle different KYC statuses
     if (userData.kyc_status === "verified") {
+      // User is verified, redirect to transfer page
       router.push("/transfer");
       setIsModalOpen(false);
+    } else if (userData.kyc_status === "pending") {
+      // KYC is pending, redirect to KYC page to check status
+      router.push("/kyc");
+      setIsModalOpen(false);
     } else {
-      try {
-        const kycUrl = await getKycUrl(userData.id);
-        if (kycUrl?.url) {
-          window.location.href = kycUrl.url;
-        } else {
-          console.error("No KYC URL received");
-        }
-      } catch (error) {
-        console.error("Failed to get KYC URL:", error);
-      }
+      // User needs to complete KYC verification
+      router.push("/kyc");
       setIsModalOpen(false);
     }
   };
@@ -371,11 +367,8 @@ export default function CurrencyCard() {
                       </div>
                       <div className="flex items-center gap-3 ml-4">
                         <Image
-                          src="https://flagcdn.com/w320/us.png"
+                          {...getFlagImageProps('us', 32)}
                           alt="US"
-                          width={32}
-                          height={32}
-                          className="object-cover"
                         />
                         <span className="text-lg font-bold text-gray-800 dark:text-gray-100">
                           USD
@@ -428,11 +421,8 @@ export default function CurrencyCard() {
                       </div>
                       <div className="flex items-center gap-3 ml-4">
                         <Image
-                          src={selectedCountryData?.flag}
-                          alt={selectedCountryData?.name}
-                          width={32}
-                          height={32}
-                          className="object-cover"
+                          {...getFlagImageProps(selectedCountryData?.name?.toLowerCase().slice(0, 2) || 'us', 32)}
+                          alt={selectedCountryData?.name || 'Country'}
                         />
                         <span className="text-lg font-bold text-gray-800 dark:text-gray-100">
                           {/* Use a fallback currency since currencies column doesn't exist */}

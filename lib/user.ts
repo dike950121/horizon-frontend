@@ -1,19 +1,100 @@
 import { supabase, supabaseAdmin } from "./supabase/supabaseClient";
 
+// Cache for user data to prevent multiple API calls
+const userCache = new Map<string, { data: any; timestamp: number }>();
+const CACHE_DURATION = 30000; // 30 seconds
+
 export const getUser = async (email: string) => {
-  const { data, error } = await supabase
-    .from("users")
-    .select("*")
-    .eq("email", email)
-    .single();
+  try {
+    // Check cache first
+    const cached = userCache.get(email);
+    if (cached && Date.now() - cached.timestamp < CACHE_DURATION) {
+      console.log("🔍 [USER] Using cached user data for email:", email);
+      return cached.data;
+    }
 
-  // console.error(error, data);
+    console.log("🔍 [USER] Fetching user data for email:", email);
+    
+    // First try with all columns, then fallback if some columns don't exist
+    let data, error;
+    
+    try {
+      const result = await supabase
+        .from("users")
+        .select("*")
+        .eq("email", email)
+        .single();
+      data = result.data;
+      error = result.error;
+    } catch (schemaError) {
+      console.warn("⚠️ [USER] Full schema query failed, trying minimal query:", schemaError);
+      
+      // Fallback to essential columns only
+      const result = await supabase
+        .from("users")
+        .select("id, email, role, created_at, updated_at")
+        .eq("email", email)
+        .single();
+      data = result.data;
+      error = result.error;
+      
+      // Add default values for missing columns
+      if (data) {
+        data.status = data.status || 'active';
+        data.kyc_status = data.kyc_status || 'unverified';
+        console.log("⚡ [USER] Using fallback defaults for missing columns");
+      }
+    }
 
-  if (error || !data) {
+    if (error) {
+      console.error("❌ [USER] Database query error:", {
+        message: error.message,
+        details: error.details,
+        hint: error.hint,
+        code: error.code,
+        table: "users",
+        email: email,
+        query: `SELECT * FROM users WHERE email = '${email}'`
+      });
+      
+      // Check for specific error types
+      if (error.code === 'PGRST116') {
+        console.error("🚨 [USER] CRITICAL: 'users' table does not exist in database!");
+      } else if (error.code === 'PGRST301') {
+        console.error("🚨 [USER] CRITICAL: No permission to access 'users' table!");
+      } else if (error.code === 'PGRST200') {
+        console.error("🚨 [USER] CRITICAL: No rows returned - user not found in database!");
+      }
+      
+      return null;
+    }
+
+    if (!data) {
+      console.warn("⚠️ [USER] No user data returned for email:", email);
+      return null;
+    }
+
+    console.log("✅ [USER] User data retrieved successfully:", {
+      id: data.id,
+      email: data.email,
+      status: data.status,
+      role: data.role,
+      kyc_status: data.kyc_status
+    });
+
+    // Cache the successful result
+    userCache.set(email, { data, timestamp: Date.now() });
+
+    return data;
+  } catch (error: any) {
+    console.error("💥 [USER] Unexpected error in getUser:", {
+      message: error.message,
+      stack: error.stack,
+      name: error.name,
+      email: email
+    });
     return null;
   }
-
-  return data;
 };
 
 export interface User {

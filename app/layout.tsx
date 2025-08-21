@@ -18,6 +18,8 @@ import countries from "../json/countries.json";
 import { CURRENCYLAYER_ACCESS_KEY } from "@/utils/config";
 import { useRouter } from "next/navigation";
 import "../styles/globals.css";
+import { fetchCountryData, fetchCurrencyRates } from "@/utils/api";
+import ErrorBoundary from "@/components/Common/ErrorBoundary";
 // Remove the top-level call that was breaking the UI
 // ensureDefaultAdminOnServer();
 
@@ -36,13 +38,21 @@ export default function RootLayout({
 
   useEffect(() => {
     const checkSession = async () => {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      if (session) {
-        setToken(session.access_token);
-        const userData = await getUser(session.user.email);
-        setUserData(userData);
+      // Only run this effect once
+      if (effectRun.current) return;
+      effectRun.current = true;
+      
+      try {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        if (session) {
+          setToken(session.access_token);
+          const userData = await getUser(session.user.email);
+          setUserData(userData);
+        }
+      } catch (error) {
+        console.error("Error checking session:", error);
       }
     };
 
@@ -51,6 +61,8 @@ export default function RootLayout({
 
   // Separate useEffect for country data to prevent blocking
   useEffect(() => {
+    // Only run this effect once
+    if (effectRun.current) return;
     getCountryData();
   }, []);
 
@@ -76,18 +88,11 @@ export default function RootLayout({
 
       console.log("Fetching countries data from external APIs...");
       
-      // Fetch country data from restcountries API
-      const countryData = await Promise.all(
+      // Fetch country data from restcountries API using our utility function
+      const countryData = await Promise.allSettled(
         countries.slice(0, 10).map(async (country) => { // Limit to first 10 countries for testing
           try {
-            const response = await fetch(
-              `https://restcountries.com/v3.1/name/${country}`,
-            );
-            if (!response.ok) {
-              console.warn(`Failed to fetch data for ${country}:`, response.status);
-              return null;
-            }
-            const data = await response.json();
+            const data = await fetchCountryData(country);
             if (!data || !data[0] || !data[0].flags) {
               console.warn(`Invalid data structure for ${country}:`, data);
               return null;
@@ -99,15 +104,17 @@ export default function RootLayout({
               // currencies: Object.keys(data[0].currencies)[0] || "USD",
               rate: 1, // Default rate
             };
-          } catch (error) {
-            console.warn(`Error fetching data for ${country}:`, error);
+          } catch (error: any) {
+            console.warn(`Error fetching data for ${country}:`, error.message);
             return null;
           }
-        }),
+        })
       );
-
-      // Filter out null values
-      const validCountryData = countryData.filter(country => country !== null);
+      
+      // Filter out failed requests and null values
+      const validCountryData = countryData
+        .filter(result => result.status === 'fulfilled' && result.value !== null)
+        .map(result => (result as PromiseFulfilledResult<any>).value);
       
       if (validCountryData.length === 0) {
         console.warn("No valid country data to insert");
@@ -117,22 +124,18 @@ export default function RootLayout({
       // Try to get currency rates if API key is available
       if (CURRENCYLAYER_ACCESS_KEY && CURRENCYLAYER_ACCESS_KEY !== "65bb5ab61f078605ef4b657827374273") {
         try {
-          const currencyResponse = await fetch(
-            `https://api.currencylayer.com/live?access_key=${CURRENCYLAYER_ACCESS_KEY}`,
-          );
+          const currencyData = await fetchCurrencyRates(CURRENCYLAYER_ACCESS_KEY);
           
-          if (currencyResponse.ok) {
-            const currencyData = (await currencyResponse.json()).quotes;
-            
+          if (currencyData && currencyData.quotes) {
             validCountryData.forEach((country) => {
               // Only update rate if currencies column exists
               // if (country && country.currencies) {
-              //   country.rate = currencyData[`USD${country.currencies}`] || 1;
+              //   country.rate = currencyData.quotes[`USD${country.currencies}`] || 1;
               // }
             });
           }
-        } catch (error) {
-          console.warn("Failed to fetch currency rates:", error);
+        } catch (error: any) {
+          console.warn("Failed to fetch currency rates:", error.message);
         }
       }
 
@@ -188,14 +191,19 @@ export default function RootLayout({
       <head />
 
       {/* <body className="dark:bg-gradient-to-br dark:from-fromGreen dark:via-viaGreen dark:to-toGreen"> */}
-      <body className="min-h-screen bg-gradient-to-b from-white to-gray-50/50 dark:from-gray-900 dark:to-gray-800/50 antialiased">
+      <body 
+        className="min-h-screen bg-gradient-to-b from-white to-gray-50/50 dark:from-gray-900 dark:to-gray-800/50 antialiased"
+        suppressHydrationWarning={true}
+      >
         <Providers>
-          <div className="relative flex min-h-screen flex-col">
-            <Header />
-            <main className="flex-1">{children}</main>
-            <Footer />
-            <ScrollToTop />
-          </div>
+          <ErrorBoundary>
+            <div className="relative flex min-h-screen flex-col">
+              <Header />
+              <main className="flex-1">{children}</main>
+              <Footer />
+              <ScrollToTop />
+            </div>
+          </ErrorBoundary>
         </Providers>
         {/* <Toaster position="top-right" /> */}
         <ToastContainer />

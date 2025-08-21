@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import {
   Check,
   Shield,
@@ -10,11 +10,16 @@ import {
   X,
   FileText,
   ArrowRight,
+  CheckCircle2,
+  Clock,
+  XCircle,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { uploadKycDocument } from "@/utils/api";
 import { onToast } from "@/components/Toast";
 import { useRouter } from "next/navigation";
+import { useAtomValue } from "jotai";
+import { userDataAtom } from "@/utils/atom";
 
 const documentTypes = [
   {
@@ -44,6 +49,14 @@ const documentTypes = [
 
 const KYCUpload = () => {
   const router = useRouter();
+  const userData = useAtomValue(userDataAtom);
+
+  // Redirect verified users to transfer page
+  useEffect(() => {
+    if (userData?.kyc_status === "verified") {
+      router.push("/transfer");
+    }
+  }, [userData, router]);
 
   const [uploadedFiles, setUploadedFiles] = useState({
     "id-proof": null,
@@ -184,34 +197,132 @@ const KYCUpload = () => {
     }));
   };
 
-  return (
-    <div
-      id="kyc"
-      className="relative z-10 overflow-hidden pt-16 pb-10 sm:pt-24 sm:pb-16 md:pt-32 md:pb-20 lg:pt-40 lg:pb-24 bg-gradient-to-b from-white to-gray-50/50 dark:from-gray-900 dark:to-gray-800/50"
-    >
-      {/* Background Elements */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl" />
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl" />
-      </div>
 
-      <div className="container mx-auto px-4">
-        <div className="max-w-4xl mx-auto">
-          <div className="flex w-full items-center justify-between">
-            <p className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-emerald-600 via-emerald-500 to-emerald-400 bg-clip-text text-transparent mb-8">
-              KYC Verification
+
+  // Function to render different content based on KYC status
+  const renderKYCContent = () => {
+    if (!userData) {
+      return (
+        <div className="text-center py-12">
+          <Loader2 className="w-12 h-12 text-emerald-500 animate-spin mx-auto mb-4" />
+          <p className="text-gray-600 dark:text-gray-300">Loading user data...</p>
+        </div>
+      );
+    }
+
+    switch (userData.kyc_status) {
+      case "verified":
+        return (
+          <div className="text-center py-12">
+            <CheckCircle2 className="w-16 h-16 text-emerald-500 mx-auto mb-6" />
+            <h2 className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-4">
+              KYC Verification Complete!
+            </h2>
+            <p className="text-lg text-gray-600 dark:text-gray-300 mb-8 max-w-2xl mx-auto">
+              Congratulations! Your account has been successfully verified. You can now start sending money and using all our services.
             </p>
-
-            <div
-              onClick={() => {
-                window.location.href = "/transfer";
-              }}
-              className="p-2.5 cursor-pointer rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200"
-            >
-              <ArrowRight className="w-5 h-5 text-gray-700 dark:text-gray-200" />
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <button
+                onClick={() => router.push("/transfer")}
+                className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-8 rounded-lg transition duration-200 flex items-center justify-center gap-2"
+              >
+                Start Money Transfer
+                <ArrowRight className="w-5 h-5" />
+              </button>
+              <button
+                onClick={() => router.push("/")}
+                className="bg-gray-600 hover:bg-gray-700 text-white font-semibold py-3 px-8 rounded-lg transition duration-200"
+              >
+                Go to Home
+              </button>
             </div>
           </div>
+        );
 
+      case "pending":
+        return (
+          <div className="text-center py-12">
+            <Clock className="w-16 h-16 text-blue-500 mx-auto mb-6" />
+            <h2 className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-4">
+              Verification in Progress
+            </h2>
+            <p className="text-lg text-gray-600 dark:text-gray-300 mb-8 max-w-2xl mx-auto">
+              Your KYC verification is currently being reviewed by our team. This process typically takes 24-48 hours. You'll receive a notification once the verification is complete.
+            </p>
+            <div className="bg-blue-50 dark:bg-blue-900/30 p-6 rounded-lg max-w-2xl mx-auto">
+              <h4 className="text-lg font-semibold text-blue-800 dark:text-blue-200 mb-3">
+                What happens next?
+              </h4>
+              <ul className="text-left text-blue-700 dark:text-blue-300 space-y-2">
+                <li className="flex items-center gap-2">
+                  <Check className="w-4 h-4 text-blue-600" />
+                  Our compliance team reviews your documents
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check className="w-4 h-4 text-blue-600" />
+                  We verify your identity and address
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check className="w-4 h-4 text-blue-600" />
+                  You'll receive an email notification with the result
+                </li>
+              </ul>
+            </div>
+            <button
+              onClick={() => router.push("/")}
+              className="mt-8 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-8 rounded-lg transition duration-200"
+            >
+              Return to Home
+            </button>
+          </div>
+        );
+
+      case "rejected":
+        return (
+          <div className="text-center py-12">
+            <XCircle className="w-16 h-16 text-red-500 mx-auto mb-6" />
+            <h2 className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-4">
+              Verification Rejected
+            </h2>
+            <p className="text-lg text-gray-600 dark:text-gray-300 mb-8 max-w-2xl mx-auto">
+              Unfortunately, your KYC verification was not approved. This usually happens when documents are unclear, expired, or don't match our requirements.
+            </p>
+            <div className="bg-red-50 dark:bg-red-900/30 p-6 rounded-lg max-w-2xl mx-auto mb-8">
+              <h4 className="text-lg font-semibold text-red-800 dark:text-red-200 mb-3">
+                Common reasons for rejection:
+              </h4>
+              <ul className="text-left text-red-700 dark:text-red-300 space-y-2">
+                <li className="flex items-center gap-2">
+                  <X className="w-4 h-4 text-red-600" />
+                  Documents are blurry or unreadable
+                </li>
+                <li className="flex items-center gap-2">
+                  <X className="w-4 h-4 text-red-600" />
+                  Documents are expired
+                </li>
+                <li className="flex items-center gap-2">
+                  <X className="w-4 h-4 text-red-600" />
+                  Address doesn't match our records
+                </li>
+                <li className="flex items-center gap-2">
+                  <X className="w-4 h-4 text-red-600" />
+                  Missing or incomplete information
+                </li>
+              </ul>
+            </div>
+            <button
+              onClick={() => window.location.reload()}
+              className="bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-8 rounded-lg transition duration-200 flex items-center justify-center gap-2"
+            >
+              Try Again
+            </button>
+          </div>
+        );
+
+      case "unverified":
+      default:
+        // Show the upload form for unverified users
+        return (
           <div className="space-y-8">
             {documentTypes.map((doc) => (
               <motion.div
@@ -357,6 +468,39 @@ const KYCUpload = () => {
               </div>
             </div>
           </div>
+        );
+    }
+  };
+
+  return (
+    <div
+      id="kyc"
+      className="relative z-10 overflow-hidden pt-16 pb-10 sm:pt-24 sm:pb-16 md:pt-32 md:pb-20 lg:pt-40 lg:pb-24 bg-gradient-to-b from-white to-gray-50/50 dark:from-gray-900 dark:to-gray-800/50"
+    >
+      {/* Background Elements */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute -top-40 -right-40 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl" />
+        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl" />
+      </div>
+
+      <div className="container mx-auto px-4">
+        <div className="max-w-4xl mx-auto">
+          <div className="flex w-full items-center justify-between">
+            <p className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-emerald-600 via-emerald-500 to-emerald-400 bg-clip-text text-transparent mb-8">
+              KYC Verification
+            </p>
+
+            <div
+              onClick={() => {
+                window.location.href = "/transfer";
+              }}
+              className="p-2.5 cursor-pointer rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200"
+            >
+              <ArrowRight className="w-5 h-5 text-gray-700 dark:text-gray-200" />
+            </div>
+          </div>
+
+          {renderKYCContent()}
         </div>
       </div>
     </div>

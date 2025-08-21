@@ -210,4 +210,49 @@ export const handleSignupCallback = async (callbackUrl: string) => {
   }
 };
 
+// Utility function to make external API calls through our proxy
+export const fetchExternalAPI = async (url: string, options: RequestInit = {}) => {
+  try {
+    const proxyUrl = `/api/proxy?url=${encodeURIComponent(url)}`;
+    const response = await fetch(proxyUrl, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        ...options.headers,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error('Error fetching external API:', error);
+    throw error;
+  }
+};
+
+// Utility function for countries API with fallback
+export const fetchCountryData = async (countryName: string) => {
+  try {
+    const data = await fetchExternalAPI(`https://restcountries.com/v3.1/name/${countryName}`);
+    return data;
+  } catch (error) {
+    console.warn(`Failed to fetch country data for ${countryName}:`, error);
+    return null;
+  }
+};
+
+// Utility function for currency API with fallback
+export const fetchCurrencyRates = async (apiKey: string) => {
+  try {
+    const data = await fetchExternalAPI(`https://api.currencylayer.com/live?access_key=${apiKey}`);
+    return data;
+  } catch (error) {
+    console.warn('Failed to fetch currency rates:', error);
+    return null;
+  }
+};
+
 export { axiosInstance };

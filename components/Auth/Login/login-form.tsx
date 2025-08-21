@@ -14,7 +14,7 @@ import Link from "next/link";
 import { Progress } from "@/components/ui/progress";
 import { useAtom } from "jotai";
 import { tokenAtom, userDataAtom } from "@/utils/atom";
-import { signInWithPassword } from "@/lib/auth";
+import { signInWithPassword, testDatabaseConnection } from "@/lib/auth";
 import { onToast } from "@/components/Toast";
 import { getUser } from "@/lib/user";
 import { motion } from "framer-motion";
@@ -59,9 +59,32 @@ export default function LoginForm({
     password: { isValid: false, isTouched: false },
   });
 
-  // Trigger entrance animation
+  // Trigger entrance animation and test database connection
   useEffect(() => {
     const timer = setTimeout(() => setIsVisible(true), 100);
+    
+    // Test database connection to help diagnose issues early
+    const testDB = async () => {
+      try {
+        console.log("🔍 [LOGIN] Testing database connection on form load...");
+        const dbTest = await testDatabaseConnection();
+        
+        if (!dbTest.success) {
+          console.error("❌ [LOGIN] Database connection test failed:", dbTest);
+          onToast({
+            type: "error",
+            message: `Database connection issue: ${dbTest.error}. Please contact support.`,
+          });
+        } else {
+          console.log("✅ [LOGIN] Database connection test passed");
+        }
+      } catch (error) {
+        console.error("💥 [LOGIN] Error during database connection test:", error);
+      }
+    };
+    
+    testDB();
+    
     return () => clearTimeout(timer);
   }, []);
 
@@ -184,36 +207,66 @@ export default function LoginForm({
     setErrors({});
 
     try {
+      console.log("🚀 [LOGIN] Starting login process for:", formData.username);
+      
       const data = await signInWithPassword({
         email: formData.username,
         password: formData.password,
       });
 
       if (data) {
+        console.log("✅ [LOGIN] Sign in successful, setting token and fetching user data");
         setToken(data?.session?.access_token || "");
+        
+        console.log("🔍 [LOGIN] Fetching user data for email:", data?.user.email);
         const userData = await getUser(data?.user.email || "");
-        setUserData(userData);
+        
+        if (userData) {
+          console.log("✅ [LOGIN] User data retrieved successfully:", {
+            id: userData.id,
+            role: userData.role,
+            status: userData.status,
+            kyc_status: userData.kyc_status
+          });
+          
+          setUserData(userData);
 
-        onToast({
-          type: "success",
-          message: "Login successful",
-        });
-        onLoginSuccess?.();
+          onToast({
+            type: "success",
+            message: "Login successful",
+          });
+          onLoginSuccess?.();
 
-        // Check if user is admin and redirect accordingly
-        console.log("User data after login:", userData);
-        if (userData?.role === "admin") {
-          console.log("Admin user detected, redirecting to /admin");
-          router.push("/admin");
+          // Check if user is admin and redirect accordingly
+          console.log("🔄 [LOGIN] Checking user role and redirecting");
+          if (userData?.role === "admin") {
+            console.log("👑 [LOGIN] Admin user detected, redirecting to /admin");
+            router.push("/admin");
+          } else {
+            console.log("👤 [LOGIN] Regular user, redirecting to:", redirectPath);
+            router.push(redirectPath);
+          }
         } else {
-          console.log("Regular user, redirecting to:", redirectPath);
-          router.push(redirectPath);
+          console.error("❌ [LOGIN] Failed to retrieve user data after successful sign in");
+          onToast({
+            type: "error",
+            message: "Login successful but failed to retrieve user profile. Please contact support.",
+          });
         }
+      } else {
+        console.warn("⚠️ [LOGIN] Sign in returned null data");
       }
-    } catch (error) {
+    } catch (error: any) {
+      console.error("💥 [LOGIN] Unexpected error during login:", {
+        message: error.message,
+        stack: error.stack,
+        name: error.name,
+        email: formData.username
+      });
+      
       onToast({
         type: "error",
-        message: error?.message,
+        message: `Login failed: ${error?.message || 'Unknown error occurred'}`,
       });
     } finally {
       setIsLoading(false);

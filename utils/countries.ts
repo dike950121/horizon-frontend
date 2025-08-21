@@ -112,3 +112,47 @@ export const getExchangeRate = async (countryName: string): Promise<number> => {
     return 1;
   }
 };
+
+// Utility function to get properly sized flag URLs
+export const getFlagUrl = (countryCode: string, size: 'w20' | 'w40' | 'w80' | 'w160' | 'w320' = 'w40') => {
+  return `https://flagcdn.com/${size}/${countryCode.toLowerCase()}.png`;
+};
+
+// Utility function to get flag image props with proper dimensions
+export const getFlagImageProps = (countryCode: string, size: number = 32) => {
+  return {
+    src: getFlagUrl(countryCode, size <= 20 ? 'w20' : size <= 40 ? 'w40' : size <= 80 ? 'w80' : size <= 160 ? 'w160' : 'w320'),
+    width: size,
+    height: size,
+    className: `object-cover w-${size/4} h-${size/4}`,
+    style: { width: 'auto', height: 'auto' } as React.CSSProperties
+  };
+};
+
+export const countries = [
+  {
+    name: "United States",
+    flag: "https://flagcdn.com/w320/us.png",
+    rate: 1.0000,
+  },
+  {
+    name: "Canada",
+    flag: "https://flagcdn.com/w320/ca.png",
+    rate: 1.3500,
+  },
+  {
+    name: "United Kingdom",
+    flag: "https://flagcdn.com/w320/gb.png",
+    rate: 0.7300,
+  },
+  {
+    name: "Eurozone",
+    flag: "https://flagcdn.com/w320/eu.png",
+    rate: 0.8500,
+  },
+  {
+    name: "Japan",
+    flag: "https://flagcdn.com/w320/jp.png",
+    rate: 110.0000,
+  },
+];
