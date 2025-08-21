@@ -14,6 +14,12 @@ const nextConfig = {
         port: "",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "jscvlbbvtwqfvwrbpivw.supabase.co",
+        port: "",
+        pathname: "/**",
+      },
     ],
   },
   async headers() {

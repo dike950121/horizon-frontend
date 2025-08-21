@@ -1,13 +1,50 @@
 import { NextResponse } from "next/server";
 import { CREATE_WEBSDK_URL, SUMSUB_APP_TOKEN } from "@/utils/config";
 import { generateAccessSig } from "@/utils/signature";
+import { supabase } from "@/lib/supabase/supabaseClient";
 
 // ✅ Add this line to fix Edge Runtime compatibility
 export const runtime = 'nodejs';
 
 export async function POST(request: Request) {
   try {
+    // Authenticate the user first
+    const authHeader = request.headers.get("Authorization");
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      return NextResponse.json(
+        { error: "Authorization header required" },
+        { status: 401 }
+      );
+    }
+
+    const token = authHeader.split(" ")[1];
+    
+    // Verify the JWT token and get user information
+    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+    
+    if (authError || !user) {
+      console.error("Authentication error:", authError);
+      return NextResponse.json(
+        { error: "Invalid or expired token" },
+        { status: 401 }
+      );
+    }
+
+    console.log("✅ [KYC-CREATELINK] Authenticated user:", {
+      id: user.id,
+      email: user.email
+    });
+
     const { userId } = await request.json();
+    
+    // Verify that the authenticated user is requesting their own KYC link
+    if (userId !== user.id) {
+      return NextResponse.json(
+        { error: "Unauthorized: Can only create KYC link for your own account" },
+        { status: 403 }
+      );
+    }
+
     if (!CREATE_WEBSDK_URL || !SUMSUB_APP_TOKEN) {
       console.error("Missing required configuration");
       return NextResponse.json(
@@ -68,6 +105,7 @@ export async function POST(request: Request) {
 
     try {
       const data = JSON.parse(responseText);
+      console.log("✅ [KYC-CREATELINK] KYC link created successfully for user:", userId);
       return NextResponse.json(data);
     } catch (parseError) {
       console.error("Failed to parse JSON response:", parseError);

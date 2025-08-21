@@ -1,6 +1,6 @@
 import { onToast } from "@/components/Toast";
 import { supabase } from "./supabase/supabaseClient";
-import { clearStorage, removeStorage } from "@/utils/storage";
+import { clearStorage, removeStorage, setAuthStorage, clearAuthStorage } from "@/utils/storage";
 import { NextResponse } from "next/server";
 import { SITE_URL } from "@/utils/config";
 
@@ -216,6 +216,13 @@ export const signInWithPassword = async ({ email, password }: any) => {
 
     console.log("✅ [AUTH] Supabase auth successful, user ID:", data.user?.id);
 
+    // Store authentication data in localStorage for persistence
+    if (data.session) {
+      setAuthStorage('accessToken', data.session.access_token);
+      setAuthStorage('session', data.session);
+      console.log("💾 [AUTH] Authentication data stored in localStorage");
+    }
+
     // Check if user is blocked after successful authentication
     if (data.user) {
       console.log("🔍 [AUTH] Checking user status in database for email:", email);
@@ -288,6 +295,7 @@ export const signInWithPassword = async ({ email, password }: any) => {
         console.log("🚫 [AUTH] User account is blocked, signing out immediately");
         // Sign out the user immediately
         await supabase.auth.signOut();
+        clearAuthStorage();
 
         onToast({
           type: "error",
@@ -350,6 +358,7 @@ export const getSession = async () => {
 
 export const onSignOut = async (): Promise<void> => {
   clearStorage();
+  clearAuthStorage();
   const { error } = await supabase.auth.signOut();
   if (error) {
     console.log("Error signing out:", error.message);

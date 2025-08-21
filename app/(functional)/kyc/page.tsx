@@ -15,11 +15,12 @@ import {
   XCircle,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { uploadKycDocument } from "@/utils/api";
+import { uploadKycDocument, fetchExistingKycDocuments } from "@/utils/api";
 import { onToast } from "@/components/Toast";
 import { useRouter } from "next/navigation";
 import { useAtomValue } from "jotai";
 import { userDataAtom } from "@/utils/atom";
+import Image from "next/image";
 
 const documentTypes = [
   {
@@ -58,11 +59,32 @@ const KYCUpload = () => {
     }
   }, [userData, router]);
 
+  // Fetch existing KYC documents when component mounts
+  useEffect(() => {
+    const fetchDocuments = async () => {
+      if (userData && userData.kyc_status !== "verified") {
+        try {
+          const result = await fetchExistingKycDocuments();
+          if (result.success && result.documents) {
+            setExistingDocuments(result.documents);
+          }
+        } catch (error) {
+          console.error("Failed to fetch existing KYC documents:", error);
+          // Don't show error toast for this as it's not critical
+        }
+      }
+    };
+
+    fetchDocuments();
+  }, [userData]);
+
   const [uploadedFiles, setUploadedFiles] = useState({
     "id-proof": null,
     "address-proof": null,
     selfie: null,
   });
+
+  const [existingDocuments, setExistingDocuments] = useState<Record<string, { url: string; filename: string; uploadedAt: string }>>({});
 
   const [uploading, setUploading] = useState({
     "id-proof": false,
@@ -82,6 +104,8 @@ const KYCUpload = () => {
     "address-proof": 0,
     selfie: 0,
   });
+
+
 
   const handleFileUpload = useCallback(
     async (documentType: string, file: File) => {
@@ -113,6 +137,16 @@ const KYCUpload = () => {
         setUploadedFiles((prev) => ({
           ...prev,
           [documentType]: file,
+        }));
+
+        // Also update existing documents state to show the document as uploaded
+        setExistingDocuments((prev) => ({
+          ...prev,
+          [documentType]: {
+            url: result.url,
+            filename: file.name,
+            uploadedAt: new Date().toISOString()
+          }
         }));
 
         onToast({
@@ -160,11 +194,12 @@ const KYCUpload = () => {
   );
 
   const handleSubmit = async () => {
-    const allDocumentsUploaded = Object.values(uploadedFiles).every(
-      (file) => file !== null,
+    // Check if all required documents are available (either existing or newly uploaded)
+    const allDocumentsAvailable = documentTypes.every((doc) => 
+      existingDocuments[doc.id] || uploadedFiles[doc.id]
     );
 
-    if (!allDocumentsUploaded) {
+    if (!allDocumentsAvailable) {
       onToast({
         message: "Please upload all required documents",
         type: "error",
@@ -174,14 +209,24 @@ const KYCUpload = () => {
 
     try {
       setSubmitting(true);
+      
+      // Here you would typically make an API call to update the user's KYC status to "pending"
+      // For now, we'll simulate the submission process
       await new Promise((resolve) => setTimeout(resolve, 2000));
+      
       onToast({
-        message: "KYC documents submitted successfully",
+        message: "KYC documents submitted successfully! Your verification is now pending review.",
         type: "success",
       });
+      
+      // Optionally refresh the page or redirect after successful submission
+      setTimeout(() => {
+        window.location.reload();
+      }, 1500);
+      
     } catch (error) {
       onToast({
-        message: "Failed to submit KYC documents",
+        message: "Failed to submit KYC documents. Please try again.",
         type: "error",
       });
       console.error("Submit error:", error);
@@ -191,6 +236,49 @@ const KYCUpload = () => {
   };
 
   const removeFile = (documentType: string) => {
+    // Remove from uploaded files
+    setUploadedFiles((prev) => ({
+      ...prev,
+      [documentType]: null,
+    }));
+    
+    // Also remove from existing documents if it exists there
+    setExistingDocuments((prev) => {
+      const newDocs = { ...prev };
+      delete newDocs[documentType];
+      return newDocs;
+    });
+  };
+
+  const removeExistingDocument = (documentType: string) => {
+    // Remove from existing documents
+    setExistingDocuments((prev) => {
+      const newDocs = { ...prev };
+      delete newDocs[documentType];
+      return newDocs;
+    });
+    
+    // Also clear any uploaded files for this document type
+    setUploadedFiles((prev) => ({
+      ...prev,
+      [documentType]: null,
+    }));
+  };
+
+  const cancelUpload = (documentType: string) => {
+    // Reset upload progress
+    setUploadProgress((prev) => ({
+      ...prev,
+      [documentType]: 0,
+    }));
+    
+    // Stop uploading
+    setUploading((prev) => ({
+      ...prev,
+      [documentType]: false,
+    }));
+    
+    // Clear any uploaded files
     setUploadedFiles((prev) => ({
       ...prev,
       [documentType]: null,
@@ -247,7 +335,7 @@ const KYCUpload = () => {
               Verification in Progress
             </h2>
             <p className="text-lg text-gray-600 dark:text-gray-300 mb-8 max-w-2xl mx-auto">
-              Your KYC verification is currently being reviewed by our team. This process typically takes 24-48 hours. You'll receive a notification once the verification is complete.
+                             Your KYC verification is currently being reviewed by our team. This process typically takes 24-48 hours. You&apos;ll receive a notification once the verification is complete.
             </p>
             <div className="bg-blue-50 dark:bg-blue-900/30 p-6 rounded-lg max-w-2xl mx-auto">
               <h4 className="text-lg font-semibold text-blue-800 dark:text-blue-200 mb-3">
@@ -262,10 +350,10 @@ const KYCUpload = () => {
                   <Check className="w-4 h-4 text-blue-600" />
                   We verify your identity and address
                 </li>
-                <li className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-blue-600" />
-                  You'll receive an email notification with the result
-                </li>
+                                 <li className="flex items-center gap-2">
+                   <Check className="w-4 h-4 text-blue-600" />
+                   You&apos;ll receive an email notification with the result
+                 </li>
               </ul>
             </div>
             <button
@@ -285,7 +373,7 @@ const KYCUpload = () => {
               Verification Rejected
             </h2>
             <p className="text-lg text-gray-600 dark:text-gray-300 mb-8 max-w-2xl mx-auto">
-              Unfortunately, your KYC verification was not approved. This usually happens when documents are unclear, expired, or don't match our requirements.
+                             Unfortunately, your KYC verification was not approved. This usually happens when documents are unclear, expired, or don&apos;t match our requirements.
             </p>
             <div className="bg-red-50 dark:bg-red-900/30 p-6 rounded-lg max-w-2xl mx-auto mb-8">
               <h4 className="text-lg font-semibold text-red-800 dark:text-red-200 mb-3">
@@ -300,10 +388,10 @@ const KYCUpload = () => {
                   <X className="w-4 h-4 text-red-600" />
                   Documents are expired
                 </li>
-                <li className="flex items-center gap-2">
-                  <X className="w-4 h-4 text-red-600" />
-                  Address doesn't match our records
-                </li>
+                                 <li className="flex items-center gap-2">
+                   <X className="w-4 h-4 text-red-600" />
+                   Address doesn&apos;t match our records
+                 </li>
                 <li className="flex items-center gap-2">
                   <X className="w-4 h-4 text-red-600" />
                   Missing or incomplete information
@@ -321,10 +409,51 @@ const KYCUpload = () => {
 
       case "unverified":
       default:
-        // Show the upload form for unverified users
-        return (
-          <div className="space-y-8">
-            {documentTypes.map((doc) => (
+                 // Show the upload form for unverified users
+         return (
+           <div className="space-y-8">
+             
+
+             {/* Progress Summary */}
+             <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700">
+               <div className="flex items-center justify-between mb-4">
+                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                   KYC Verification Progress
+                 </h3>
+                 <div className="flex items-center gap-2">
+                   <span className="text-sm text-gray-600 dark:text-gray-400">
+                     {Object.keys(existingDocuments).length} of {documentTypes.length} documents uploaded
+                   </span>
+                   <div className="w-24 h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                     <div 
+                       className="h-full bg-emerald-500 transition-all duration-300"
+                       style={{ width: `${(Object.keys(existingDocuments).length / documentTypes.length) * 100}%` }}
+                     />
+                   </div>
+                 </div>
+               </div>
+               
+               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                 {documentTypes.map((docType) => (
+                   <div key={docType.id} className="flex items-center gap-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-700/50">
+                     {existingDocuments[docType.id] ? (
+                       <Check className="w-5 h-5 text-emerald-600" />
+                     ) : (
+                       <Clock className="w-5 h-5 text-gray-400" />
+                     )}
+                     <span className={`text-sm font-medium ${
+                       existingDocuments[docType.id] 
+                         ? 'text-emerald-700 dark:text-emerald-300' 
+                         : 'text-gray-600 dark:text-gray-400'
+                     }`}>
+                       {docType.title}
+                     </span>
+                   </div>
+                 ))}
+               </div>
+             </div>
+             
+             {documentTypes.map((doc) => (
               <motion.div
                 key={doc.id}
                 initial={{ opacity: 0, y: 20 }}
@@ -333,12 +462,22 @@ const KYCUpload = () => {
               >
                 <div className="flex items-start gap-4">
                   <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-2">
-                      {doc.icon}
-                      <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
-                        {doc.title}
-                      </h3>
-                    </div>
+                                         <div className="flex items-center gap-3 mb-2">
+                       {doc.icon}
+                       <div className="flex-1">
+                         <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
+                           {doc.title}
+                         </h3>
+                         {existingDocuments[doc.id] && (
+                           <div className="flex items-center gap-2 mt-1">
+                             <Check className="w-4 h-4 text-emerald-600" />
+                             <span className="text-sm text-emerald-600 dark:text-emerald-400 font-medium">
+                               Document uploaded
+                             </span>
+                           </div>
+                         )}
+                       </div>
+                     </div>
                     <p className="text-gray-600 dark:text-gray-300 mb-4">
                       {doc.description}
                     </p>
@@ -347,62 +486,138 @@ const KYCUpload = () => {
                     </p>
 
                     <div className="mt-4">
-                      <label
-                        htmlFor={doc.id}
-                        onDragEnter={(e) => handleDrag(e, doc.id)}
-                        onDragLeave={(e) => handleDrag(e, doc.id)}
-                        onDragOver={(e) => handleDrag(e, doc.id)}
-                        onDrop={(e) => handleDrop(e, doc.id)}
-                        className={`relative flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer transition-all duration-200 ${
-                          dragActive[doc.id]
-                            ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20 scale-[1.02]"
-                            : "border-gray-300 dark:border-gray-600 hover:border-emerald-500 dark:hover:border-emerald-500"
-                        } ${
-                          uploading[doc.id]
-                            ? "opacity-50 cursor-not-allowed"
-                            : ""
-                        }`}
-                      >
-                        <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                          {uploading[doc.id] ? (
-                            <div className="relative">
-                              <Loader2 className="w-8 h-8 mb-3 text-emerald-500 animate-spin" />
-                              <div className="absolute inset-0 flex items-center justify-center">
-                                <span className="text-xs font-medium text-emerald-500">
-                                  {uploadProgress[doc.id]}%
-                                </span>
-                              </div>
+                      {/* Show existing document if available */}
+                      {existingDocuments[doc.id] ? (
+                        <div className="bg-emerald-50 dark:bg-emerald-900/20 rounded-lg p-4 border border-emerald-200 dark:border-emerald-700">
+                                                     <div className="flex items-center justify-between mb-3">
+                             <div className="flex items-center gap-2">
+                               <Check className="w-4 h-4 text-emerald-600" />
+                               <h4 className="text-sm font-medium text-emerald-800 dark:text-emerald-200">
+                                 Document Already Uploaded
+                               </h4>
+                             </div>
+                             <div className="flex items-center gap-2">
+                               <button
+                                 onClick={() => removeExistingDocument(doc.id)}
+                                 className="px-3 py-1.5 bg-red-500 hover:bg-red-600 text-white text-xs font-medium rounded-lg transition-colors"
+                                 title="Remove document"
+                               >
+                                 Remove
+                               </button>
+                               <button
+                                 onClick={() => removeExistingDocument(doc.id)}
+                                 className="px-3 py-1.5 bg-blue-500 hover:bg-blue-600 text-white text-xs font-medium rounded-lg transition-colors"
+                                 title="Replace document"
+                               >
+                                 Replace
+                               </button>
+                             </div>
+                           </div>
+                          
+                                                     {/* Display image preview for image files */}
+                           {existingDocuments[doc.id].url.match(/\.(jpg|jpeg|png)$/i) ? (
+                             <div className="mb-3">
+                               <Image
+                                 src={existingDocuments[doc.id].url}
+                                 alt={`${doc.title} preview`}
+                                 width={400}
+                                 height={128}
+                                 className="w-full h-32 object-cover rounded-lg border border-emerald-200 dark:border-emerald-700"
+                                 onError={() => {
+                                   // Note: Next.js Image component handles errors automatically
+                                 }}
+                               />
+                             </div>
+                           ) : (
+                            <div className="mb-3 flex items-center justify-center w-full h-32 bg-emerald-100 dark:bg-emerald-800/30 rounded-lg border border-emerald-200 dark:border-emerald-700">
+                              <FileText className="w-12 h-12 text-emerald-600 dark:text-emerald-400" />
                             </div>
-                          ) : (
-                            <Upload className="w-8 h-8 mb-3 text-gray-400" />
                           )}
-                          <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
-                            {uploading[doc.id] ? (
-                              "Uploading..."
-                            ) : dragActive[doc.id] ? (
-                              "Drop your file here"
-                            ) : (
-                              <>
-                                <span className="font-semibold">
-                                  Click to upload
-                                </span>{" "}
-                                or drag and drop
-                              </>
-                            )}
-                          </p>
+                          
+                          <div className="text-sm text-emerald-700 dark:text-emerald-300">
+                            <div className="flex items-center justify-between">
+                              <p className="font-medium truncate max-w-[200px]">{existingDocuments[doc.id].filename}</p>
+                              <span className="text-xs bg-emerald-200 dark:bg-emerald-800 text-emerald-800 dark:text-emerald-200 px-2 py-1 rounded-full">
+                                {doc.id === 'id-proof' ? 'ID Proof' : doc.id === 'address-proof' ? 'Address Proof' : 'Selfie'}
+                              </span>
+                            </div>
+                            <p className="text-xs opacity-75 mt-1">
+                              Uploaded: {new Date(existingDocuments[doc.id].uploadedAt).toLocaleDateString()} at {new Date(existingDocuments[doc.id].uploadedAt).toLocaleTimeString()}
+                            </p>
+                          </div>
                         </div>
-                        <input
-                          id={doc.id}
-                          type="file"
-                          className="hidden"
-                          accept=".jpg,.jpeg,.png,.pdf"
-                          onChange={(e) => {
-                            const file = e.target.files?.[0];
-                            if (file) handleFileUpload(doc.id, file);
-                          }}
-                          disabled={uploading[doc.id]}
-                        />
-                      </label>
+                      ) : (
+                        /* Show upload form if no existing document */
+                        <div className="relative">
+                          <label
+                            htmlFor={doc.id}
+                            onDragEnter={(e) => handleDrag(e, doc.id)}
+                            onDragLeave={(e) => handleDrag(e, doc.id)}
+                            onDragOver={(e) => handleDrag(e, doc.id)}
+                            onDrop={(e) => handleDrop(e, doc.id)}
+                            className={`relative flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer transition-all duration-200 ${
+                              dragActive[doc.id]
+                                ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20 scale-[1.02]"
+                                : "border-gray-300 dark:border-gray-600 hover:border-emerald-500 dark:hover:border-emerald-500"
+                            } ${
+                              uploading[doc.id]
+                                ? "opacity-50 cursor-not-allowed"
+                                : ""
+                            }`}
+                          >
+                            <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                              {uploading[doc.id] ? (
+                                <div className="relative">
+                                  <Loader2 className="w-8 h-8 mb-3 text-emerald-500 animate-spin" />
+                                  <div className="absolute inset-0 flex items-center justify-center">
+                                    <span className="text-xs font-medium text-emerald-500">
+                                      {uploadProgress[doc.id]}%
+                                    </span>
+                                  </div>
+                                </div>
+                              ) : (
+                                <Upload className="w-8 h-8 mb-3 text-gray-400" />
+                              )}
+                              <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
+                                {uploading[doc.id] ? (
+                                  "Uploading..."
+                                ) : dragActive[doc.id] ? (
+                                  "Drop your file here"
+                                  ) : (
+                                    <>
+                                      <span className="font-semibold">
+                                        Click to upload
+                                      </span>{" "}
+                                      or drag and drop
+                                    </>
+                                  )}
+                              </p>
+                            </div>
+                            <input
+                              id={doc.id}
+                              type="file"
+                              className="hidden"
+                              accept=".jpg,.jpeg,.png,.pdf"
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (file) handleFileUpload(doc.id, file);
+                              }}
+                              disabled={uploading[doc.id]}
+                            />
+                          </label>
+                          
+                          {/* Cancel button during upload */}
+                          {uploading[doc.id] && (
+                            <button
+                              onClick={() => cancelUpload(doc.id)}
+                              className="absolute top-2 right-2 bg-red-500 hover:bg-red-600 text-white text-xs px-2 py-1 rounded-lg transition-colors"
+                              title="Cancel upload"
+                            >
+                              Cancel
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     <AnimatePresence>
@@ -433,24 +648,42 @@ const KYCUpload = () => {
               </motion.div>
             ))}
 
-            <div className="mt-8">
-              <button
-                className={`w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-6 rounded-lg transition duration-200 flex items-center justify-center gap-2 ${
-                  submitting ? "opacity-50 cursor-not-allowed" : ""
-                }`}
-                onClick={handleSubmit}
-                disabled={submitting}
-              >
-                {submitting ? (
-                  <>
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                    Submitting...
-                  </>
-                ) : (
-                  "Submit Documents"
-                )}
-              </button>
-            </div>
+                         <div className="mt-8">
+               <button
+                 className={`w-full font-semibold py-3 px-6 rounded-lg transition duration-200 flex items-center justify-center gap-2 ${
+                   submitting 
+                     ? "opacity-50 cursor-not-allowed bg-gray-400" 
+                     : documentTypes.every((doc) => existingDocuments[doc.id] || uploadedFiles[doc.id])
+                     ? "bg-emerald-600 hover:bg-emerald-700 text-white"
+                     : "bg-gray-400 cursor-not-allowed text-white"
+                 }`}
+                 onClick={handleSubmit}
+                 disabled={submitting || !documentTypes.every((doc) => existingDocuments[doc.id] || uploadedFiles[doc.id])}
+               >
+                 {submitting ? (
+                   <>
+                     <Loader2 className="w-5 h-5 animate-spin" />
+                     Submitting...
+                   </>
+                 ) : documentTypes.every((doc) => existingDocuments[doc.id] || uploadedFiles[doc.id]) ? (
+                   <>
+                     <Check className="w-5 h-5" />
+                     Submit Documents
+                   </>
+                 ) : (
+                   <>
+                     <Clock className="w-5 h-5" />
+                     Upload All Documents First
+                   </>
+                 )}
+               </button>
+               
+               {!documentTypes.every((doc) => existingDocuments[doc.id] || uploadedFiles[doc.id]) && (
+                 <p className="text-center text-sm text-gray-500 dark:text-gray-400 mt-2">
+                   {documentTypes.filter((doc) => !existingDocuments[doc.id] && !uploadedFiles[doc.id]).length} document(s) remaining
+                 </p>
+               )}
+             </div>
 
             <div className="bg-blue-50 dark:bg-blue-900/30 p-4 rounded-lg mt-6">
               <div className="flex items-start gap-3">

@@ -4,8 +4,15 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
-// Create a single instance for client-side use
-export const supabase = createClient(supabaseUrl, supabaseAnonKey)
+// Create a single instance for client-side use with session persistence
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  auth: {
+    autoRefreshToken: true,
+    persistSession: true,
+    storageKey: 'horizon-auth',
+    storage: typeof window !== 'undefined' ? window.localStorage : undefined
+  }
+})
 
 // Create admin instance for server-side operations (only if service key exists)
 export const supabaseAdmin = supabaseServiceKey 

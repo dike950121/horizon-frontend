@@ -1,10 +1,37 @@
 import axios from "axios";
 import { setStorage } from "./storage";
-import { refreshToken, supabase } from "@/lib/supabase/supabaseClient";
+import { supabase } from "@/lib/supabase/supabaseClient";
 
 export const getAuthHeader = async () => {
-  const token = await refreshToken();
-  return token ? { Authorization: `Bearer ${token}` } : {};
+  try {
+    console.log("🔍 [AUTH-HEADER] Getting authentication header...");
+    
+    // Get the current session from Supabase
+    const { data: { session }, error } = await supabase.auth.getSession();
+    
+    if (error) {
+      console.warn("⚠️ [AUTH-HEADER] Session error:", error.message);
+      return {};
+    }
+    
+    if (!session) {
+      console.warn("⚠️ [AUTH-HEADER] No active session found");
+      return {};
+    }
+    
+    if (!session.access_token) {
+      console.warn("⚠️ [AUTH-HEADER] No access token in session");
+      return {};
+    }
+    
+    console.log("✅ [AUTH-HEADER] Session found, access token present");
+    
+    // Return the access token in the correct format
+    return { Authorization: `Bearer ${session.access_token}` };
+  } catch (error) {
+    console.error("❌ [AUTH-HEADER] Error getting auth header:", error);
+    return {};
+  }
 };
 
 const axiosInstance = axios.create({
@@ -18,10 +45,9 @@ const axiosInstance = axios.create({
 axiosInstance.interceptors.request.use(
   async (config) => {
     if (typeof window !== "undefined") {
-      // const token = localStorage.getItem("authToken");
-      const token = await getAuthHeader();
-      if (token) {
-        config.headers["Authorization"] = token.Authorization;
+      const authHeader = await getAuthHeader();
+      if (authHeader.Authorization) {
+        config.headers["Authorization"] = authHeader.Authorization;
       }
     }
     return config;
@@ -43,6 +69,13 @@ axiosInstance.interceptors.response.use(
 
 export const uploadKycDocument = async (file: File, documentType: string) => {
   try {
+    console.log("🚀 [KYC-UPLOAD] Starting document upload...", {
+      filename: file.name,
+      type: file.type,
+      size: file.size,
+      documentType
+    });
+
     // Validate file type
     const allowedTypes = ["image/jpeg", "image/png", "application/pdf"];
     if (!allowedTypes.includes(file.type)) {
@@ -60,23 +93,46 @@ export const uploadKycDocument = async (file: File, documentType: string) => {
     formData.append("files", file);
     formData.append("documentType", documentType);
 
+    // Get auth header
+    console.log("🔐 [KYC-UPLOAD] Getting authentication header...");
+    const authHeader = await getAuthHeader();
+    
+    if (!authHeader.Authorization) {
+      console.error("❌ [KYC-UPLOAD] No authentication header available");
+      throw new Error("Authentication required. Please log in again.");
+    }
+
+    console.log("✅ [KYC-UPLOAD] Authentication header obtained, making API request...");
+
     const response = await fetch("/api/kyc/upload", {
       method: "POST",
       headers: {
-        ...(await getAuthHeader()),
+        ...authHeader,
       },
       body: formData,
+    });
+
+    console.log("📡 [KYC-UPLOAD] API response received:", {
+      status: response.status,
+      statusText: response.statusText,
+      ok: response.ok
     });
 
     const data = await response.json();
 
     if (!response.ok) {
+      if (response.status === 401) {
+        console.error("❌ [KYC-UPLOAD] Authentication failed (401)");
+        throw new Error("Authentication expired. Please log in again.");
+      }
+      console.error("❌ [KYC-UPLOAD] API error:", data);
       throw new Error(data.error || "Failed to upload document");
     }
 
+    console.log("✅ [KYC-UPLOAD] Document uploaded successfully:", data);
     return data;
   } catch (error) {
-    console.error("Error uploading document:", error);
+    console.error("💥 [KYC-UPLOAD] Error uploading document:", error);
     throw error;
   }
 };
@@ -252,6 +308,53 @@ export const fetchCurrencyRates = async (apiKey: string) => {
   } catch (error) {
     console.warn('Failed to fetch currency rates:', error);
     return null;
+  }
+};
+
+// Function to fetch existing KYC documents for a user
+export const fetchExistingKycDocuments = async () => {
+  try {
+    console.log("🚀 [KYC-FETCH] Starting to fetch existing KYC documents...");
+    
+    // Get auth header
+    const authHeader = await getAuthHeader();
+    
+    if (!authHeader.Authorization) {
+      console.error("❌ [KYC-FETCH] No authentication header available");
+      throw new Error("Authentication required. Please log in again.");
+    }
+
+    console.log("✅ [KYC-FETCH] Authentication header obtained, making API request...");
+
+    const response = await fetch("/api/kyc/documents", {
+      method: "GET",
+      headers: {
+        ...authHeader,
+      },
+    });
+
+    console.log("📡 [KYC-FETCH] API response received:", {
+      status: response.status,
+      statusText: response.statusText,
+      ok: response.ok
+    });
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        console.error("❌ [KYC-FETCH] Authentication failed (401)");
+        throw new Error("Authentication expired. Please log in again.");
+      }
+      const errorData = await response.json();
+      console.error("❌ [KYC-FETCH] API error:", errorData);
+      throw new Error(errorData.error || "Failed to fetch KYC documents");
+    }
+
+    const data = await response.json();
+    console.log("✅ [KYC-FETCH] KYC documents fetched successfully:", data);
+    return data;
+  } catch (error) {
+    console.error("💥 [KYC-FETCH] Error fetching KYC documents:", error);
+    throw error;
   }
 };
 
