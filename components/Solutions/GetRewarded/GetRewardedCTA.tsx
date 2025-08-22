@@ -146,11 +146,11 @@ const GetRewardedCTA = () => {
                 className="relative"
               >
                 {/* Animated Background Elements */}
-                <div className="absolute inset-0 overflow-hidden">
+                {/* <div className="absolute inset-0 overflow-hidden">
                   <div className="absolute top-10 right-10 w-32 h-32 bg-white/10 rounded-full blur-2xl animate-pulse" />
                   <div className="absolute bottom-10 left-10 w-24 h-24 bg-white/10 rounded-full blur-2xl animate-pulse" />
                   <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-40 h-40 bg-white/5 rounded-full blur-3xl" />
-                </div>
+                </div> */}
 
                 {/* Main Visual Content */}
                 <div className="relative z-10 bg-white/10 backdrop-blur-sm rounded-3xl p-8 border border-white/20">
