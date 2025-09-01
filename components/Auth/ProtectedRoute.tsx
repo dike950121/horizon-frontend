@@ -78,6 +78,8 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   return null;
 };
 
+ProtectedRoute.displayName = 'ProtectedRoute';
+
 /**
  * Higher-order component for protecting routes
  */
@@ -85,9 +87,12 @@ export const withAuth = <P extends object>(
   Component: React.ComponentType<P>,
   options: Omit<ProtectedRouteProps, 'children'> = {}
 ) => {
-  return (props: P) => (
+  const WrappedComponent = (props: P) => (
     <ProtectedRoute {...options}>
       <Component {...props} />
     </ProtectedRoute>
   );
+  
+  WrappedComponent.displayName = `withAuth(${Component.displayName || Component.name || 'Component'})`;
+  return WrappedComponent;
 };

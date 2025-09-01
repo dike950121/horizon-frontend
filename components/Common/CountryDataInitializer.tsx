@@ -31,18 +31,13 @@ export const CountryDataInitializer = () => {
         .select("*");
       
       if (selectError) {
-        console.warn("Countries table might not exist or be accessible:", selectError);
         // Fallback: Use in-memory data for now
-        console.log("Using fallback countries data");
         return;
       }
       
       if (existCountryData && existCountryData.length !== 0) {
-        console.log("Countries data already exists, skipping fetch");
         return;
       }
-
-      console.log("Fetching countries data from external APIs...");
       
       // Fetch country data from restcountries API using our utility function
       const countryData = await Promise.allSettled(
@@ -50,7 +45,6 @@ export const CountryDataInitializer = () => {
           try {
             const data = await fetchCountryData(country);
             if (!data || !data[0] || !data[0].flags) {
-              console.warn(`Invalid data structure for ${country}:`, data);
               return null;
             }
             return {
@@ -61,7 +55,6 @@ export const CountryDataInitializer = () => {
               rate: 1, // Default rate
             };
           } catch (error: any) {
-            console.warn(`Error fetching data for ${country}:`, error.message);
             return null;
           }
         })
@@ -73,7 +66,6 @@ export const CountryDataInitializer = () => {
         .map(result => (result as PromiseFulfilledResult<any>).value);
       
       if (validCountryData.length === 0) {
-        console.warn("No valid country data to insert");
         return;
       }
 
@@ -91,7 +83,7 @@ export const CountryDataInitializer = () => {
             });
           }
         } catch (error: any) {
-          console.warn("Failed to fetch currency rates:", error.message);
+          // Silent error handling
         }
       }
 
@@ -101,19 +93,15 @@ export const CountryDataInitializer = () => {
         .insert(validCountryData);
       
       if (insertError) {
-        console.error("Failed to insert countries data:", insertError);
         // Fallback: Store in localStorage for now
         try {
           localStorage.setItem('fallbackCountries', JSON.stringify(validCountryData));
-          console.log("Stored countries data in localStorage as fallback");
         } catch (localStorageError) {
-          console.warn("Failed to store in localStorage:", localStorageError);
+          // Silent error handling
         }
-      } else {
-        console.log(`Successfully inserted ${validCountryData.length} countries`);
       }
     } catch (error) {
-      console.error("Error in getCountryData:", error);
+      // Silent error handling
     }
   };
 

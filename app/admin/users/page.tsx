@@ -41,7 +41,7 @@ const UserManagement = () => {
         const usersData = await getUsers();
         setUsers(usersData);
       } catch (error) {
-        console.error("Error fetching users:", error);
+        // Silent error handling
       } finally {
         setLoading(false);
       }
@@ -112,7 +112,7 @@ const UserManagement = () => {
       setShowModal(false);
       setSelectedUser(null);
     } catch (error) {
-      console.error(`Error ${actionType}ing user:`, error);
+      // Silent error handling
     }
   };
 
@@ -150,7 +150,6 @@ const UserManagement = () => {
         alert(`Error creating user: ${result.error}`);
       }
     } catch (error) {
-      console.error("Error creating user:", error);
       alert("An unexpected error occurred");
     } finally {
       setIsCreatingUser(false);

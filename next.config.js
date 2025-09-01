@@ -1,5 +1,47 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Suppress webpack warnings for Supabase realtime-js
+  webpack: (config, { isServer }) => {
+    config.ignoreWarnings = [
+      { module: /@supabase\/realtime-js/ },
+      { message: /Critical dependency: the request of a dependency is an expression/ }
+    ];
+    
+    // Optimize webpack cache for better performance
+    if (!isServer) {
+      config.optimization = {
+        ...config.optimization,
+        splitChunks: {
+          chunks: 'all',
+          cacheGroups: {
+            vendor: {
+              test: /[\\/]node_modules[\\/]/,
+              name: 'vendors',
+              chunks: 'all',
+            },
+          },
+        },
+      };
+      
+      // Optimize webpack cache for better performance
+      if (config.cache) {
+        config.cache = {
+          ...config.cache,
+          type: 'filesystem',
+        };
+      }
+    }
+    
+    // Fix Edge Runtime compatibility issues
+    config.resolve.fallback = {
+      ...config.resolve.fallback,
+      fs: false,
+      net: false,
+      tls: false,
+    };
+    
+    return config;
+  },
   images: {
     remotePatterns: [
       {

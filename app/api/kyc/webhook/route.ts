@@ -8,7 +8,6 @@ export async function POST(request: Request) {
   try {
     const requestData = await request.json();
     const { reviewStatus, reviewResult, externalUserId } = requestData;
-    console.log(requestData);
 
     if (reviewStatus === "pending") {
       await supabase
@@ -17,7 +16,6 @@ export async function POST(request: Request) {
         .eq("id", externalUserId);
     }
     if (reviewStatus === "completed") {
-      console.log(reviewResult);
       if (reviewResult.reviewAnswer === "RED") {
         await supabase
           .from("users")
@@ -32,7 +30,6 @@ export async function POST(request: Request) {
     }
     return NextResponse.json({ message: requestData, data: "data" });
   } catch (error) {
-    console.error("test: ", error);
     return NextResponse.json({ error: "test error" }, { status: 500 });
   }
 }

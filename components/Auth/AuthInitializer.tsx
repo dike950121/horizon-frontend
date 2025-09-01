@@ -31,27 +31,22 @@ export const AuthInitializer = () => {
         const storedUserData = localStorage.getItem('userData');
         
         if (storedToken && storedUserData) {
-          console.log('🔄 [AUTH-INIT] Found stored auth data, verifying...');
-          
           try {
             // Verify the stored token
             const { data: { user }, error } = await supabase.auth.getUser(storedToken);
             
             if (!error && user) {
-              console.log('✅ [AUTH-INIT] Stored token is valid, restoring session');
               setToken(storedToken);
               
               // Parse and set user data
               const parsedUserData = JSON.parse(storedUserData);
               setUserData(parsedUserData);
             } else {
-              console.log('⚠️ [AUTH-INIT] Stored token is invalid, clearing data');
               localStorage.removeItem('accessToken');
               localStorage.removeItem('userData');
               localStorage.removeItem('userInfo');
             }
           } catch (tokenError) {
-            console.error('Error verifying stored token:', tokenError);
             localStorage.removeItem('accessToken');
             localStorage.removeItem('userData');
             localStorage.removeItem('userInfo');
@@ -60,7 +55,6 @@ export const AuthInitializer = () => {
           // Try to get current session from Supabase
           const { data: { session } } = await supabase.auth.getSession();
           if (session) {
-            console.log('✅ [AUTH-INIT] Active Supabase session found');
             setToken(session.access_token);
             
             if (session.user?.email) {
@@ -72,7 +66,7 @@ export const AuthInitializer = () => {
           }
         }
       } catch (error) {
-        console.error('Error checking stored auth:', error);
+        // Silent error handling
       }
     };
 
@@ -82,11 +76,9 @@ export const AuthInitializer = () => {
   // Handle admin user logic
   useEffect(() => {
     if (userData && userData.role === "admin") {
-      console.log("Setting admin view mode for admin user");
       setViewMode("admin");
       // Only redirect to admin page if they're on the home page
       if (window.location.pathname === "/") {
-        console.log("Redirecting admin to admin dashboard");
         router.push("/admin");
       }
     }

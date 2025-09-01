@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+// ✅ Add this line to fix Edge Runtime compatibility
+export const runtime = 'nodejs';
+
 export async function GET(
   request: NextRequest,
   { params }: { params: { path: string[] } }
@@ -61,7 +64,6 @@ export async function GET(
       );
     }
     
-    console.error('Proxy error:', error);
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }

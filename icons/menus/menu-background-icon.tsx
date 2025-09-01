@@ -57,3 +57,5 @@ export const MenuBackgroundIcon: React.FC<MenuBackgroundIconProps> = ({ translat
     </svg>
   )
 }
+
+MenuBackgroundIcon.displayName = 'MenuBackgroundIcon';

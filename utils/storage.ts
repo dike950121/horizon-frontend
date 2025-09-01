@@ -39,7 +39,7 @@ export const setAuthStorage = (key: string, value: any) => {
       const serializedValue = typeof value === 'string' ? value : JSON.stringify(value);
       localStorage.setItem(key, serializedValue);
     } catch (error) {
-      console.error('Error setting auth storage:', error);
+      // Silent error handling
     }
   }
 };
@@ -57,7 +57,6 @@ export const getAuthStorage = (key: string) => {
         return value;
       }
     } catch (error) {
-      console.error('Error getting auth storage:', error);
       return null;
     }
   }

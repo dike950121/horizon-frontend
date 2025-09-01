@@ -1,6 +1,7 @@
 import { atom } from "jotai";
 import { ChatDataType } from "./datatypes";
 import { CustomFileProps, FileStateItemProps } from "./props";
+import { User } from "@/lib/user";
 
 export const pathAtom = atom<string>("");
 export const chatOpenAtom = atom<boolean>(false);
@@ -12,8 +13,8 @@ export const promptIdAtom = atom<string>("");
 export const promptModeAtom = atom<string>("");
 export const contentAtom = atom<any>("");
 export const userAtom = atom<any>("");
-export const userDataAtom = atom<any>();
-export const userInfoAtom = atom<any>(null);
+export const userDataAtom = atom<any>({});
+export const userInfoAtom = atom<any>({});
 export const usersDataAtom = atom<any[]>([]);
 export const chatDataAtom = atom<ChatDataType | null>(null);
 export const checkedFilesAtom = atom<CustomFileProps[]>([]);

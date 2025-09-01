@@ -10,8 +10,6 @@ import { SITE_URL } from "@/utils/config";
  */
 export const testDatabaseConnection = async () => {
   try {
-    console.log("🔍 [DB-TEST] Testing database connection...");
-    
     // Test basic connection
     const { data: connectionTest, error: connectionError } = await supabase
       .from("users")
@@ -19,15 +17,7 @@ export const testDatabaseConnection = async () => {
       .limit(1);
     
     if (connectionError) {
-      console.error("❌ [DB-TEST] Database connection failed:", {
-        message: connectionError.message,
-        code: connectionError.code,
-        details: connectionError.details,
-        hint: connectionError.hint
-      });
-      
       if (connectionError.code === 'PGRST116') {
-        console.error("🚨 [DB-TEST] CRITICAL: 'users' table does not exist!");
         return {
           success: false,
           error: "Table 'users' does not exist in database",
@@ -37,7 +27,6 @@ export const testDatabaseConnection = async () => {
       }
       
       if (connectionError.code === 'PGRST301') {
-        console.error("🚨 [DB-TEST] CRITICAL: No permission to access database!");
         return {
           success: false,
           error: "No permission to access database",
@@ -53,8 +42,6 @@ export const testDatabaseConnection = async () => {
         details: connectionError.details
       };
     }
-    
-    console.log("✅ [DB-TEST] Database connection successful");
     
     // Test table structure - check required columns exist
     const requiredColumns = ['id', 'email', 'status', 'role', 'kyc_status', 'created_at'];
@@ -76,8 +63,6 @@ export const testDatabaseConnection = async () => {
     }
     
     if (missingColumns.length > 0) {
-      console.error("❌ [DB-TEST] Missing required columns:", missingColumns);
-      console.error("🔧 [DB-TEST] Run the SQL script: utils/sql/fix-users-table-schema.sql");
       return {
         success: false,
         error: `Missing required columns: ${missingColumns.join(', ')}`,
@@ -87,20 +72,12 @@ export const testDatabaseConnection = async () => {
       };
     }
     
-    console.log("✅ [DB-TEST] Table structure test successful");
-    
     return {
       success: true,
       message: "Database connection and permissions are working correctly"
     };
     
   } catch (error: any) {
-    console.error("💥 [DB-TEST] Unexpected error during database test:", {
-      message: error.message,
-      stack: error.stack,
-      name: error.name
-    });
-    
     return {
       success: false,
       error: "Unexpected error during database test",
@@ -121,10 +98,6 @@ export const googleSignIn = async () => {
     },
   });
   if (error) {
-    console.log(
-      "Error signing in with Google using supabase client:",
-      error.message,
-    );
     onToast({
       type: "error",
       message: error?.message,
@@ -182,7 +155,6 @@ export const signUpNewUser = async ({ email, password }: any) => {
     }
     return data;
   } catch (error) {
-    console.log("Error signing up new user", error);
     onToast({
       type: "error",
       message: error?.message,
@@ -193,20 +165,12 @@ export const signUpNewUser = async ({ email, password }: any) => {
 
 export const signInWithPassword = async ({ email, password }: any) => {
   try {
-    console.log("🔐 [AUTH] Starting sign in process for email:", email);
-    
     const { data, error } = await supabase.auth.signInWithPassword({
       email: email,
       password: password,
     });
 
     if (error) {
-      console.error("❌ [AUTH] Supabase auth error:", {
-        message: error.message,
-        status: error.status,
-        name: error.name,
-        stack: error.stack
-      });
       onToast({
         type: "error",
         message: error?.message,
@@ -214,19 +178,14 @@ export const signInWithPassword = async ({ email, password }: any) => {
       return null;
     }
 
-    console.log("✅ [AUTH] Supabase auth successful, user ID:", data.user?.id);
-
     // Store authentication data in localStorage for persistence
     if (data.session) {
       setAuthStorage('accessToken', data.session.access_token);
       setAuthStorage('session', data.session);
-      console.log("💾 [AUTH] Authentication data stored in localStorage");
     }
 
     // Check if user is blocked after successful authentication
     if (data.user) {
-      console.log("🔍 [AUTH] Checking user status in database for email:", email);
-      
       // First try with all columns, then fallback to minimal columns if schema is incomplete
       let userData, userError;
       
@@ -239,8 +198,6 @@ export const signInWithPassword = async ({ email, password }: any) => {
         userData = result.data;
         userError = result.error;
       } catch (schemaError) {
-        console.warn("⚠️ [AUTH] Full schema query failed, trying minimal query:", schemaError);
-        
         // Fallback to minimal query - just check if user exists
         const result = await supabase
           .from("users")
@@ -254,28 +211,18 @@ export const signInWithPassword = async ({ email, password }: any) => {
         if (userData) {
           userData.status = 'active'; // Default status
           userData.kyc_status = 'unverified'; // Default KYC status
-          console.log("⚡ [AUTH] Using fallback defaults for missing columns");
         }
       }
 
       if (userError) {
-        console.error("❌ [AUTH] Database query error:", {
-          message: userError.message,
-          details: userError.details,
-          hint: userError.hint,
-          code: userError.code,
-          table: "users",
-          email: email
-        });
-        
         // Check if it's a table not found error
         if (userError.code === 'PGRST116') {
-          console.error("🚨 [AUTH] CRITICAL: 'users' table does not exist in database!");
+          // Table doesn't exist
         }
         
         // Check if it's a permission error
         if (userError.code === 'PGRST301') {
-          console.error("🚨 [AUTH] CRITICAL: No permission to access 'users' table!");
+          // No permission
         }
         
         onToast({
@@ -285,14 +232,7 @@ export const signInWithPassword = async ({ email, password }: any) => {
         return null;
       }
 
-      console.log("✅ [AUTH] User data retrieved:", {
-        status: userData.status,
-        role: userData.role,
-        kyc_status: userData.kyc_status
-      });
-
       if (userData.status === "blocked") {
-        console.log("🚫 [AUTH] User account is blocked, signing out immediately");
         // Sign out the user immediately
         await supabase.auth.signOut();
         clearAuthStorage();
@@ -304,19 +244,10 @@ export const signInWithPassword = async ({ email, password }: any) => {
         });
         return null;
       }
-      
-      console.log("✅ [AUTH] User account is active, login successful");
     }
 
     return data;
   } catch (error: any) {
-    console.error("💥 [AUTH] Unexpected error in signInWithPassword:", {
-      message: error.message,
-      stack: error.stack,
-      name: error.name,
-      email: email
-    });
-    
     onToast({
       type: "error",
       message: `Unexpected error: ${error.message}`,
@@ -330,7 +261,6 @@ export const getSession = async () => {
     const { data, error } = await supabase.auth.getSession();
 
     if (error) {
-      console.error(error.message);
       return { data: null, errorType: error.code };
     }
 
@@ -351,7 +281,6 @@ export const getSession = async () => {
 
     return { data, errorType: null };
   } catch (error: any) {
-    console.error(error.message);
     return { data: null, errorType: "error" };
   }
 };
@@ -361,7 +290,6 @@ export const onSignOut = async (): Promise<void> => {
   clearAuthStorage();
   const { error } = await supabase.auth.signOut();
   if (error) {
-    console.log("Error signing out:", error.message);
     onToast({ type: "error", message: error?.message });
   }
   window.location.href = "/login";
@@ -372,7 +300,6 @@ export const onResetPasswordForEmail = async (email: string) => {
     redirectTo: `${SITE_URL}/set-password`,
   });
   if (error) {
-    console.log("Error reset password", error);
     onToast({
       type: "error",
       message: error?.message,
@@ -387,7 +314,6 @@ export const onSetPassword = async (password: string) => {
     password: password,
   });
   if (error) {
-    console.log("Error reset password", error);
     onToast({
       type: "error",
       message: error?.message,

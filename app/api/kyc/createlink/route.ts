@@ -23,17 +23,11 @@ export async function POST(request: Request) {
     const { data: { user }, error: authError } = await supabase.auth.getUser(token);
     
     if (authError || !user) {
-      console.error("Authentication error:", authError);
       return NextResponse.json(
         { error: "Invalid or expired token" },
         { status: 401 }
       );
     }
-
-    console.log("✅ [KYC-CREATELINK] Authenticated user:", {
-      id: user.id,
-      email: user.email
-    });
 
     const { userId } = await request.json();
     
@@ -46,19 +40,13 @@ export async function POST(request: Request) {
     }
 
     if (!CREATE_WEBSDK_URL || !SUMSUB_APP_TOKEN) {
-      console.error("Missing required configuration");
       return NextResponse.json(
         { error: "Server configuration error" },
         { status: 500 },
       );
     }
 
-    console.log("Making request to:", CREATE_WEBSDK_URL);
-    console.log("config================");
-
-    const config = generateAccessSig(userId);
-
-    console.log("config================", config);
+    const config = await generateAccessSig(userId);
 
     const response = await fetch(CREATE_WEBSDK_URL, {
       method: "POST",
@@ -77,20 +65,7 @@ export async function POST(request: Request) {
 
     const responseText = await response.text();
 
-    // Log the raw response for debugging
-    console.log("Raw response:", {
-      status: response.status,
-      statusText: response.statusText,
-      headers: Object.fromEntries(response.headers.entries()),
-      body: responseText,
-    });
-
     if (!response.ok) {
-      console.error("Error from KYC service:", {
-        status: response.status,
-        statusText: response.statusText,
-        body: responseText,
-      });
       return NextResponse.json(
         {
           error: `KYC service error: ${response.status} ${response.statusText}`,
@@ -105,10 +80,8 @@ export async function POST(request: Request) {
 
     try {
       const data = JSON.parse(responseText);
-      console.log("✅ [KYC-CREATELINK] KYC link created successfully for user:", userId);
       return NextResponse.json(data);
     } catch (parseError) {
-      console.error("Failed to parse JSON response:", parseError);
       return NextResponse.json(
         {
           error: "Invalid response from KYC service",
@@ -118,7 +91,6 @@ export async function POST(request: Request) {
       );
     }
   } catch (error) {
-    console.error("Error in KYC endpoint:", error);
     return NextResponse.json(
       {
         error:

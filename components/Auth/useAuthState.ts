@@ -75,7 +75,7 @@ export const useAuthState = () => {
           }));
         }
       } catch (error) {
-        console.error('Error refreshing user data:', error);
+        // Silent error handling
       }
     }
   };

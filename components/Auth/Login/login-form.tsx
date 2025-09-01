@@ -66,20 +66,16 @@ export default function LoginForm({
     // Test database connection to help diagnose issues early
     const testDB = async () => {
       try {
-        console.log("🔍 [LOGIN] Testing database connection on form load...");
         const dbTest = await testDatabaseConnection();
         
         if (!dbTest.success) {
-          console.error("❌ [LOGIN] Database connection test failed:", dbTest);
           onToast({
             type: "error",
             message: `Database connection issue: ${dbTest.error}. Please contact support.`,
           });
-        } else {
-          console.log("✅ [LOGIN] Database connection test passed");
         }
       } catch (error) {
-        console.error("💥 [LOGIN] Error during database connection test:", error);
+        // Silent error handling
       }
     };
     
@@ -207,28 +203,17 @@ export default function LoginForm({
     setErrors({});
 
     try {
-      console.log("🚀 [LOGIN] Starting login process for:", formData.username);
-      
       const data = await signInWithPassword({
         email: formData.username,
         password: formData.password,
       });
 
       if (data) {
-        console.log("✅ [LOGIN] Sign in successful, setting token and fetching user data");
         setToken(data?.session?.access_token || "");
         
-        console.log("🔍 [LOGIN] Fetching user data for email:", data?.user.email);
         const userData = await getUser(data?.user.email || "");
         
         if (userData) {
-          console.log("✅ [LOGIN] User data retrieved successfully:", {
-            id: userData.id,
-            role: userData.role,
-            status: userData.status,
-            kyc_status: userData.kyc_status
-          });
-          
           setUserData(userData);
 
           onToast({
@@ -238,32 +223,19 @@ export default function LoginForm({
           onLoginSuccess?.();
 
           // Check if user is admin and redirect accordingly
-          console.log("🔄 [LOGIN] Checking user role and redirecting");
           if (userData?.role === "admin") {
-            console.log("👑 [LOGIN] Admin user detected, redirecting to /admin");
             router.push("/admin");
           } else {
-            console.log("👤 [LOGIN] Regular user, redirecting to:", redirectPath);
             router.push(redirectPath);
           }
         } else {
-          console.error("❌ [LOGIN] Failed to retrieve user data after successful sign in");
           onToast({
             type: "error",
             message: "Login successful but failed to retrieve user profile. Please contact support.",
           });
         }
-      } else {
-        console.warn("⚠️ [LOGIN] Sign in returned null data");
       }
     } catch (error: any) {
-      console.error("💥 [LOGIN] Unexpected error during login:", {
-        message: error.message,
-        stack: error.stack,
-        name: error.name,
-        email: formData.username
-      });
-      
       onToast({
         type: "error",
         message: `Login failed: ${error?.message || 'Unknown error occurred'}`,

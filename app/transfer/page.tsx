@@ -12,6 +12,7 @@ import {
   Clock,
   CheckCircle2,
 } from "lucide-react";
+import { ProtectedRoute } from "@/components/Auth/ProtectedRoute";
 
 const paymentMethods = [
   {
@@ -119,10 +120,11 @@ const TransferPage = () => {
   };
 
   return (
-    <div
-      id="transfer"
-      className="relative z-10 overflow-hidden pt-16 pb-10 sm:pt-24 sm:pb-16 md:pt-32 md:pb-20 lg:pt-40 lg:pb-24 bg-gradient-to-b from-white to-gray-50/50 dark:from-gray-900 dark:to-gray-800/50"
-    >
+    <ProtectedRoute requireAuth={true} redirectTo="/login">
+      <div
+        id="transfer"
+        className="relative z-10 overflow-hidden pt-16 pb-10 sm:pt-24 sm:pb-16 md:pt-32 md:pb-20 lg:pt-40 lg:pb-24 bg-gradient-to-b from-white to-gray-50/50 dark:from-gray-900 dark:to-gray-800/50"
+      >
       {" "}
       <div className="container mx-auto px-4 py-12">
         <div className="max-w-2xl mx-auto">
@@ -382,6 +384,7 @@ const TransferPage = () => {
         </div>
       </div>
     </div>
+    </ProtectedRoute>
   );
 };
 

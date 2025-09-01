@@ -9,11 +9,8 @@ export const getUser = async (email: string) => {
     // Check cache first
     const cached = userCache.get(email);
     if (cached && Date.now() - cached.timestamp < CACHE_DURATION) {
-      console.log("🔍 [USER] Using cached user data for email:", email);
       return cached.data;
     }
-
-    console.log("🔍 [USER] Fetching user data for email:", email);
     
     // First try with all columns, then fallback if some columns don't exist
     let data, error;
@@ -27,8 +24,6 @@ export const getUser = async (email: string) => {
       data = result.data;
       error = result.error;
     } catch (schemaError) {
-      console.warn("⚠️ [USER] Full schema query failed, trying minimal query:", schemaError);
-      
       // Fallback to essential columns only
       const result = await supabase
         .from("users")
@@ -42,57 +37,31 @@ export const getUser = async (email: string) => {
       if (data) {
         data.status = data.status || 'active';
         data.kyc_status = data.kyc_status || 'unverified';
-        console.log("⚡ [USER] Using fallback defaults for missing columns");
       }
     }
 
     if (error) {
-      console.error("❌ [USER] Database query error:", {
-        message: error.message,
-        details: error.details,
-        hint: error.hint,
-        code: error.code,
-        table: "users",
-        email: email,
-        query: `SELECT * FROM users WHERE email = '${email}'`
-      });
-      
       // Check for specific error types
       if (error.code === 'PGRST116') {
-        console.error("🚨 [USER] CRITICAL: 'users' table does not exist in database!");
+        // Table doesn't exist
       } else if (error.code === 'PGRST301') {
-        console.error("🚨 [USER] CRITICAL: No permission to access 'users' table!");
+        // No permission
       } else if (error.code === 'PGRST200') {
-        console.error("🚨 [USER] CRITICAL: No rows returned - user not found in database!");
+        // No rows returned
       }
       
       return null;
     }
 
     if (!data) {
-      console.warn("⚠️ [USER] No user data returned for email:", email);
       return null;
     }
-
-    console.log("✅ [USER] User data retrieved successfully:", {
-      id: data.id,
-      email: data.email,
-      status: data.status,
-      role: data.role,
-      kyc_status: data.kyc_status
-    });
 
     // Cache the successful result
     userCache.set(email, { data, timestamp: Date.now() });
 
     return data;
   } catch (error: any) {
-    console.error("💥 [USER] Unexpected error in getUser:", {
-      message: error.message,
-      stack: error.stack,
-      name: error.name,
-      email: email
-    });
     return null;
   }
 };
@@ -114,7 +83,6 @@ export const getUsers = async (): Promise<User[]> => {
     .order("created_at", { ascending: false });
 
   if (error) {
-    console.error("Error fetching users:", error);
     return [];
   }
 
@@ -131,7 +99,6 @@ export const updateUserStatus = async (
     .eq("id", userId);
 
   if (error) {
-    console.error("Error updating user status:", error);
     return false;
   }
 
@@ -142,7 +109,6 @@ export const deleteUser = async (userId: string): Promise<boolean> => {
   const { error } = await supabase.from("users").delete().eq("id", userId);
 
   if (error) {
-    console.error("Error deleting user:", error);
     return false;
   }
 
@@ -158,7 +124,6 @@ export const getKYCUsers = async (): Promise<User[]> => {
     .eq("role", "user");
 
   if (error) {
-    console.error("Error fetching KYC users:", error);
     return [];
   }
   return data || [];
@@ -174,7 +139,6 @@ export const updateUserKYCStatus = async (
     .eq("id", userId);
 
   if (error) {
-    console.error("Error updating user KYC status:", error);
     return false;
   }
   return true;
@@ -200,7 +164,6 @@ export const createUser = async (userData: CreateUserData): Promise<{ success: b
     });
 
     if (authError) {
-      console.error("Error creating user in auth:", authError);
       return { success: false, error: authError.message };
     }
 
@@ -224,7 +187,6 @@ export const createUser = async (userData: CreateUserData): Promise<{ success: b
       .single();
 
     if (userError) {
-      console.error("Error inserting user into users table:", userError);
       // If user table insertion fails, we should clean up the auth user
       await supabaseAdmin.auth.admin.deleteUser(authData.user.id);
       return { success: false, error: userError.message };
@@ -232,7 +194,6 @@ export const createUser = async (userData: CreateUserData): Promise<{ success: b
 
     return { success: true, user: dbUserData };
   } catch (error) {
-    console.error("Error creating user:", error);
     return { success: false, error: "An unexpected error occurred" };
   }
 };

@@ -51,21 +51,18 @@ export const getCountriesData = async (): Promise<Country[]> => {
       .order("name");
 
     if (error) {
-      console.warn("Failed to fetch countries from database:", error);
       // Try localStorage fallback
       try {
         const localStorageData = localStorage.getItem('fallbackCountries');
         if (localStorageData) {
           const parsed = JSON.parse(localStorageData);
-          console.log("Using countries data from localStorage");
           return parsed;
         }
       } catch (localStorageError) {
-        console.warn("Failed to parse localStorage data:", localStorageError);
+        // Silent error handling
       }
       
       // Use hardcoded fallback
-      console.log("Using hardcoded fallback countries data");
       return fallbackCountries;
     }
 
@@ -76,7 +73,6 @@ export const getCountriesData = async (): Promise<Country[]> => {
     // If no data in database, use fallback
     return fallbackCountries;
   } catch (error) {
-    console.error("Error getting countries data:", error);
     return fallbackCountries;
   }
 };
@@ -93,7 +89,6 @@ export const getCountryByName = async (countryName: string): Promise<Country | n
       country.name.toLowerCase() === countryName.toLowerCase()
     ) || null;
   } catch (error) {
-    console.error("Error getting country by name:", error);
     return null;
   }
 };
@@ -108,7 +103,6 @@ export const getExchangeRate = async (countryName: string): Promise<number> => {
     const country = await getCountryByName(countryName);
     return country?.rate || 1;
   } catch (error) {
-    console.error("Error getting exchange rate:", error);
     return 1;
   }
 };

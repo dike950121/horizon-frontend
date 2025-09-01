@@ -21,6 +21,7 @@ import { useRouter } from "next/navigation";
 import { useAtomValue } from "jotai";
 import { userDataAtom } from "@/utils/atom";
 import Image from "next/image";
+import { ProtectedRoute } from "@/components/Auth/ProtectedRoute";
 
 const documentTypes = [
   {
@@ -69,7 +70,6 @@ const KYCUpload = () => {
             setExistingDocuments(result.documents);
           }
         } catch (error) {
-          console.error("Failed to fetch existing KYC documents:", error);
           // Don't show error toast for this as it's not critical
         }
       }
@@ -229,7 +229,6 @@ const KYCUpload = () => {
         message: "Failed to submit KYC documents. Please try again.",
         type: "error",
       });
-      console.error("Submit error:", error);
     } finally {
       setSubmitting(false);
     }
@@ -706,32 +705,34 @@ const KYCUpload = () => {
   };
 
   return (
-    <div
-      id="kyc"
-      className="relative z-10 overflow-hidden pt-16 pb-10 sm:pt-24 sm:pb-16 md:pt-32 md:pb-20 lg:pt-40 lg:pb-24 bg-gradient-to-b from-white to-gray-50/50 dark:from-gray-900 dark:to-gray-800/50"
-    >
+    <ProtectedRoute requireAuth={true} redirectTo="/login">
+      <div
+        id="kyc"
+        className="relative z-10 overflow-hidden pt-16 pb-10 sm:pt-24 sm:pb-16 md:pt-32 md:pb-20 lg:pt-40 lg:pb-24 bg-gradient-to-b from-white to-gray-50/50 dark:from-gray-900 dark:to-gray-800/50"
+      >
 
-      <div className="container mx-auto px-4">
-        <div className="max-w-4xl mx-auto">
-          <div className="flex w-full items-center justify-between">
-            <p className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-emerald-600 via-emerald-500 to-emerald-400 bg-clip-text text-transparent mb-8">
-              KYC Verification
-            </p>
+        <div className="container mx-auto px-4">
+          <div className="max-w-4xl mx-auto">
+            <div className="flex w-full items-center justify-between">
+              <p className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-emerald-600 via-emerald-500 to-emerald-400 bg-clip-text text-transparent mb-8">
+                KYC Verification
+              </p>
 
-            <div
-              onClick={() => {
-                window.location.href = "/transfer";
-              }}
-              className="p-2.5 cursor-pointer rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200"
-            >
-              <ArrowRight className="w-5 h-5 text-gray-700 dark:text-gray-200" />
+              <div
+                onClick={() => {
+                  window.location.href = "/transfer";
+                }}
+                className="p-2.5 cursor-pointer rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200"
+              >
+                <ArrowRight className="w-5 h-5 text-gray-700 dark:text-gray-200" />
+              </div>
             </div>
-          </div>
 
-          {renderKYCContent()}
+            {renderKYCContent()}
+          </div>
         </div>
       </div>
-    </div>
+    </ProtectedRoute>
   );
 };
 

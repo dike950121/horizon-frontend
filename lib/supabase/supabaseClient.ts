@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js'
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+const supabaseServiceKey = process.env.NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY
 
 // Create a single instance for client-side use with session persistence
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
@@ -34,7 +34,6 @@ export const refreshToken = async () => {
     if (error) throw error
     return session
   } catch (error) {
-    console.error('Error refreshing token:', error)
     return null
   }
 }
@@ -42,7 +41,6 @@ export const refreshToken = async () => {
 // Function to ensure default admin user exists (only if admin client exists)
 export const ensureDefaultAdminOnServer = async () => {
   if (!supabaseAdmin) {
-    console.warn('Admin client not available - service role key missing')
     return
   }
 
@@ -65,14 +63,8 @@ export const ensureDefaultAdminOnServer = async () => {
           name: 'Default Admin'
         }
       })
-
-      if (error) {
-        console.error('Error creating default admin:', error)
-      } else {
-        console.log('Default admin user created successfully')
-      }
     }
   } catch (error) {
-    console.error('Error ensuring default admin:', error)
+    // Silent error handling
   }
 }

@@ -22,7 +22,6 @@ export async function POST() {
     }
 
     // 1. Check if user exists in Auth
-    console.log("Ensuring default admin...");
 
     const { data: users, error: listError } =
       await supabaseAdmin.auth.admin.listUsers();
@@ -78,7 +77,6 @@ export async function POST() {
       message: "Default admin ensured.",
     });
   } catch (error) {
-    console.error("Error in admin-init:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }

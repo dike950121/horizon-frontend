@@ -5,7 +5,7 @@ import { supabase } from "@/lib/supabase/supabaseClient";
 import { useRouter, useSearchParams } from "next/navigation";
 import { setStorage } from "@/utils/storage";
 import EmailConfirmationDemo from "@/components/Callback/emailConfirmation";
-import { useAtom, useSetAtom } from "jotai";
+import { useAtom } from "jotai";
 import { tokenAtom, userDataAtom } from "@/utils/atom";
 import { handleSignupCallback } from "@/utils/api";
 import { getSession } from "@/lib/auth";
@@ -13,7 +13,7 @@ import { getUser } from "@/lib/user";
 
 const CallbackContent = () => {
   const [token, setToken] = useAtom(tokenAtom);
-  const setUserData = useSetAtom(userDataAtom);
+  const [userData, setUserData] = useAtom(userDataAtom);
 
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -29,11 +29,7 @@ const CallbackContent = () => {
         const token = searchParams.get('token');
         const type = searchParams.get('type');
         
-        console.log("🔍 [CALLBACK] URL params:", { token, type });
-
         if (token && type === 'signup') {
-          console.log("📧 [CALLBACK] Processing email confirmation...");
-          
           // Handle email confirmation
           const { data, error } = await supabase.auth.verifyOtp({
             token_hash: token,
@@ -41,13 +37,10 @@ const CallbackContent = () => {
           });
 
           if (error) {
-            console.error("❌ [CALLBACK] Email confirmation failed:", error);
             setStatus("error");
             setMessage("Email confirmation failed. Please try again.");
             return;
           }
-
-          console.log("✅ [CALLBACK] Email confirmed successfully");
         }
 
         // Continue with existing session handling
@@ -66,10 +59,10 @@ const CallbackContent = () => {
         }
 
         setToken(data?.session?.access_token);
-        const userData = await getUser(data?.session?.user?.email);
+        const fetchedUserData = await getUser(data?.session?.user?.email);
 
         // Check if user is blocked
-        if (userData?.status === "blocked") {
+        if (fetchedUserData?.status === "blocked") {
           // Sign out the user immediately
           await supabase.auth.signOut();
           setStatus("error");
@@ -79,20 +72,16 @@ const CallbackContent = () => {
           return;
         }
 
-        setUserData(userData);
+        setUserData(fetchedUserData);
         setStatus("success");
 
         // Check if user is admin and redirect accordingly
-        console.log("User data after callback:", userData);
-        if (userData?.role === "admin") {
-          console.log("Admin user detected in callback, redirecting to /admin");
+        if (fetchedUserData?.role === "admin") {
           router.push("/admin");
         } else {
-          console.log("Regular user in callback, redirecting to /");
           router.push("/");
         }
       } catch (error) {
-        console.error("💥 [CALLBACK] Error:", error);
         setStatus("error");
         setMessage("An error occurred during verification.");
       }

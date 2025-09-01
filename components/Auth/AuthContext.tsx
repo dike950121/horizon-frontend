@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { useAtom } from 'jotai';
 import { tokenAtom, userDataAtom, userInfoAtom } from '@/utils/atom';
 import { supabase } from '@/lib/supabase/supabaseClient';
@@ -37,7 +37,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   /**
    * Initialize authentication state from stored session
    */
-  const initializeAuth = async () => {
+  /**
+   * Clear all stored authentication data
+   */
+  const clearStoredAuthData = useCallback(() => {
+    localStorage.removeItem('userData');
+    localStorage.removeItem('userInfo');
+    localStorage.removeItem('accessToken');
+    setUser(null);
+    setSession(null);
+    setUserData(null);
+    setUserInfo(null);
+    setToken('');
+  }, [setUserData, setUserInfo, setToken, setUser, setSession]);
+
+  const initializeAuth = useCallback(async () => {
     try {
       setLoading(true);
       
@@ -45,13 +59,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const { data: { session: currentSession }, error } = await supabase.auth.getSession();
       
       if (error) {
-        console.error('Error getting session:', error);
         setLoading(false);
         return;
       }
 
       if (currentSession) {
-        console.log('✅ [AUTH-CONTEXT] Session found, initializing user state');
         
         // Set session and user
         setSession(currentSession);
@@ -83,19 +95,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               }));
             }
           } catch (userError) {
-            console.error('Error fetching user data:', userError);
+            // Silent error handling
           }
         }
       } else {
-        console.log('ℹ️ [AUTH-CONTEXT] No active session found');
-        
         // Try to restore from localStorage if available
         const storedUserData = localStorage.getItem('userData');
         const storedUserInfo = localStorage.getItem('userInfo');
         const storedToken = localStorage.getItem('accessToken');
         
         if (storedUserData && storedUserInfo && storedToken) {
-          console.log('🔄 [AUTH-CONTEXT] Restoring user data from localStorage');
           try {
             const parsedUserData = JSON.parse(storedUserData);
             const parsedUserInfo = JSON.parse(storedUserInfo);
@@ -108,38 +117,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             const { data: { user: tokenUser }, error: tokenError } = await supabase.auth.getUser(storedToken);
             
             if (tokenError || !tokenUser) {
-              console.log('⚠️ [AUTH-CONTEXT] Stored token is invalid, clearing stored data');
               clearStoredAuthData();
             } else {
               setUser(tokenUser);
               setSession({ access_token: storedToken, user: tokenUser });
             }
           } catch (parseError) {
-            console.error('Error parsing stored user data:', parseError);
             clearStoredAuthData();
           }
         }
       }
     } catch (error) {
-      console.error('Error initializing auth:', error);
+      // Silent error handling
     } finally {
       setLoading(false);
     }
-  };
-
-  /**
-   * Clear all stored authentication data
-   */
-  const clearStoredAuthData = () => {
-    localStorage.removeItem('userData');
-    localStorage.removeItem('userInfo');
-    localStorage.removeItem('accessToken');
-    setUser(null);
-    setSession(null);
-    setUserData(null);
-    setUserInfo(null);
-    setToken('');
-  };
+  }, [setToken, setUserData, setUserInfo, clearStoredAuthData]);
 
   /**
    * Sign out user and clear all data
@@ -151,7 +144,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // Sign out from Supabase
       const { error } = await supabase.auth.signOut();
       if (error) {
-        console.error('Error signing out:', error);
         onToast({
           type: 'error',
           message: 'Error signing out. Please try again.'
@@ -169,7 +161,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // Redirect to login page
       window.location.href = '/login';
     } catch (error) {
-      console.error('Error during sign out:', error);
+      // Silent error handling
     } finally {
       setLoading(false);
     }
@@ -178,12 +170,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   /**
    * Refresh the current session
    */
-  const refreshSession = async () => {
+  const refreshSession = useCallback(async () => {
     try {
       const { data: { session: newSession }, error } = await supabase.auth.refreshSession();
       
       if (error) {
-        console.error('Error refreshing session:', error);
         return;
       }
       
@@ -194,24 +185,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         
         // Update stored token
         localStorage.setItem('accessToken', newSession.access_token);
-        
-        console.log('✅ [AUTH-CONTEXT] Session refreshed successfully');
       }
     } catch (error) {
-      console.error('Error refreshing session:', error);
+      // Silent error handling
     }
-  };
+  }, [setSession, setUser, setToken]);
 
   // Initialize auth on mount
   useEffect(() => {
     initializeAuth();
-  }, []);
+  }, [initializeAuth]);
 
   // Listen for auth state changes
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
-        console.log('🔄 [AUTH-CONTEXT] Auth state changed:', event, session?.user?.email);
         
         if (event === 'SIGNED_IN' && session) {
           setSession(session);
@@ -246,7 +234,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 }));
               }
             } catch (userError) {
-              console.error('Error fetching user data on sign in:', userError);
+              // Silent error handling
             }
           }
         } else if (event === 'SIGNED_OUT') {
@@ -260,7 +248,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     );
 
     return () => subscription.unsubscribe();
-  }, []);
+  }, [setToken, setUserData, setUserInfo, clearStoredAuthData]);
 
   // Auto-refresh session before it expires
   useEffect(() => {
@@ -271,7 +259,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       
       return () => clearInterval(refreshInterval);
     }
-  }, [session]);
+  }, [session, refreshSession]);
 
   const value: AuthContextType = {
     user,
@@ -287,3 +275,5 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     </AuthContext.Provider>
   );
 };
+
+AuthProvider.displayName = 'AuthProvider';

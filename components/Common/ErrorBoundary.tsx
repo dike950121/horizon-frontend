@@ -28,7 +28,6 @@ class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error('ErrorBoundary caught an error:', error, errorInfo);
     this.setState({
       error,
       errorInfo,
@@ -112,5 +111,7 @@ const ErrorFallback: React.FC<{ error?: Error; errorInfo?: ErrorInfo }> = ({ err
     </div>
   );
 };
+
+ErrorFallback.displayName = 'ErrorFallback';
 
 export default ErrorBoundary;

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { supabase } from "@/lib/supabase/supabaseClient";
+import { supabase } from "./lib/supabase/supabaseClient";
 import { publicPaths } from "./utils/constant";
 
 export async function middleware(request: NextRequest) {
@@ -69,7 +69,6 @@ export async function middleware(request: NextRequest) {
         },
       });
     } catch (error) {
-      console.error("Admin auth middleware error:", error);
       // Allow the request to proceed - client-side protection will handle redirects
       return NextResponse.next();
     }
@@ -111,7 +110,6 @@ export async function middleware(request: NextRequest) {
         },
       });
     } catch (error) {
-      console.error("Auth middleware error:", error);
       return NextResponse.json(
         { error: "Authentication failed" },
         { status: 401 },

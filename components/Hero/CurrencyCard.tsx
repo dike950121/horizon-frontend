@@ -74,7 +74,6 @@ export default function CurrencyCard() {
           setSelectedCountry(data[0].name);
         }
       } catch (error) {
-        console.error("Error fetching country data:", error);
         setFetchError("Failed to load currency data. Please try again.");
         setCountryData([]);
       }
